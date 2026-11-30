@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   countBusinessDaysBetween,
   getBusinessDaysBetween,
   getPreviousBusinessDay,
   isDeferredExamRegistrationOpen,
+  isDeliveryTooSoon,
 } from "@/app/lib/dates/business-days"
 
 // Reference week (October 2026): Mon 12, Tue 13, Wed 14, Thu 15, Fri 16, Sat 17, Sun 18, Mon 19
@@ -187,5 +188,31 @@ describe("isDeferredExamRegistrationOpen", () => {
 
   it("returns false for an invalid exam date", () => {
     expect(isDeferredExamRegistrationOpen("not-a-date")).toBe(false)
+  })
+})
+
+describe("isDeliveryTooSoon", () => {
+  // Today is Monday 12 October 2026
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date(2026, 9, 12, 10, 0))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("is too soon with less than 7 business days", () => {
+    // Mon 12 -> Tue 20: 6 business days
+    expect(isDeliveryTooSoon("2026-10-20")).toBe(true)
+  })
+
+  it("is not too soon with exactly 7 business days", () => {
+    // Mon 12 -> Wed 21: 7 business days
+    expect(isDeliveryTooSoon("2026-10-21")).toBe(false)
+  })
+
+  it("does not count the weekend", () => {
+    // Mon 12 -> Mon 19: 5 business days, the weekend does not help
+    expect(isDeliveryTooSoon("2026-10-19")).toBe(true)
   })
 })
