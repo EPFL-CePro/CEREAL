@@ -47,7 +47,7 @@ export async function validateFinancialCenter(
   financialCenter: string,
 ): Promise<boolean | string> {
   const url = new URL(`${EPFL_API_BASE}/funds`)
-  url.searchParams.set("cfs", financialCenter)
+  url.searchParams.set("cfs", `FC${financialCenter}`)
   url.searchParams.set("pagesize", "1")
 
   try {
