@@ -13,28 +13,21 @@ import DateInput from "@/app/components/forms/DateInput"
 import { FieldError } from "@/app/components/forms/FieldError"
 import Callout from "@/app/components/ui/Callout"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
-import { defaultFileSpecs, getTotalCopies } from "@/app/lib/crep/file-specs"
+import { type RegisteredStatus } from "@/app/lib/crep/exam-status"
+import { defaultFileSpecs } from "@/app/lib/crep/file-specs"
 import { countPdfPages } from "@/app/lib/crep/pdf-pages"
-import { isDeliveryTooSoon, schedulePrint } from "@/app/lib/crep/print-schedule"
 import { limitTextToLines } from "@/app/lib/crep/remark-lines"
-import { insertExamForPrint } from "@/app/lib/crep-subscription/queries"
 import {
   type CrepSubscription,
   crepSubscriptionSchema,
 } from "@/app/lib/crep-subscription/schema"
 import {
   getPreviousBusinessDay,
+  isDeliveryTooSoon,
   MIN_BUSINESS_DAYS_BEFORE_DELIVERY,
 } from "@/app/lib/dates/business-days"
-import {
-  validateFinancialCenter,
-  fetchMultiplePersonsBySciper,
-  fetchPersonBySciper,
-} from "@/app/lib/epfl/epfl-api"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
-import { sendEmailCrepPrintingConfirmation } from "@/app/lib/mail/crep-notifications"
 import { type CrepFileSpecs } from "@/types/crepExam"
-import { type AuthorizedPersons } from "@/types/user"
 
 import FormSection from "../../forms/FormSection"
 import ReactSelect from "../../forms/ReactSelect"
@@ -157,28 +150,6 @@ export default function RegisterForm({ user }: RegisterProps) {
       `${selectedFiles[fileErrorIndex]?.file.name ?? "File not uploaded yet"} : ${fileSpecsError}`)
 
   const onSubmit: SubmitHandler<CrepSubscription> = async (data) => {
-    // Check that the financial center exists
-    const financialCenterExists = await validateFinancialCenter(
-      String(data.financialCenter),
-    )
-    if (typeof financialCenterExists === "string") {
-      toast.error(
-        "We could not verify the financial center right now. Please try again in a few minutes.",
-      )
-      return
-    } else if (!financialCenterExists) {
-      setError("financialCenter", {
-        message: "Please enter a valid financial center.",
-      })
-      return
-    }
-
-    // Files to print with their print settings. A reserved exam has a single file, not uploaded yet.
-    const printFiles = data.files.map(({ file, specs }) => ({
-      file_name: file?.name ?? null,
-      ...specs,
-    }))
-
     if (isDeliveryTooSoon(data.desiredDeliveryDate)) {
       const confirmed = await confirm(
         `There must be at least ${MIN_BUSINESS_DAYS_BEFORE_DELIVERY} business days between today and the desired delivery date.\n\nDo you still want to submit your exam?`,
@@ -191,87 +162,37 @@ export default function RegisterForm({ user }: RegisterProps) {
     setIsSubmitting(true)
 
     try {
-      let authorizedPersons: AuthorizedPersons[]
-
-      if (data.authorizedPersons?.length) {
-        const authorizedPersonsList = await fetchMultiplePersonsBySciper(
-          data.authorizedPersons.join(","),
-        )
-        authorizedPersons = authorizedPersonsList.map((user) => {
-          return {
-            id: user?.id,
-            email: user?.email,
-            name: user ? `${user.firstname} ${user.lastname}` : "",
-          }
-        })
-      } else {
-        authorizedPersons = []
-      }
-
-      const contact = await fetchPersonBySciper(String(data.contact))
-      const formattedContact = {
-        id: contact.id,
-        email: contact.email,
-        firstname: contact.firstname,
-        lastname: contact.lastname,
-      }
-
-      const examName = `${data.course.exam.title} (${data.course.exam.teachers.map((t) => `${t.firstname} ${t.name}`).join(", ")})`
-      const examCode = data.course.exam.code
-
-      const { printDate, status } = await schedulePrint({
-        desiredDeliveryDate: data.desiredDeliveryDate,
-        totalCopies: getTotalCopies(printFiles),
-        isReserved: data.isReserved,
+      // The PDFs can not be in the JSON: they are sent apart, in the same order as `files`
+      const formData = new FormData()
+      formData.append(
+        "data",
+        JSON.stringify({
+          ...data,
+          files: data.files.map(({ specs }) => ({ specs })),
+        }),
+      )
+      data.files.forEach(({ file }) => {
+        if (file) formData.append("files", file)
       })
 
-      const insertedExamId = await insertExamForPrint(
-        {
-          exam_name: examName,
-          exam_code: examCode,
-          exam_date: new Date(data.examDate),
-          print_date: printDate,
-          contact: JSON.stringify(formattedContact),
-          // contact: data.contact, //if we want the id only
-          authorized_persons: JSON.stringify(authorizedPersons),
-          remark: data.remark || null,
-          status,
-          registered_by: user.email || "",
-          financial_center: String(data.financialCenter),
-          desired_date: new Date(data.desiredDeliveryDate),
-        },
-        printFiles,
-      )
+      const res = await fetch("/api/crep", { method: "POST", body: formData })
+      const result: {
+        success: boolean
+        error?: string
+        fieldErrors?: Record<string, string[]>
+        examCode?: string
+        status?: RegisteredStatus
+      } = await res.json()
 
-      if (typeof insertedExamId !== "number") {
-        toast.error(
-          "An error occurred while registering your exam. Please try again later.",
+      if (!result.success) {
+        // Errors found by the server (e.g. a financial center that does not exist) are shown under their field
+        Object.entries(result.fieldErrors ?? {}).forEach(([field, messages]) =>
+          setError(field as keyof CrepSubscription, { message: messages[0] }),
         )
+        toast.error(result.error ?? "An error occurred while registering your exam.")
         return
       }
-
-      if (!data.isReserved) {
-        const formData = new FormData()
-        formData.append("examId", String(insertedExamId))
-
-        data.files.forEach(({ file }) => {
-          if (file) formData.append("files", file)
-        })
-
-        const res = await fetch("/api/upload-exam-files", {
-          method: "POST",
-          body: formData,
-        })
-        if (!res.ok) {
-          console.error(await res.text())
-          toast.error(
-            "An error occurred while uploading exam files. Please try again.",
-          )
-          return
-        }
-      }
-
-      await sendEmailCrepPrintingConfirmation(String(insertedExamId))
+      const { examCode, status } = result
 
       if (status === "registered-warning") {
         toast.warning("REQUIRES ATTENTION - Registration Successful", {

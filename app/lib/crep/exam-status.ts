@@ -164,6 +164,13 @@ export const examStatus = [
   },
 ]
 
+// Status of an exam just registered for printing
+export type RegisteredStatus =
+  | "reserved"
+  | "registered"
+  | "registered-warning"
+  | "registered-error"
+
 // `registered`, `registered-warning`, `registered-error` and `reserved`
 export const registeredStatus = examStatus
   .map((status) => status.value)

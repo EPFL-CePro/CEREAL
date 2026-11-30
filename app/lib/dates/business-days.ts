@@ -71,3 +71,11 @@ export function isDeferredExamRegistrationOpen(
 
   return todayInZurich <= lastOpenDay.toISOString().slice(0, 10)
 }
+
+// Less than MIN_BUSINESS_DAYS_BEFORE_DELIVERY business days between today and the desired delivery date
+export function isDeliveryTooSoon(desiredDeliveryDate: string | Date): boolean {
+  return (
+    countBusinessDaysBetween(new Date(), desiredDeliveryDate) <
+    MIN_BUSINESS_DAYS_BEFORE_DELIVERY
+  )
+}
