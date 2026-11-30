@@ -19,6 +19,7 @@ services:
   cereal-app:
     # Fixed name: used by `docker exec cereal-app ...` (Makefile, scans monitor crontab)
     container_name: cereal-app
+    restart: unless-stopped
     env_file:
       - path: .env
         required: true

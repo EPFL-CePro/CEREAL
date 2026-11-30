@@ -13,6 +13,9 @@ function createPrismaClient() {
     connectionLimit: 5,
     connectTimeout: 5000,
     idleTimeout: 300,
+    // MySQL 8+ (caching_sha2_password): after a DB restart its auth cache is empty and a
+    // non-TLS login needs the server RSA key, otherwise every connection fails
+    allowPublicKeyRetrieval: true,
   })
   return new PrismaClient({ adapter })
 }
