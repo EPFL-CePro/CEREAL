@@ -1,31 +1,7 @@
 import z from "zod"
 
 import { fileSpecsSchema } from "@/app/lib/crep/file-specs"
-import { formatDateInputValue } from "@/app/lib/dates/date-time"
-
-const todayString = () => formatDateInputValue(new Date())
-
-// ---------- Reusable building blocks
-/** Required YYYY-MM-DD date that must be after today */
-const futureDate = (label: string) =>
-  z.iso
-    .date(`Please select ${label}.`)
-    .refine((d) => d > todayString(), `The ${label} must be after today.`)
-
-/** A numeric id, either as an n-digit string or as a positive integer */
-const numericId = (digits: number, message: string) =>
-  z.union(
-    [
-      z
-        .string()
-        .trim()
-        .regex(new RegExp(`^\\d{${digits}}$`), message),
-      z.number().int().positive(message),
-    ],
-    message,
-  )
-
-const sciper = (message: string) => numericId(6, message)
+import { futureDate, numericId, sciper } from "@/app/lib/forms/schema-fields"
 
 /** One file to print with its print settings. `file` is null for a reserved exam (not uploaded yet) */
 const crepFileSchema = z.object({
