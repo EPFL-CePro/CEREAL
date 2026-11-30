@@ -5,6 +5,7 @@ import { z } from "zod"
 import { deleteExamFolder, uploadExamFiles } from "@/app/lib/crep/exam-files"
 import { getTotalCopies } from "@/app/lib/crep/file-specs"
 import { schedulePrint } from "@/app/lib/crep/print-schedule"
+import { sendCrepSubscriptionConfirmationEmail } from "@/app/lib/crep-subscription/mail"
 import { insertExamForPrint } from "@/app/lib/crep-subscription/queries"
 import { crepSubscriptionSchema } from "@/app/lib/crep-subscription/schema"
 import {
@@ -12,7 +13,6 @@ import {
   fetchPersonBySciper,
   validateFinancialCenter,
 } from "@/app/lib/epfl/epfl-api"
-import { sendEmailCrepPrintingConfirmation } from "@/app/lib/mail/crep-notifications"
 import { prisma } from "@/app/lib/prisma"
 import { auth } from "@/auth"
 
@@ -154,8 +154,21 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Send email: the registration is done, a mail error must not fail it
-  await sendEmailCrepPrintingConfirmation(String(examId)).catch(console.error)
+  // Send email
+  await sendCrepSubscriptionConfirmationEmail({
+    examCode,
+    examName,
+    examDate: data.examDate,
+    desiredDate: data.desiredDeliveryDate,
+    contact: { firstname, lastname, email },
+    authorizedPersonEmails: authorizedPersons.flatMap(({ email }) =>
+      email ? [email] : [],
+    ),
+    files: printFiles,
+    remark: data.remark || null,
+    status,
+    registrantEmail: registeredBy,
+  }).catch(console.error)
 
   return NextResponse.json({ success: true, examCode, status })
 }
