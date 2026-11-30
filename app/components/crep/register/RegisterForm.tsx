@@ -77,6 +77,7 @@ export default function RegisterForm({ user }: RegisterProps) {
 
   const handleFilesChange = (newFiles: File[]) => {
     if (newFiles.length === 0) return
+    clearErrors("files")
 
     // Two files of the same exam can not have the same name (they are stored in the same folder)
     const duplicates = newFiles.filter((file) =>
@@ -115,12 +116,14 @@ export default function RegisterForm({ user }: RegisterProps) {
   const handleRemoveFile = (index: number) => {
     const updated = selectedFiles.filter((_, i) => i !== index)
     setSelectedFiles(updated)
+    clearErrors("files")
     setFilesError(
       updated.length === 0 ? "Please upload at least one file" : null,
     )
   }
 
   const handleFileSpecsChange = (index: number, specs: CrepFileSpecs) => {
+    clearErrors("files")
     setSelectedFiles((prev) =>
       prev.map((selected, i) =>
         i === index ? { ...selected, specs } : selected,
@@ -143,11 +146,13 @@ export default function RegisterForm({ user }: RegisterProps) {
   const fileSpecsError =
     fileSpecsErrors?.exam_students?.message ??
     fileSpecsErrors?.exam_pages?.message
+  // A reserved exam has no file yet: only the print settings error is shown
+  const fileSpecsErrorMessage =
+    fileSpecsError && !hideFiles && selectedFiles[fileErrorIndex]
+      ? `${selectedFiles[fileErrorIndex].file.name} : ${fileSpecsError}`
+      : fileSpecsError
   const filesErrorMessage =
-    filesError ??
-    errors.files?.message ??
-    (fileSpecsError &&
-      `${selectedFiles[fileErrorIndex]?.file.name ?? "File not uploaded yet"} : ${fileSpecsError}`)
+    filesError ?? errors.files?.message ?? fileSpecsErrorMessage
 
   const onSubmit: SubmitHandler<CrepSubscription> = async (data) => {
     if (isDeliveryTooSoon(data.desiredDeliveryDate)) {
@@ -299,6 +304,8 @@ export default function RegisterForm({ user }: RegisterProps) {
               onChange={(checked) => {
                 setHideFiles(checked)
                 setFilesError(null)
+                // The errors were for the other mode
+                clearErrors("files")
               }}
             />
           )}
@@ -310,7 +317,10 @@ export default function RegisterForm({ user }: RegisterProps) {
             onFilesChange={handleFilesChange}
             onRemoveFile={handleRemoveFile}
             onFileSpecsChange={handleFileSpecsChange}
-            onReservedSpecsChange={setReservedSpecs}
+            onReservedSpecsChange={(specs) => {
+              setReservedSpecs(specs)
+              clearErrors("files")
+            }}
           />
         </FormSection>
         <FormSection number={3} title="Billing and pickup">

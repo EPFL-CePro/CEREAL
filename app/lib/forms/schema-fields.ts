@@ -17,10 +17,10 @@ export const numericId = (digits: number, message: string) =>
   z.union(
     [
       z
-        .string()
+        .string(message)
         .trim()
         .regex(new RegExp(`^\\d{${digits}}$`), message),
-      z.number().int().positive(message),
+      z.number(message).int(message).positive(message),
     ],
     message,
   )
