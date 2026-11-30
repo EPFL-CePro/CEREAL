@@ -1,3 +1,4 @@
+import { type RegisteredStatus } from "@/app/lib/crep/exam-status"
 import {
   computePrintGaps,
   getPrintDurationMinutes,
@@ -5,13 +6,11 @@ import {
 } from "@/app/lib/crep/print-duration"
 import {
   type CrepExamPrintTiming,
-  type CrepStatus,
   getBlockingExamsBetweenDates,
 } from "@/app/lib/crep-subscription/queries"
 import {
-  countBusinessDaysBetween,
   getBusinessDaysBetween,
-  MIN_BUSINESS_DAYS_BEFORE_DELIVERY,
+  isDeliveryTooSoon,
 } from "@/app/lib/dates/business-days"
 import {
   addMinutes,
@@ -24,13 +23,6 @@ import {
 // Opening hours of the print center
 const DAY_START_HOUR = 8
 const DAY_END_HOUR = 18
-
-export function isDeliveryTooSoon(desiredDeliveryDate: string | Date): boolean {
-  return (
-    countBusinessDaysBetween(new Date(), desiredDeliveryDate) <
-    MIN_BUSINESS_DAYS_BEFORE_DELIVERY
-  )
-}
 
 /**
  * Finds when a printing of `requiredMinutes` can start on `day`, or null if it doesn't fit.
@@ -96,7 +88,7 @@ export function getRegistrationStatus({
   isReserved: boolean
   hasPrintSlot: boolean
   isDeliveryTooSoon: boolean
-}): CrepStatus {
+}): RegisteredStatus {
   if (isReserved) return "reserved"
   if (!hasPrintSlot) return "registered-error"
   if (isDeliveryTooSoon) return "registered-warning"
@@ -115,7 +107,7 @@ export async function schedulePrint({
   desiredDeliveryDate: string // "YYYY-MM-DD"
   totalCopies: number
   isReserved: boolean
-}): Promise<{ printDate: Date; status: CrepStatus }> {
+}): Promise<{ printDate: Date; status: RegisteredStatus }> {
   const today = new Date()
   const desiredDay = dayAtHour(new Date(desiredDeliveryDate), 0)
   const requiredMinutes = getPrintDurationMinutes(totalCopies)

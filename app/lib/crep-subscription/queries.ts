@@ -1,18 +1,15 @@
-"use server"
+import "server-only"
 
-import { examBlockingPrintStatus } from "@/app/lib/crep/exam-status"
+import {
+  examBlockingPrintStatus,
+  type RegisteredStatus,
+} from "@/app/lib/crep/exam-status"
 import { getTotalCopies, pickFileSpecs } from "@/app/lib/crep/file-specs"
 import { getPrintDurationMinutes } from "@/app/lib/crep/print-duration"
 import { prisma } from "@/app/lib/prisma"
 import { type CrepExam, type CrepFileSpecs } from "@/types/crepExam"
 
 export type CrepExamPrintTiming = Pick<CrepExam, "print_date" | "print_duration">
-
-export type CrepStatus =
-  | "reserved"
-  | "registered"
-  | "registered-warning"
-  | "registered-error"
 
 // DTO of one exam registered for printing
 export type NewCrepExam = {
@@ -24,7 +21,7 @@ export type NewCrepExam = {
   contact: string // JSON of the contact person
   authorized_persons: string // JSON of the authorized persons
   remark: string | null
-  status: CrepStatus
+  status: RegisteredStatus
   registered_by: string
   financial_center: string
 }

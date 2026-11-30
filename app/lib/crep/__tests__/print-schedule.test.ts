@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+
+// queries.ts is server-only (Prisma): not loaded in unit tests
+vi.mock("@/app/lib/crep-subscription/queries", () => ({
+  getBlockingExamsBetweenDates: vi.fn(),
+}))
 
 import {
   findPrintingDate,
