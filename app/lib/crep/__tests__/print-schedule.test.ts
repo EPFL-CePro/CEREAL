@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // queries.ts is server-only (Prisma): not loaded in unit tests
 vi.mock("@/app/lib/crep-subscription/queries", () => ({
@@ -9,8 +9,12 @@ import {
   findPrintingDate,
   findPrintStartInDay,
   getRegistrationStatus,
+  schedulePrint,
 } from "@/app/lib/crep/print-schedule"
-import { type CrepExamPrintTiming } from "@/app/lib/crep-subscription/queries"
+import {
+  type CrepExamPrintTiming,
+  getBlockingExamsBetweenDates,
+} from "@/app/lib/crep-subscription/queries"
 
 // Reference days (December 2026): Mon 7, Tue 8, Wed 9
 const MONDAY = "2026-12-07"
@@ -216,4 +220,98 @@ describe("getRegistrationStatus", () => {
       expect(getRegistrationStatus(input)).toBe(expected)
     },
   )
+})
+
+describe("schedulePrint", () => {
+  // Today is Monday 30 November 2026
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date(2026, 10, 30, 10, 0))
+    vi.mocked(getBlockingExamsBetweenDates).mockResolvedValue([])
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /** A printing as read by Prisma: wall-clock time stored as UTC */
+  const storedExam = (day: string, time: string, minutes: number) => ({
+    print_date: new Date(`${day}T${time}:00Z`),
+    print_duration: minutes,
+  })
+
+  it("prints on the last business day before the delivery, at the opening", async () => {
+    const result = await schedulePrint({
+      desiredDeliveryDate: "2026-12-18",
+      totalCopies: 100,
+      isReserved: false,
+    })
+
+    expect(result.printDate.toISOString()).toBe("2026-12-17T08:00:00.000Z")
+    expect(result.status).toBe("registered")
+  })
+
+  it("queries the printings between today and the delivery with UTC midnights", async () => {
+    await schedulePrint({
+      desiredDeliveryDate: "2026-12-18",
+      totalCopies: 100,
+      isReserved: false,
+    })
+
+    expect(getBlockingExamsBetweenDates).toHaveBeenCalledWith(
+      new Date("2026-11-30T00:00:00Z"),
+      new Date("2026-12-18T00:00:00Z"),
+    )
+  })
+
+  it("reads the booked printings as wall-clock times", async () => {
+    // Thursday 17 is full from 08:00 to 18:00 (wall-clock)
+    vi.mocked(getBlockingExamsBetweenDates).mockResolvedValue([
+      storedExam("2026-12-17", "08:00", 600),
+    ])
+
+    const result = await schedulePrint({
+      desiredDeliveryDate: "2026-12-18",
+      totalCopies: 100,
+      isReserved: false,
+    })
+
+    expect(result.printDate.toISOString()).toBe("2026-12-16T08:00:00.000Z")
+  })
+
+  it("falls back to the delivery day at the opening when no slot is free", async () => {
+    // Only Monday 30 is a candidate day, and it is full
+    vi.mocked(getBlockingExamsBetweenDates).mockResolvedValue([
+      storedExam("2026-11-30", "08:00", 600),
+    ])
+
+    const result = await schedulePrint({
+      desiredDeliveryDate: "2026-12-01",
+      totalCopies: 100,
+      isReserved: false,
+    })
+
+    expect(result.printDate.toISOString()).toBe("2026-12-01T08:00:00.000Z")
+    expect(result.status).toBe("registered-error")
+  })
+
+  it("warns when the delivery is too soon", async () => {
+    const result = await schedulePrint({
+      desiredDeliveryDate: "2026-12-04",
+      totalCopies: 100,
+      isReserved: false,
+    })
+
+    expect(result.printDate.toISOString()).toBe("2026-12-03T08:00:00.000Z")
+    expect(result.status).toBe("registered-warning")
+  })
+
+  it("keeps a reserved exam reserved", async () => {
+    const result = await schedulePrint({
+      desiredDeliveryDate: "2026-12-04",
+      totalCopies: 100,
+      isReserved: true,
+    })
+
+    expect(result.status).toBe("reserved")
+  })
 })
