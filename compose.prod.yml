@@ -20,7 +20,7 @@ services:
       file: compose.base.yml
       service: cereal-app-db
     # Must match the MySQL version currently running: MySQL cannot downgrade a data directory.
-    image: mysql:9.6.0
+    image: mysql:9.7.2
     command: --log-bin-trust-function-creators=1
     ports:
       - "127.0.0.1:3306:3306"
