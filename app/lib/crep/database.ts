@@ -8,7 +8,7 @@ import { prisma } from "@/app/lib/prisma"
 import { type CrepExam, type CrepFileSpecs } from "@/types/crepExam"
 
 import { examBlockingPrintStatus, examNotAdminStatus } from "./exam-status"
-import { getTotalCopies, pickFileSpecs, validateFilesSpecs } from "./file-specs"
+import { pickFileSpecs, validateFilesSpecs } from "./file-specs"
 import { getPrintDurationMinutes } from "./print-duration"
 
 type NewCrepFile = CrepFileSpecs & { file_name: string | null }
@@ -169,61 +169,6 @@ export async function getAllExamsBetweenDates(
     include: withFiles,
   })
   return rows.map(toCrepExam)
-}
-
-// No permission check on purpose: used by the register form (every logged-in user).
-export async function insertExamForPrint(
-  exam: {
-    exam_code: string
-    exam_date: string
-    exam_name: string
-    print_date: string
-    contact: string
-    authorized_persons: string
-    remark?: string | null
-    repro_remark?: string | null
-    status?: string
-    registered_by: string
-    financial_center: string
-    desired_date: string
-  },
-  files: NewCrepFile[],
-): Promise<number> {
-  if (files.length === 0) throw new Error("An exam needs at least one file")
-  const filesError = validateFilesSpecs(files)
-  if (filesError) throw new Error(filesError)
-
-  return prisma.$transaction(async (tx) => {
-    const created = await tx.crep.create({
-      data: {
-        exam_code: exam.exam_code,
-        exam_date: new Date(exam.exam_date),
-        exam_name: exam.exam_name,
-        // `print_date` is a wall-clock "YYYY-MM-DD HH:mm:ss", read as UTC like every DATETIME by Prisma
-        print_date: new Date(`${exam.print_date.replace(" ", "T")}Z`),
-        print_duration: getPrintDurationMinutes(getTotalCopies(files)),
-        contact: exam.contact,
-        authorized_persons: exam.authorized_persons,
-        remark: exam.remark || null,
-        repro_remark: exam.repro_remark || null,
-        status: exam.status || "registered",
-        registered_by: exam.registered_by,
-        financial_center: exam.financial_center,
-        desired_date: new Date(exam.desired_date),
-      },
-    })
-
-    // The files inserted at registration are not logged one by one (see the `crep_file_after_insert` trigger)
-    await tx.$executeRaw`SET @crep_registering = 1`
-    try {
-      await insertFiles(tx, created.id, files)
-    } finally {
-      // A session variable stays on the connection given back to the pool: it must never be left set
-      await tx.$executeRaw`SET @crep_registering = NULL`
-    }
-
-    return created.id
-  })
 }
 
 export async function addCrepFiles(
