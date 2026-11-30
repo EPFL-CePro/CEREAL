@@ -32,7 +32,7 @@ const isValidA3PageCount = (format: string, pages: number) =>
   format !== "A3" || pages % A3_PAGE_MULTIPLE === 0
 
 // Generic Validation
-const positiveInt = (message: string) => z.coerce.number().int().min(1, message)
+const positiveInt = (message: string) => z.coerce.number<number>().int().min(1, message)
 
 export const fileSpecsSchema = z
   .object({
@@ -52,7 +52,7 @@ export const fileSpecsSchema = z
       printSides.map((x) => x.value),
       "Invalid print side.",
     ),
-    need_scan: z.coerce.boolean(),
+    need_scan: z.coerce.boolean<boolean>(),
   })
   .refine((s) => isValidA3PageCount(s.paper_format, s.exam_pages), {
     message:
