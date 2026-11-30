@@ -5,6 +5,7 @@ import {
 } from "@/app/lib/crep/print-duration"
 import {
   type CrepExamPrintTiming,
+  type CrepStatus,
   getBlockingExamsBetweenDates,
 } from "@/app/lib/crep-subscription/queries"
 import {
@@ -16,8 +17,8 @@ import {
   addMinutes,
   dayAtHour,
   formatDateInputValue,
-  formatDateTimeForDatabase,
   fromDatabaseDateTime,
+  toDatabaseDateTime,
 } from "@/app/lib/dates/date-time"
 
 // Opening hours of the print center
@@ -87,7 +88,6 @@ export function findPrintingDate(
   return null
 }
 
-// TODO - Correctly type the status enum
 export function getRegistrationStatus({
   isReserved,
   hasPrintSlot,
@@ -96,7 +96,7 @@ export function getRegistrationStatus({
   isReserved: boolean
   hasPrintSlot: boolean
   isDeliveryTooSoon: boolean
-}): string {
+}): CrepStatus {
   if (isReserved) return "reserved"
   if (!hasPrintSlot) return "registered-error"
   if (isDeliveryTooSoon) return "registered-warning"
@@ -115,7 +115,7 @@ export async function schedulePrint({
   desiredDeliveryDate: string // "YYYY-MM-DD"
   totalCopies: number
   isReserved: boolean
-}): Promise<{ printDate: string; status: string }> {
+}): Promise<{ printDate: Date; status: CrepStatus }> {
   const today = new Date()
   const desiredDay = dayAtHour(new Date(desiredDeliveryDate), 0)
   const requiredMinutes = getPrintDurationMinutes(totalCopies)
@@ -140,7 +140,8 @@ export async function schedulePrint({
   )
 
   return {
-    printDate: formatDateTimeForDatabase(
+    // Ready to be stored: wall-clock time as UTC
+    printDate: toDatabaseDateTime(
       printStart ?? dayAtHour(desiredDay, DAY_START_HOUR),
     ),
     status: getRegistrationStatus({
