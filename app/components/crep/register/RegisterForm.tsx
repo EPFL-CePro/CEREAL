@@ -2,25 +2,27 @@
 // This form allows users to register their exams into the system.
 import { useState } from "react"
 
+import { zodResolver } from "@hookform/resolvers/zod"
 import { type User } from "next-auth"
 import { useForm, type SubmitHandler } from "react-hook-form"
 
 import FilesAndPrintSettings from "@/app/components/crep/register/FilesAndPrintSettings"
 import Checkbox from "@/app/components/forms/Checkbox"
 import DateInput from "@/app/components/forms/DateInput"
+import { FieldError } from "@/app/components/forms/FieldError"
 import Callout from "@/app/components/ui/Callout"
-import { insertExamForPrint } from "@/app/lib/crep/database"
-import {
-  defaultFileSpecs,
-  getTotalCopies,
-  validateFilesSpecs,
-} from "@/app/lib/crep/file-specs"
+import { defaultFileSpecs, getTotalCopies } from "@/app/lib/crep/file-specs"
 import { countPdfPages } from "@/app/lib/crep/pdf-pages"
 import {
   isDeliveryTooSoon,
   schedulePrint,
 } from "@/app/lib/crep/print-schedule"
 import { limitTextToLines } from "@/app/lib/crep/remark-lines"
+import { insertExamForPrint } from "@/app/lib/crep-subscription/queries"
+import {
+  type CrepSubscription,
+  crepSubscriptionSchema,
+} from "@/app/lib/crep-subscription/schema"
 import {
   getPreviousBusinessDay,
   MIN_BUSINESS_DAYS_BEFORE_DELIVERY,
@@ -33,7 +35,6 @@ import {
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
 import { sendEmailCrepPrintingConfirmation } from "@/app/lib/mail/crep-notifications"
 import { type CrepFileSpecs } from "@/types/crepExam"
-import { type Inputs } from "@/types/inputs"
 import { type AuthorizedPersons } from "@/types/user"
 
 import FormSection from "../../forms/FormSection"
@@ -56,16 +57,17 @@ export default function RegisterForm({ user }: RegisterProps) {
     register,
     handleSubmit,
     formState: { errors },
-    setError,
     clearErrors,
     reset,
     setValue,
-  } = useForm<Inputs>({
+  } = useForm<CrepSubscription>({
+    resolver: zodResolver(crepSubscriptionSchema),
     defaultValues: {
-      course: null,
       contact: user.sciper,
-      authorizedPersons: "",
+      authorizedPersons: [],
       remark: "",
+      isReserved: false,
+      files: [],
     },
   })
   // One card per file, each file having its own print settings
@@ -171,28 +173,32 @@ export default function RegisterForm({ user }: RegisterProps) {
       ),
     )
   }
-  const onSubmit: SubmitHandler<Inputs> = async (data) => {
-    // validate that desiredDate is not later than examDate
-    const { examDate, desiredDate } = data
+  // The files are still kept in local state: they are copied into the form just before the validation
+  const syncFilesToForm = () => {
+    setValue("isReserved", hideFiles)
+    setValue(
+      "files",
+      hideFiles ? [{ file: null, specs: reservedSpecs }] : selectedFiles,
+    )
+  }
 
-    const today = new Date()
-    if (!data.course) {
-      openModal("Course Selection Error", "Please select a course.")
-      return
-    }
+  // First print settings error of the files, prefixed by the file name
+  const fileErrors = Array.isArray(errors.files) ? errors.files : []
+  const fileErrorIndex = fileErrors.findIndex((error) => error?.specs)
+  const fileSpecsErrors = fileErrors[fileErrorIndex]?.specs
+  const fileSpecsError =
+    fileSpecsErrors?.exam_students?.message ??
+    fileSpecsErrors?.exam_pages?.message
+  const filesErrorMessage =
+    filesError ??
+    errors.files?.message ??
+    (fileSpecsError &&
+      `${selectedFiles[fileErrorIndex]?.file.name ?? "File not uploaded yet"} : ${fileSpecsError}`)
 
-    // check uploaded files not empty
-    if (selectedFiles.length === 0 && !hideFiles) {
-      setFilesError("Please upload at least one file")
-      openModal(
-        "File Upload Error",
-        "You need to upload at least one file before submitting the form.",
-      )
-      return
-    }
+  const onSubmit: SubmitHandler<CrepSubscription> = async (data) => {
     // Check that the financial center exists
     const financialCenterExists = await validateFinancialCenter(
-      data.financialCenter,
+      String(data.financialCenter),
     )
     if (typeof financialCenterExists === "string") {
       openModal(
@@ -209,50 +215,18 @@ export default function RegisterForm({ user }: RegisterProps) {
     }
 
     // Files to print with their print settings. A reserved exam has a single file, not uploaded yet.
-    const printFiles = hideFiles
-      ? [{ file_name: null, ...reservedSpecs }]
-      : selectedFiles.map(({ file, specs }) => ({
-          file_name: file.name,
-          ...specs,
-        }))
+    const printFiles = data.files.map(({ file, specs }) => ({
+      file_name: file?.name ?? null,
+      ...specs,
+    }))
 
-    const printFilesError = validateFilesSpecs(printFiles)
-    if (printFilesError) {
-      setFilesError(printFilesError)
-      return
-    }
-    setFilesError(null)
-
-    if (examDate && desiredDate) {
-      const exam = new Date(examDate)
-      const desired = new Date(desiredDate)
-      if (desired > exam) {
-        setError("desiredDate", {
-          type: "validate",
-          message: "Desired delivery date cannot be later than the exam date.",
-        })
+    if (isDeliveryTooSoon(data.desiredDeliveryDate)) {
+      const confirmed = await openConfirmationModal(
+        "Date Validation Warning",
+        `There must be at least ${MIN_BUSINESS_DAYS_BEFORE_DELIVERY} business days between today and the desired delivery date.\n\nDo you still want to submit your exam?`,
+      )
+      if (!confirmed) {
         return
-      }
-
-      today.setHours(0, 0, 0, 0)
-
-      if (exam <= today || desired <= today) {
-        openModal(
-          "Date selection error",
-          "The exam date or the desired delivery date can not be before today's date.",
-        )
-        return
-      } else if (isDeliveryTooSoon(desired)) {
-        const confirmed = await openConfirmationModal(
-          "Date Validation Warning",
-          `There must be at least ${MIN_BUSINESS_DAYS_BEFORE_DELIVERY} business days between today and the desired delivery date.\n\nDo you still want to submit your exam?`,
-        )
-        if (!confirmed) {
-          return
-        }
-      } else {
-        // clear any previous date error
-        clearErrors("desiredDate")
       }
     }
 
@@ -261,10 +235,9 @@ export default function RegisterForm({ user }: RegisterProps) {
     try {
       let authorizedPersons: AuthorizedPersons[]
 
-      if (data.authorizedPersons) {
-        const pers = data.authorizedPersons as unknown as Array<string>
+      if (data.authorizedPersons?.length) {
         const authorizedPersonsList = await fetchMultiplePersonsBySciper(
-          pers.join(","),
+          data.authorizedPersons.join(","),
         )
         authorizedPersons = authorizedPersonsList.map((user) => {
           return {
@@ -277,7 +250,7 @@ export default function RegisterForm({ user }: RegisterProps) {
         authorizedPersons = []
       }
 
-      const contact = await fetchPersonBySciper(data.contact)
+      const contact = await fetchPersonBySciper(String(data.contact))
       const formattedContact = {
         id: contact.id,
         email: contact.email,
@@ -289,26 +262,25 @@ export default function RegisterForm({ user }: RegisterProps) {
       const examCode = data.course.exam.code
 
       const { printDate, status } = await schedulePrint({
-        desiredDeliveryDate: data.desiredDate,
+        desiredDeliveryDate: data.desiredDeliveryDate,
         totalCopies: getTotalCopies(printFiles),
-        isReserved: hideFiles,
+        isReserved: data.isReserved,
       })
 
       const insertedExamId = await insertExamForPrint(
         {
           exam_name: examName,
           exam_code: examCode,
-          exam_date: data.examDate,
+          exam_date: new Date(data.examDate),
           print_date: printDate,
           contact: JSON.stringify(formattedContact),
           // contact: data.contact, //if we want the id only
           authorized_persons: JSON.stringify(authorizedPersons),
-          remark: data.remark,
-          repro_remark: null,
+          remark: data.remark || null,
           status,
           registered_by: user.email || "",
-          financial_center: data.financialCenter,
-          desired_date: data.desiredDate,
+          financial_center: String(data.financialCenter),
+          desired_date: new Date(data.desiredDeliveryDate),
         },
         printFiles,
       )
@@ -321,12 +293,12 @@ export default function RegisterForm({ user }: RegisterProps) {
         return
       }
 
-      if (!hideFiles) {
+      if (!data.isReserved) {
         const formData = new FormData()
         formData.append("examId", String(insertedExamId))
 
-        selectedFiles.forEach(({ file }) => {
-          formData.append("files", file)
+        data.files.forEach(({ file }) => {
+          if (file) formData.append("files", file)
         })
 
         const res = await fetch("/api/upload-exam-files", {
@@ -416,7 +388,10 @@ export default function RegisterForm({ user }: RegisterProps) {
       </dialog>
       <form
         className="flex flex-col gap-4 w-full max-w-3xl"
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={(e) => {
+          syncFilesToForm()
+          return handleSubmit(onSubmit)(e)
+        }}
         onKeyDown={preventEnterSubmit}
         encType="multipart/form-data"
       >
@@ -442,26 +417,27 @@ export default function RegisterForm({ user }: RegisterProps) {
             containCourses={true}
             instanceId={1}
           />
+          <FieldError message={errors.course?.message} />
           <div className="grid grid-cols-2 gap-4">
             <DateInput
               label="Exam Date"
               required
               registration={register("examDate", {
-                required: true,
                 // The desired delivery date is the business day before the exam
                 onChange: (e) =>
                   setValue(
-                    "desiredDate",
+                    "desiredDeliveryDate",
                     getPreviousBusinessDay(e.target.value),
                     { shouldDirty: true, shouldValidate: true },
                   ),
               })}
+              error={errors.examDate?.message}
             />
             <DateInput
               label="Desired delivery date"
               required
-              registration={register("desiredDate", { required: false })}
-              error={errors.desiredDate?.message}
+              registration={register("desiredDeliveryDate")}
+              error={errors.desiredDeliveryDate?.message}
             />
           </div>
         </FormSection>
@@ -481,7 +457,7 @@ export default function RegisterForm({ user }: RegisterProps) {
             hideFiles={hideFiles}
             selectedFiles={selectedFiles}
             reservedSpecs={reservedSpecs}
-            filesError={filesError}
+            filesError={filesErrorMessage || null}
             onFilesChange={handleFilesChange}
             onRemoveFile={handleRemoveFile}
             onFileSpecsChange={handleFileSpecsChange}
@@ -499,13 +475,11 @@ export default function RegisterForm({ user }: RegisterProps) {
             id="financial-center"
             className="mb-2 p-2 border rounded-md accent-red-500 border-slate-300"
             type="text"
-            placeholder="FCXXXX"
+            placeholder="1234"
             maxLength={8}
-            {...register("financialCenter", { required: true })}
+            {...register("financialCenter")}
           />
-          {errors.financialCenter && (
-            <span className="text-red-600">This field is required</span>
-          )}
+          <FieldError message={errors.financialCenter?.message} />
           <ReactSelect
             required
             control={control}
@@ -515,6 +489,7 @@ export default function RegisterForm({ user }: RegisterProps) {
             isMultiChoice={false}
             instanceId={2}
           />
+          <FieldError message={errors.contact?.message} />
           <Callout type="warning">
             Only the persons that will be selected here will be authorized to
             come pick up the exam at the Repro.
@@ -532,6 +507,14 @@ export default function RegisterForm({ user }: RegisterProps) {
             name={"authorizedPersons"}
             isMultiChoice={true}
             instanceId={3}
+          />
+          <FieldError
+            message={
+              errors.authorizedPersons?.message ??
+              (Array.isArray(errors.authorizedPersons)
+                ? errors.authorizedPersons.find(Boolean)?.message
+                : undefined)
+            }
           />
           <label>Additional remarks</label>
           <textarea
