@@ -5,18 +5,17 @@ import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { type User } from "next-auth"
 import { useForm, type SubmitHandler } from "react-hook-form"
+import { toast } from "sonner"
 
 import FilesAndPrintSettings from "@/app/components/crep/register/FilesAndPrintSettings"
 import Checkbox from "@/app/components/forms/Checkbox"
 import DateInput from "@/app/components/forms/DateInput"
 import { FieldError } from "@/app/components/forms/FieldError"
 import Callout from "@/app/components/ui/Callout"
+import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import { defaultFileSpecs, getTotalCopies } from "@/app/lib/crep/file-specs"
 import { countPdfPages } from "@/app/lib/crep/pdf-pages"
-import {
-  isDeliveryTooSoon,
-  schedulePrint,
-} from "@/app/lib/crep/print-schedule"
+import { isDeliveryTooSoon, schedulePrint } from "@/app/lib/crep/print-schedule"
 import { limitTextToLines } from "@/app/lib/crep/remark-lines"
 import { insertExamForPrint } from "@/app/lib/crep-subscription/queries"
 import {
@@ -40,7 +39,6 @@ import { type AuthorizedPersons } from "@/types/user"
 import FormSection from "../../forms/FormSection"
 import ReactSelect from "../../forms/ReactSelect"
 import { RedAsterisk } from "../../forms/RedAsterisk"
-import { MessageModal } from "../../ui/MessageModal"
 
 interface RegisterProps {
   user: AppUser
@@ -57,6 +55,7 @@ export default function RegisterForm({ user }: RegisterProps) {
     register,
     handleSubmit,
     formState: { errors },
+    setError,
     clearErrors,
     reset,
     setValue,
@@ -78,48 +77,10 @@ export default function RegisterForm({ user }: RegisterProps) {
   const [reservedSpecs, setReservedSpecs] =
     useState<CrepFileSpecs>(defaultFileSpecs)
   const [filesError, setFilesError] = useState<string | null>(null)
-  const [modalOpen, setModalOpen] = useState(false)
-  const [modalTitle, setModalTitle] = useState("Registration Successful")
-  const [modalMessage, setModalMessage] = useState(
-    "Your exam has been successfully registered.",
-  )
-  const [modalResolver, setModalResolver] = useState<
-    ((confirmed: boolean) => void) | null
-  >(null)
-  const [isConfirmModal, setIsConfirmModal] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [hideFiles, setHideFiles] = useState(false)
 
-  const openModal = (title: string, message: string) => {
-    setIsConfirmModal(false)
-    setModalResolver(null)
-    setModalTitle(title)
-    setModalMessage(message)
-    setModalOpen(true)
-    const dialog = document.getElementById(
-      "register-modal",
-    ) as HTMLDialogElement | null
-    dialog?.showModal?.()
-  }
-  const openConfirmationModal = (title: string, message: string) =>
-    new Promise<boolean>((resolve) => {
-      setIsConfirmModal(true)
-      setModalResolver(() => resolve)
-      setModalTitle(title)
-      setModalMessage(message)
-      setModalOpen(true)
-      const dialog = document.getElementById(
-        "register-modal",
-      ) as HTMLDialogElement | null
-      dialog?.showModal?.()
-    })
-  const handleModalResult = (confirmed: boolean) => {
-    if (modalResolver) {
-      modalResolver(confirmed)
-      setModalResolver(null)
-    }
-    setModalOpen(false)
-  }
+  const confirm = useConfirm()
 
   const handleFilesChange = (newFiles: File[]) => {
     if (newFiles.length === 0) return
@@ -201,16 +162,14 @@ export default function RegisterForm({ user }: RegisterProps) {
       String(data.financialCenter),
     )
     if (typeof financialCenterExists === "string") {
-      openModal(
-        "Financial Center error",
+      toast.error(
         "We could not verify the financial center right now. Please try again in a few minutes.",
       )
       return
     } else if (!financialCenterExists) {
-      openModal(
-        "Financial Center error",
-        "Please enter a valid financial center.",
-      )
+      setError("financialCenter", {
+        message: "Please enter a valid financial center.",
+      })
       return
     }
 
@@ -221,8 +180,7 @@ export default function RegisterForm({ user }: RegisterProps) {
     }))
 
     if (isDeliveryTooSoon(data.desiredDeliveryDate)) {
-      const confirmed = await openConfirmationModal(
-        "Date Validation Warning",
+      const confirmed = await confirm(
         `There must be at least ${MIN_BUSINESS_DAYS_BEFORE_DELIVERY} business days between today and the desired delivery date.\n\nDo you still want to submit your exam?`,
       )
       if (!confirmed) {
@@ -286,8 +244,7 @@ export default function RegisterForm({ user }: RegisterProps) {
       )
 
       if (typeof insertedExamId !== "number") {
-        openModal(
-          "Registration Error",
+        toast.error(
           "An error occurred while registering your exam. Please try again later.",
         )
         return
@@ -307,8 +264,7 @@ export default function RegisterForm({ user }: RegisterProps) {
         })
         if (!res.ok) {
           console.error(await res.text())
-          openModal(
-            "File Upload Error",
+          toast.error(
             "An error occurred while uploading exam files. Please try again.",
           )
           return
@@ -318,30 +274,22 @@ export default function RegisterForm({ user }: RegisterProps) {
       await sendEmailCrepPrintingConfirmation(String(insertedExamId))
 
       if (status === "registered-warning") {
-        // CrepExamModal with warning that there is less than `MIN_BUSINESS_DAYS_BEFORE_DELIVERY` business days between today and the desired delivery date.
-        openModal(
-          "REQUIRES ATTENTION - Registration Successful",
-          `
-                    Your exam ${examCode} has been registered, but with a delivery date that is inferior to ${MIN_BUSINESS_DAYS_BEFORE_DELIVERY} business days from today.
-                    An email has been sent to you as a confirmation.
-                    The CePro team can contact you at any time to discuss about your situation.
-                `,
-        )
+        toast.warning("REQUIRES ATTENTION - Registration Successful", {
+          description: `Your exam ${examCode} has been registered, but with a delivery date that is inferior to ${MIN_BUSINESS_DAYS_BEFORE_DELIVERY} business days from today. An email has been sent to you as a confirmation. The CePro team can contact you at any time to discuss about your situation.`,
+          duration: 15000,
+          closeButton: true,
+        })
       } else if (status === "registered-error") {
-        // CrepExamModal with error message that a printing session could not be calculated and that the CePro team will contact the user as soon as possible.
-        openModal(
-          "REQUIRES ATTENTION - REGISTRATION ERROR",
-          `
-                    You filled the form correctly, but due to a printing planning extremely full or too tight delays, we could not determine a printing session for your exam.
-                    The CePro team will contact you as soon as possible to discuss about your situation.
-                    An email has been sent to you and the CePro team as information.
-                `,
-        )
+        toast.error("REQUIRES ATTENTION - REGISTRATION ERROR", {
+          description:
+            "You filled the form correctly, but due to a printing planning extremely full or too tight delays, we could not determine a printing session for your exam. The CePro team will contact you as soon as possible to discuss about your situation. An email has been sent to you and the CePro team as information.",
+          duration: 15000,
+          closeButton: true,
+        })
       } else {
-        openModal(
-          "Registration Successful",
-          `Your Exam ${examCode} has been registered and a confirmation has been sent to your email.`,
-        )
+        toast.success("Registration Successful", {
+          description: `Your Exam ${examCode} has been registered and a confirmation has been sent to your email.`,
+        })
       }
       reset()
       setSelectedFiles([])
@@ -350,10 +298,7 @@ export default function RegisterForm({ user }: RegisterProps) {
       clearErrors()
     } catch (err) {
       console.error(err)
-      openModal(
-        "Unexpected Error",
-        "An unexpected error occurred while registering the exam.",
-      )
+      toast.error("An unexpected error occurred while registering the exam.")
     } finally {
       setIsSubmitting(false)
       setHideFiles(false)
@@ -365,32 +310,15 @@ export default function RegisterForm({ user }: RegisterProps) {
   return (
     /* "handleSubmit" will validate your inputs before invoking "onSubmit" */
     <div className="flex flex-col items-center m-24">
-      <dialog
-        id="register-modal"
-        className="modal fixed top-3/8 left-1/8 w-3/4 md:left-1/4 md:w-2/4 rounded-xl flex items-center justify-center z-50 drop-shadow-2xl backdrop:backdrop-blur-xs opacity-98"
-        onClose={() => {
-          setModalOpen(false)
-          if (modalResolver) {
-            modalResolver(false)
-            setModalResolver(null)
-          }
-        }}
-      >
-        {modalOpen && (
-          <MessageModal
-            setModalOpen={setModalOpen}
-            title={modalTitle}
-            message={modalMessage}
-            isConfirm={isConfirmModal}
-            onResult={handleModalResult}
-          />
-        )}
-      </dialog>
       <form
         className="flex flex-col gap-4 w-full max-w-3xl"
         onSubmit={(e) => {
           syncFilesToForm()
-          return handleSubmit(onSubmit)(e)
+          return handleSubmit(onSubmit, () => {
+            toast.error("Form error", {
+              description: "Please check the form for errors.",
+            })
+          })(e)
         }}
         onKeyDown={preventEnterSubmit}
         encType="multipart/form-data"
@@ -546,12 +474,6 @@ export default function RegisterForm({ user }: RegisterProps) {
               {isSubmitting ? "Submitting..." : "Submit exam registration"}
             </span>
           </button>
-          {(Object.keys(errors).length > 0 || filesError) && (
-            <span className="text-red-500">
-              The form contains error(s), please see message(s) above to correct
-              every error(s).
-            </span>
-          )}
         </FormSection>
       </form>
     </div>
