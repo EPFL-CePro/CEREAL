@@ -1,5 +1,6 @@
 import z from "zod"
 
+import { fileSpecsSchema } from "@/app/lib/crep/file-specs"
 import { formatDateInputValue } from "@/app/lib/dates/date-time"
 
 const todayString = () => formatDateInputValue(new Date())
@@ -26,13 +27,13 @@ const numericId = (digits: number, message: string) =>
 
 const sciper = (message: string) => numericId(6, message)
 
-export const fileSpecsSchema = z.object({
-  copiesNumber: z.number(),
-  pagesPerDocument: z.number(),
-  printType: z.enum(["recto", "recto-verso"]),
-  binding: z.enum(["A3", "A4"]),
-  paperColor: z.enum(["grayscale", "color"]),
-  needsToBeScanned: z.boolean(),
+/** One file to print with its print settings. `file` is null for a reserved exam (not uploaded yet) */
+const crepFileSchema = z.object({
+  file: z
+    .file()
+    .mime("application/pdf", "Only PDF files are accepted.")
+    .nullable(),
+  specs: fileSpecsSchema,
 })
 
 export const crepSubscriptionSchema = z
@@ -52,7 +53,7 @@ export const crepSubscriptionSchema = z
     examDate: futureDate("an exam date"),
     desiredDeliveryDate: futureDate("a desired delivery date"),
     isReserved: z.boolean(),
-    files: z.array(fileSpecsSchema.extend({ file: z.file() })),
+    files: z.array(crepFileSchema).min(1, "Please upload at least one file."),
     financialCenter: numericId(4, "Insert a correct financial center."),
     contact: sciper("Please select a contact."),
     authorizedPersons: z
@@ -68,6 +69,10 @@ export const crepSubscriptionSchema = z
       return !!v.examDate && !!v.desiredDeliveryDate
     },
   })
+  // A reserved exam has no file yet, the others need a real file in each entry
+  .refine(
+    (data) => data.isReserved || data.files.every((f) => f.file !== null),
+    { path: ["files"], message: "Please upload at least one file." },
+  )
 
 export type CrepSubscription = z.infer<typeof crepSubscriptionSchema>
-export type CrepFileSpecs = z.infer<typeof fileSpecsSchema>
