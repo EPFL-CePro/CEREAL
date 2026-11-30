@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { sciper } from "@/app/lib/forms/schema-fields"
+
 export const examSubscriptionSchema = z.object({
   semester: z.enum(["1", "2"], "Please select a semester."),
   course: z.object(
@@ -28,16 +30,7 @@ export const examSubscriptionSchema = z.object({
       "Each exam type can only be selected once.",
     ),
   serviceId: z.number("Please select a service.").int().positive(),
-  contact: z.union(
-    [
-      z
-        .string()
-        .trim()
-        .regex(/^\d{6}$/),
-      z.number().int().positive(),
-    ],
-    "Please select a contact.",
-  ),
+  contact: sciper("Please select a contact."),
   remark: z
     .string()
     .trim()
