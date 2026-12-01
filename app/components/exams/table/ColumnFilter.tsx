@@ -14,6 +14,18 @@ export function idEqualsFilter<TData>(
   return String(rowValue) === selectedValue
 }
 
+export function numberEqualsFilter<TData>(
+  row: Row<TData>,
+  columnId: string,
+  searchValue: unknown,
+) {
+  const search = String(searchValue ?? "").trim()
+  if (!search) return true
+  const rowValue = row.getValue(columnId)
+  if (rowValue === null || rowValue === undefined) return false
+  return Number(rowValue) === Number(search)
+}
+
 export function ColumnFilter<TData>({
   column,
 }: {

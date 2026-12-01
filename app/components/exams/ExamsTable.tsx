@@ -14,7 +14,6 @@ import {
 import {
   type ColumnDef,
   type ColumnFiltersState,
-  type FilterFn,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -28,6 +27,7 @@ import {
 import {
   ColumnFilter,
   idEqualsFilter,
+  numberEqualsFilter,
 } from "@/app/components/exams/table/ColumnFilter"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import {
@@ -662,6 +662,14 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
         cell: ({ row }) => (
           <div className="min-w-0">{row.original.exam_semester}</div>
         ),
+        filterFn: idEqualsFilter,
+        meta: {
+          filterVariant: "select",
+          filterOptions: [
+            { value: "1", label: "1" },
+            { value: "2", label: "2" },
+          ],
+        },
       },
       {
         accessorKey: "nb_students",
@@ -683,15 +691,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             />
           </div>
         ),
-        filterFn: (row, columnId, filterValue) => {
-          const search = String(filterValue ?? "").trim()
-          if (!search) return true
-
-          return (
-            !isNaN(Number(search)) &&
-            row.original.nb_students === Number(search)
-          )
-        },
+        filterFn: numberEqualsFilter,
       },
       {
         accessorKey: "nb_pages",
@@ -711,14 +711,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             />
           </div>
         ),
-        filterFn: (row, columnId, filterValue) => {
-          const search = String(filterValue ?? "").trim()
-          if (!search) return true
-
-          return (
-            !isNaN(Number(search)) && row.original.nb_pages === Number(search)
-          )
-        },
+        filterFn: numberEqualsFilter,
       },
       {
         accessorKey: "remark",
