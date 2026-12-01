@@ -60,6 +60,7 @@ import { type GroupUser } from "@/types/groupUser"
 import { type Service } from "@/types/service"
 import { type ServiceLevel } from "@/types/serviceLevel"
 import { type Teacher } from "@/types/teacher"
+import ExamDetailsModal from "@/app/components/exams/table/ExamDetailsModal"
 
 interface ExamsTableProps {
   academicYear: string
@@ -153,6 +154,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
   const compactInputClassName =
     "h-9 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
 
+  // TODO - Extract function in a helper
   const parseContact = React.useCallback(
     (contact: ExamContactValue): ExamContact | null => {
       if (!contact) return null
@@ -167,7 +169,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     },
     [],
   )
-
+  // TODO - Extract function in a helper
   const formatContact = React.useCallback(
     (contact: ExamContactValue) => {
       const parsedContact = parseContact(contact)
@@ -189,7 +191,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     },
     [parseContact],
   )
-
+  // TODO - Extract function in a helper
   const getContactSearchText = React.useCallback(
     (contact: ExamContactValue) => {
       const parsedContact = parseContact(contact)
@@ -1433,129 +1435,14 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
         </div>
 
         {selectedExam && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 backdrop-blur-sm">
-            <dialog
-              open
-              className="modal top-1/8 left-1/8 w-3/4 rounded-xl opacity-98 drop-shadow-2xl md:left-1/4 md:w-2/4"
-              onClose={() => {
-                setSelectedExam(null)
-              }}
-            >
-              <div className="rounded-xl bg-white p-8 text-slate-900">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
-                      Exam details
-                    </p>
-                    <h2 className="mt-2 text-2xl font-semibold">
-                      {selectedExam.name}
-                    </h2>
-                    <p className="mt-1 font-mono text-sm text-slate-500">
-                      {selectedExam.code}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedExam(null)
-                    }}
-                    className="
-                    rounded-full
-                    border
-                    border-red-400
-                    px-3
-                    py-1
-                    text-sm
-                    text-gray-600
-                    hover:bg-red-600
-                    hover:text-white
-                    hover:cursor-pointer
-                    transition
-                    ease-in-out
-                  "
-                  >
-                    Close
-                  </button>
-                </div>
-
-                <div className="mt-6 grid gap-4 md:grid-cols-2">
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Service level
-                    </p>
-                    <p className="mt-1 text-sm font-medium">
-                      {selectedServiceLevel || "Unknown"}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Service
-                    </p>
-                    <p className="mt-1 text-sm font-medium">
-                      {selectedService || "Unknown"}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Exam type
-                    </p>
-                    <p className="mt-1 text-sm font-medium">
-                      {selectedExamType || "Unknown"}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Status
-                    </p>
-                    <p className="mt-1 text-sm font-medium">
-                      {selectedExamStatus || "Unknown"}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Exam date
-                    </p>
-                    <p className="mt-1 text-sm font-medium">
-                      {formattedSelectedExamDate}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Semester
-                    </p>
-                    <p className="mt-1 text-sm font-medium">
-                      {selectedExam.exam_semester}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Students
-                    </p>
-                    <p className="mt-1 text-sm font-medium">
-                      {selectedExam.nb_students ?? "Not set"}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Pages
-                    </p>
-                    <p className="mt-1 text-sm font-medium">
-                      {selectedExam.nb_pages ?? "Not set"}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 rounded-2xl bg-slate-50 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                    Remark
-                  </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm font-medium">
-                    {selectedExam.remark || "No remark"}
-                  </p>
-                </div>
-              </div>
-            </dialog>
-          </div>
+          <ExamDetailsModal
+            exam={selectedExam}
+            serviceLevels={allServiceLevels}
+            services={allServices}
+            examTypes={allExamTypes}
+            examStatus={allExamStatus}
+            onClose={() => setSelectedExam(null)}
+          />
         )}
       </div>
     </div>
