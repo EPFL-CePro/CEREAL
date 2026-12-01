@@ -51,6 +51,7 @@ import {
   updateExamStudentsNumber,
   updateExamType,
 } from "@/app/lib/database"
+import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import {
   fetchCeproAdminsIT,
   fetchTeachersByCourseCode,
@@ -73,6 +74,30 @@ interface ExamsTableProps {
 }
 
 const COLUMNS_STORAGE_KEY = "cereal.examsTable.columns"
+
+const COMPACT_SELECT_CLASS =
+  "h-9 max-w-[9rem] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
+const COMPACT_INPUT_CLASS =
+  "h-9 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
+
+// Names shown in the column visibility menu
+const COLUMN_LABELS: Record<string, string> = {
+  code: "Code",
+  name: "Courses",
+  teachers: "Teachers",
+  contact: "Contact",
+  service_level_id: "Service Level",
+  service_id: "Service",
+  exam_type_id: "Exam Type",
+  exam_status_id: "Exam status",
+  exam_date: "Exam date",
+  exam_semester: "Semester",
+  nb_students: "NB Students",
+  nb_pages: "NB Pages",
+  remark: "Remark",
+  responsible_id: "Responsible",
+  actions: "Actions",
+}
 
 // Other column settings (size, ...) can be added here later
 type ColumnPreference = {
@@ -154,10 +179,6 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
   const [teachersByCourse, setTeachersByCourse] = React.useState<
     Record<string, Teacher[]>
   >({})
-  const compactSelectClassName =
-    "h-9 max-w-[9rem] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
-  const compactInputClassName =
-    "h-9 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
 
   const updateExamInState = React.useCallback(
     (examId: string, updates: Partial<Exam>) => {
@@ -345,7 +366,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                     element.id === row.original.service_level_id,
                 )?.id
               }
-              className={compactSelectClassName}
+              className={COMPACT_SELECT_CLASS}
               onChange={async (e) => {
                 await updateExamServiceLevel(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -384,7 +405,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                   (element: Service) => element.id === row.original.service_id,
                 )?.id
               }
-              className={compactSelectClassName}
+              className={COMPACT_SELECT_CLASS}
               onChange={async (e) => {
                 await updateExamService(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -424,7 +445,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                     element.id === row.original.exam_type_id,
                 )?.id
               }
-              className={compactSelectClassName}
+              className={COMPACT_SELECT_CLASS}
               onChange={async (e) => {
                 await updateExamType(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -464,7 +485,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                     element.id === row.original.exam_status_id,
                 )?.id
               }
-              className={compactSelectClassName}
+              className={COMPACT_SELECT_CLASS}
               onChange={async (e) => {
                 await updateExamStatus(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -499,14 +520,8 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
           <div>
             <input
               type="date"
-              defaultValue={
-                row.original.exam_date
-                  ? new Date(row.original.exam_date as string | Date)
-                      .toISOString()
-                      .split("T")[0]
-                  : ""
-              }
-              className={`${compactInputClassName} w-[8.5rem]`}
+              defaultValue={formatDateOnlyValue(row.original.exam_date)}
+              className={`${COMPACT_INPUT_CLASS} w-[8.5rem]`}
               onChange={async (e) => {
                 await updateExamDate(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -557,7 +572,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
               defaultValue={
                 row.original.nb_students ? row.original.nb_students : ""
               }
-              className={`${compactInputClassName} w-[5.5rem]`}
+              className={`${COMPACT_INPUT_CLASS} w-[5.5rem]`}
               onChange={async (e) => {
                 await updateExamStudentsNumber(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -577,7 +592,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             <input
               type="number"
               defaultValue={row.original.nb_pages ? row.original.nb_pages : ""}
-              className={`${compactInputClassName} w-[5.5rem]`}
+              className={`${COMPACT_INPUT_CLASS} w-[5.5rem]`}
               onChange={async (e) => {
                 await updateExamPagesNumber(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -698,28 +713,8 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
       updateExamInState,
       handleOpenExamDetails,
       confirm,
-      compactSelectClassName,
-      compactInputClassName,
     ],
   )
-
-  const columnLabels: Record<string, string> = {
-    code: "Code",
-    name: "Courses",
-    teachers: "Teachers",
-    contact: "Contact",
-    service_level_id: "Service Level",
-    service_id: "Service",
-    exam_type_id: "Exam Type",
-    exam_status_id: "Exam status",
-    exam_date: "Exam date",
-    exam_semester: "Semester",
-    nb_students: "NB Students",
-    nb_pages: "NB Pages",
-    remark: "Remark",
-    responsible_id: "Responsible",
-    actions: "Actions",
-  }
 
   const table = useReactTable({
     data: exams,
@@ -743,10 +738,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
         .trim()
         .toLowerCase()
 
-      const examDate = row.original.exam_date
-      const formattedExamDate = examDate
-        ? new Date(examDate as string | Date).toISOString().split("T")[0]
-        : ""
+      const formattedExamDate = formatDateOnlyValue(row.original.exam_date)
 
       const responsibleDisplay =
         allCeproAdminsIT
@@ -1016,7 +1008,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                           checked={column.getIsVisible()}
                           onChange={column.getToggleVisibilityHandler()}
                         />
-                        {columnLabels[column.id] ?? column.id}
+                        {COLUMN_LABELS[column.id] ?? column.id}
                       </label>
                     ))}
                 </div>
