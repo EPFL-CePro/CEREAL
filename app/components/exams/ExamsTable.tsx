@@ -30,6 +30,7 @@ import {
   idEqualsFilter,
   numberEqualsFilter,
 } from "@/app/components/exams/table/ColumnFilter"
+import ExamDetailsModal from "@/app/components/exams/table/ExamDetailsModal"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import {
   deleteExam,
@@ -53,6 +54,11 @@ import {
   fetchCeproAdminsIT,
   fetchTeachersByCourseCode,
 } from "@/app/lib/epfl/epfl-api"
+import {
+  formatContact,
+  getContactSearchText,
+  parseContact,
+} from "@/app/lib/exams/contact"
 import { type Exam } from "@/types/exam"
 import { type ExamStatus } from "@/types/examStatus"
 import { type ExamType } from "@/types/examType"
@@ -60,20 +66,10 @@ import { type GroupUser } from "@/types/groupUser"
 import { type Service } from "@/types/service"
 import { type ServiceLevel } from "@/types/serviceLevel"
 import { type Teacher } from "@/types/teacher"
-import ExamDetailsModal from "@/app/components/exams/table/ExamDetailsModal"
 
 interface ExamsTableProps {
   academicYear: string
 }
-
-type ExamContact = {
-  firstname?: string | null
-  lastname?: string | null
-  email?: string | null
-  sciper?: string | null
-}
-
-type ExamContactValue = string | ExamContact | null | undefined
 
 const COLUMNS_STORAGE_KEY = "cereal.examsTable.columns"
 
@@ -153,62 +149,6 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     "h-9 max-w-[9rem] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
   const compactInputClassName =
     "h-9 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
-
-  // TODO - Extract function in a helper
-  const parseContact = React.useCallback(
-    (contact: ExamContactValue): ExamContact | null => {
-      if (!contact) return null
-      if (typeof contact === "object") return contact
-
-      try {
-        const parsed = JSON.parse(contact) as ExamContact
-        return parsed && typeof parsed === "object" ? parsed : null
-      } catch {
-        return { sciper: contact }
-      }
-    },
-    [],
-  )
-  // TODO - Extract function in a helper
-  const formatContact = React.useCallback(
-    (contact: ExamContactValue) => {
-      const parsedContact = parseContact(contact)
-      if (!parsedContact) return "Not set"
-
-      const fullName = [parsedContact.firstname, parsedContact.lastname]
-        .filter(Boolean)
-        .join(" ")
-        .trim()
-      const email = parsedContact.email?.trim()
-      const sciper = parsedContact.sciper?.trim()
-
-      if (fullName && email) return `${fullName} (${email})`
-      if (fullName) return fullName
-      if (email) return email
-      if (sciper) return sciper
-
-      return "Not set"
-    },
-    [parseContact],
-  )
-  // TODO - Extract function in a helper
-  const getContactSearchText = React.useCallback(
-    (contact: ExamContactValue) => {
-      const parsedContact = parseContact(contact)
-      if (!parsedContact) return ""
-
-      return [
-        parsedContact.firstname,
-        parsedContact.lastname,
-        parsedContact.email,
-        parsedContact.sciper,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase()
-    },
-    [parseContact],
-  )
 
   const updateExamInState = React.useCallback(
     (examId: string, updates: Partial<Exam>) => {
@@ -868,8 +808,6 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
       updateExamInState,
       handleOpenExamDetails,
       confirm,
-      formatContact,
-      getContactSearchText,
       compactSelectClassName,
       compactInputClassName,
     ],
@@ -1007,32 +945,6 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
           table.getState().pagination.pageSize +
         1
   const endRow = rowCount === 0 ? 0 : startRow + rowCount - 1
-  const selectedServiceLevel = selectedExam
-    ? allServiceLevels.find(
-        (element: ServiceLevel) => element.id === selectedExam.service_level_id,
-      )?.name
-    : ""
-  const selectedService = selectedExam
-    ? allServices.find(
-        (element: Service) => element.id === selectedExam.service_id,
-      )?.code
-    : ""
-  const selectedExamType = selectedExam
-    ? allExamTypes.find(
-        (element: ExamType) => element.id === selectedExam.exam_type_id,
-      )?.code
-    : ""
-  const selectedExamStatus = selectedExam
-    ? allExamStatus.find(
-        (element: ExamStatus) => element.id === selectedExam.exam_status_id,
-      )?.code
-    : ""
-  const formattedSelectedExamDate = selectedExam?.exam_date
-    ? new Date(selectedExam.exam_date as string | Date)
-        .toISOString()
-        .split("T")[0]
-    : "Not set"
-
   function exportToCSV(exams: Exam[]) {
     // Avoiding weird things in the cell (commas, lists, ...) (mainly for the remark)
     const csvCell = (value: unknown) => {
@@ -1102,10 +1014,6 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     link.download = `exported_exams_${new Date().toISOString().split("T")[0]}.csv`
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
-
-  function exportExams(exams: Exam[]) {
-    exportToCSV(exams)
   }
 
   return (
@@ -1226,7 +1134,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
               <button
                 className="btn btn-primary text-nowrap"
                 onClick={() =>
-                  exportExams(
+                  exportToCSV(
                     table
                       .getPrePaginationRowModel()
                       .rows.map((row) => row.original),
