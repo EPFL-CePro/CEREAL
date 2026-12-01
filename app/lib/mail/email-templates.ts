@@ -192,6 +192,7 @@ CePro team
   absence_confirmation: {
     section: "CEREAL",
     name: "Deferred exams & absence submission",
+    account: "deferred_exams",
     placeholders: [
       {
         token: "registrant.email",
