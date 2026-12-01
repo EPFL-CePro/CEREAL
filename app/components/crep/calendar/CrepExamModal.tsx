@@ -16,14 +16,6 @@ import { type User } from "next-auth"
 import { toast } from "sonner"
 
 import {
-  sendEmailExamReadyToPickUp,
-  sendEmailExamReadyToPrint,
-} from "@/app/lib/mail/crep-notifications"
-import { type CrepFile } from "@/types/crepExam"
-import { type AuthorizedPersons } from "@/types/user"
-
-import { AuthorizedPersonsEditor } from "./AuthorizedPersonsEditor"
-import {
   updateExamRemarkById,
   updateExamStatusById,
   updateExamReproRemarkById,
@@ -33,16 +25,16 @@ import {
   updateCrepPriceTotal,
   updateCrepExamFields,
   updateCrepFileSpecs,
-} from "../../../lib/crep/database"
+} from "@/app/lib/crep/database"
 import {
   examNotAdminStatus,
   registeredStatus,
-} from "../../../lib/crep/exam-status"
+} from "@/app/lib/crep/exam-status"
 import {
   getBindingLabel,
   validateFilesSpecs,
-} from "../../../lib/crep/file-specs"
-import { limitTextToLines } from "../../../lib/crep/remark-lines"
+} from "@/app/lib/crep/file-specs"
+import { limitTextToLines } from "@/app/lib/crep/remark-lines"
 import {
   formatDateInputValue,
   formatDateOnlyValue,
@@ -50,7 +42,15 @@ import {
   formatTimeInputValue,
   getDatePartFromDateTimeString,
   getTimePartFromDateTimeString,
-} from "../../../lib/dates/date-time"
+} from "@/app/lib/dates/date-time"
+import {
+  sendEmailExamReadyToPickUp,
+  sendEmailExamReadyToPrint,
+} from "@/app/lib/mail/crep-notifications"
+import { type CrepFile } from "@/types/crepExam"
+import { type AuthorizedPersons } from "@/types/user"
+
+import { AuthorizedPersonsEditor } from "./AuthorizedPersonsEditor"
 import { useConfirm } from "../../ui/ConfirmProvider"
 import { PrintButton } from "../../ui/PrintButton"
 import { FileSpecsFields } from "../register/FileSpecsFields"
@@ -201,9 +201,6 @@ export function CrepExamModal({
     remark,
     reproRemark,
     selectStatus,
-    boxes,
-    priceUnit,
-    priceTotal,
     desiredDate,
     examDate,
     financialCenter,
@@ -211,8 +208,8 @@ export function CrepExamModal({
     authorizedPersons,
     orderNumber,
   })
-  const [initialValues] = useState(examSnapshot)
-  const crepExamChanged = examSnapshot !== initialValues
+  const [savedSnapshot, setSavedSnapshot] = useState(examSnapshot)
+  const crepExamChanged = examSnapshot !== savedSnapshot
 
   function closeModal() {
     ;(document.getElementById("modal") as HTMLDialogElement | null)?.close()
@@ -502,6 +499,7 @@ export function CrepExamModal({
     // Save changes before sending the email
     // TODO - Handle this in a transaction -> better error handler and centralize the send email logic
     await save()
+    setSavedSnapshot(examSnapshot)
 
     if (isTransitionToPrint) {
       await sendEmailExamReadyToPrint(crepExamId)
