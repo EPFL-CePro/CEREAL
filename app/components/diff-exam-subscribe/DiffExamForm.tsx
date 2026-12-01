@@ -116,7 +116,7 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
     if (!beginAbsenceDate || !endAbsenceDate) {
       showError(
         "Date Selection Error",
-        "Please select a beginning and ending absence date.",
+        "Please select a start and end absence date.",
       )
       return
     }
@@ -243,24 +243,24 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
       >
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold text-center">
-            CePro - Absence submission & Deferred exams subscription
+            CePro - Absence submission & Deferred exams registration
           </h1>
           <p>
-            Submit your absence certificate and, if needed, subscribe to the
+            Submit your absence certificate and, if needed, register to the
             deferred exams. All fields marked with <RedAsterisk /> are required.
           </p>
         </div>
 
         <FormSection number={1} title="Absence">
-          <Callout>Fill the dates according to the absence file</Callout>
+          <Callout>Fill the dates according to your proof of absence file</Callout>
           <div className="grid grid-cols-2 gap-4">
             <DateInput
-              label="Beginning of the absence"
+              label="Absence start date"
               required
               registration={register("startingAbsenceDate")}
             />
             <DateInput
-              label="End of the absence"
+              label="Absence end date"
               required
               registration={register("endingAbsenceDate")}
             />
@@ -268,7 +268,7 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
 
           <div className="flex flex-col gap-3">
             <h2>
-              Absence file <RedAsterisk />
+              Proof of absence file <RedAsterisk />
             </h2>
             <Controller
               name="absenceFile"
@@ -326,7 +326,7 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
 
         <FormSection number={2} title="Deferred exams">
           <Checkbox
-            label="I also want to subscribe to deferred exams"
+            label="I also want to register to deferred exams"
             checked={isSubscribeToDiffChecked}
             onChange={(checked) => {
               setIsSubscribeToDiffChecked(checked)
@@ -337,7 +337,7 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
           {isSubscribeToDiffChecked &&
             (!beginAbsenceDate || !endAbsenceDate ? (
               <Callout type="info">
-                Please select a beginning and ending absence date first.
+                Please select a start and end absence date first.
               </Callout>
             ) : isBoFileLoading ? (
               <Callout type="info">Loading your exams...</Callout>
