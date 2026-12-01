@@ -29,6 +29,7 @@ import {
   ColumnFilter,
   dateRangeFilter,
   idEqualsFilter,
+  NONE,
   numberEqualsFilter,
 } from "@/app/components/exams/table/ColumnFilter"
 import ExamDetailsModal from "@/app/components/exams/table/ExamDetailsModal"
@@ -112,6 +113,51 @@ const sortByLabel =
     (getLabel(rowA.getValue(columnId))?.toLowerCase() ?? "").localeCompare(
       getLabel(rowB.getValue(columnId))?.toLowerCase() ?? "",
     )
+
+const formatTeacherName = (teacher: Teacher) =>
+  `${teacher.firstname} ${teacher.name}`
+
+// An item of a list the exams refer to by id (service, exam type, ...), with the label shown for it
+type LookupOption = { id: number; label: string }
+
+// Number(): the ids of the admins may be strings
+const labelOf = (options: LookupOption[], id: unknown) =>
+  options.find((option) => option.id === Number(id))?.label
+
+const toFilterOptions = (options: LookupOption[]) =>
+  options.map((option) => ({ value: String(option.id), label: option.label }))
+
+type LookupSelectProps = {
+  value: number | null | undefined
+  options: LookupOption[]
+  onSave: (value: string) => Promise<void>
+  // Adds a first option with the value "" (no value)
+  emptyLabel?: string
+  className?: string
+}
+
+function LookupSelect({
+  value,
+  options,
+  onSave,
+  emptyLabel,
+  className = COMPACT_SELECT_CLASS,
+}: LookupSelectProps) {
+  return (
+    <select
+      defaultValue={value ?? ""}
+      className={className}
+      onChange={(e) => onSave(e.target.value)}
+    >
+      {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
+      {options.map((option) => (
+        <option key={option.id} value={option.id}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  )
+}
 
 type RemarkTextareaProps = {
   id: string
@@ -274,9 +320,32 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     }
   }, [academicYear])
 
-  const handleOpenExamDetails = React.useCallback((exam: Exam) => {
-    setSelectedExam(exam)
-  }, [])
+  // The label of each lookup, defined once for the cells, filters, sorting, search and export
+  const lookups = React.useMemo(
+    () => ({
+      serviceLevel: allServiceLevels.map((s) => ({ id: s.id, label: s.name })),
+      service: allServices.map((s) => ({ id: s.id, label: s.code })),
+      examType: allExamTypes.map((t) => ({ id: t.id, label: t.code })),
+      examStatus: allExamStatus.map((s) => ({ id: s.id, label: s.code })),
+      responsible: allCeproAdminsIT.map((a) => ({
+        id: Number(a.id),
+        label: a.display,
+      })),
+    }),
+    [
+      allServiceLevels,
+      allServices,
+      allExamTypes,
+      allExamStatus,
+      allCeproAdminsIT,
+    ],
+  )
+
+  const getTeacherNames = React.useCallback(
+    (courseCode: string) =>
+      (teachersByCourse[courseCode] ?? []).map(formatTeacherName),
+    [teachersByCourse],
+  )
 
   // UseMemo to prevent render to destroy and recreate all the cells (and make the focus of the remark textarea lost).
   const columns = React.useMemo<ColumnDef<Exam>[]>(
@@ -314,10 +383,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
         id: "teachers",
         header: "Teachers",
         // Joined string so that the default text filtering and sorting apply
-        accessorFn: (row) =>
-          (teachersByCourse[row.code] ?? [])
-            .map((t) => `${t.firstname} ${t.name}`)
-            .join(`,`),
+        accessorFn: (row) => getTeacherNames(row.code).join(","),
         cell: ({ row }) => {
           const teachers = teachersByCourse[row.original.code] ?? []
           if (!teachers.length) {
@@ -329,9 +395,10 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
           }
           return (
             <div className="min-w-0 max-w-[14rem] text-sm text-slate-700">
-              {teachers.map((t) => (
-                <div key={`${t.sciper ?? `${t.firstname} ${t.name}`}`}>
-                  {t.firstname} {t.name}
+              {/* Two teachers can have the same name: keyed by sciper, or by position when it's missing */}
+              {teachers.map((teacher, index) => (
+                <div key={teacher.sciper ?? index}>
+                  {formatTeacherName(teacher)}
                 </div>
               ))}
             </div>
@@ -358,160 +425,87 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
         accessorKey: "service_level_id",
         header: "Service level",
         cell: ({ row }) => (
-          <div>
-            <select
-              defaultValue={
-                allServiceLevels.find(
-                  (element: ServiceLevel) =>
-                    element.id === row.original.service_level_id,
-                )?.id
-              }
-              className={COMPACT_SELECT_CLASS}
-              onChange={async (e) => {
-                await updateExamServiceLevel(row.original.id, e.target.value)
-                updateExamInState(row.original.id, {
-                  service_level_id: Number(e.target.value),
-                })
-              }}
-            >
-              {allServiceLevels.map((serviceLevel) => (
-                <option key={serviceLevel.id} value={serviceLevel.id}>
-                  {serviceLevel.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <LookupSelect
+            value={row.original.service_level_id}
+            options={lookups.serviceLevel}
+            onSave={async (value) => {
+              await updateExamServiceLevel(row.original.id, value)
+              updateExamInState(row.original.id, {
+                service_level_id: Number(value),
+              })
+            }}
+          />
         ),
         filterFn: idEqualsFilter,
         meta: {
           filterVariant: "select",
-          filterOptions: allServiceLevels.map((s) => ({
-            value: String(s.id),
-            label: s.name,
-          })),
+          filterOptions: toFilterOptions(lookups.serviceLevel),
         },
-        sortingFn: sortByLabel(
-          (id) => allServiceLevels.find((s) => s.id === id)?.name,
-        ),
+        sortingFn: sortByLabel((id) => labelOf(lookups.serviceLevel, id)),
       },
       {
         accessorKey: "service_id",
         header: "Service",
         cell: ({ row }) => (
-          <div>
-            <select
-              defaultValue={
-                allServices.find(
-                  (element: Service) => element.id === row.original.service_id,
-                )?.id
-              }
-              className={COMPACT_SELECT_CLASS}
-              onChange={async (e) => {
-                await updateExamService(row.original.id, e.target.value)
-                updateExamInState(row.original.id, {
-                  service_id: Number(e.target.value),
-                })
-              }}
-            >
-              {allServices.map((service) => (
-                <option key={service.id} value={service.id}>
-                  {service.code}
-                </option>
-              ))}
-            </select>
-          </div>
+          <LookupSelect
+            value={row.original.service_id}
+            options={lookups.service}
+            onSave={async (value) => {
+              await updateExamService(row.original.id, value)
+              updateExamInState(row.original.id, { service_id: Number(value) })
+            }}
+          />
         ),
         filterFn: idEqualsFilter,
         meta: {
           filterVariant: "select",
-          filterOptions: allServices.map((s) => ({
-            value: String(s.id),
-            label: s.code,
-          })),
+          filterOptions: toFilterOptions(lookups.service),
         },
-        sortingFn: sortByLabel(
-          (id) => allServices.find((s) => s.id === id)?.code,
-        ),
+        sortingFn: sortByLabel((id) => labelOf(lookups.service, id)),
       },
       {
         accessorKey: "exam_type_id",
         header: "Exam type",
         cell: ({ row }) => (
-          <div>
-            <select
-              defaultValue={
-                allExamTypes.find(
-                  (element: ExamType) =>
-                    element.id === row.original.exam_type_id,
-                )?.id
-              }
-              className={COMPACT_SELECT_CLASS}
-              onChange={async (e) => {
-                await updateExamType(row.original.id, e.target.value)
-                updateExamInState(row.original.id, {
-                  exam_type_id: Number(e.target.value),
-                })
-              }}
-            >
-              {allExamTypes.map((examType) => (
-                <option key={examType.id} value={examType.id}>
-                  {examType.code}
-                </option>
-              ))}
-            </select>
-          </div>
+          <LookupSelect
+            value={row.original.exam_type_id}
+            options={lookups.examType}
+            onSave={async (value) => {
+              await updateExamType(row.original.id, value)
+              updateExamInState(row.original.id, {
+                exam_type_id: Number(value),
+              })
+            }}
+          />
         ),
         filterFn: idEqualsFilter,
         meta: {
           filterVariant: "select",
-          filterOptions: allExamTypes.map((s) => ({
-            value: String(s.id),
-            label: s.name,
-          })),
+          filterOptions: toFilterOptions(lookups.examType),
         },
-        sortingFn: sortByLabel(
-          (id) => allExamTypes.find((t) => t.id === id)?.code,
-        ),
+        sortingFn: sortByLabel((id) => labelOf(lookups.examType, id)),
       },
       {
         accessorKey: "exam_status_id",
         header: "Exam status",
         cell: ({ row }) => (
-          <div>
-            <select
-              defaultValue={
-                allExamStatus.find(
-                  (element: ExamStatus) =>
-                    element.id === row.original.exam_status_id,
-                )?.id
-              }
-              className={COMPACT_SELECT_CLASS}
-              onChange={async (e) => {
-                await updateExamStatus(row.original.id, e.target.value)
-                updateExamInState(row.original.id, {
-                  exam_status_id: Number(e.target.value),
-                })
-              }}
-            >
-              {allExamStatus.map((examStatus) => (
-                <option key={examStatus.id} value={examStatus.id}>
-                  {examStatus.code}
-                </option>
-              ))}
-            </select>
-          </div>
+          <LookupSelect
+            value={row.original.exam_status_id}
+            options={lookups.examStatus}
+            onSave={async (value) => {
+              await updateExamStatus(row.original.id, value)
+              updateExamInState(row.original.id, {
+                exam_status_id: Number(value),
+              })
+            }}
+          />
         ),
         filterFn: idEqualsFilter,
         meta: {
           filterVariant: "select",
-          filterOptions: allExamStatus.map((s) => ({
-            value: String(s.id),
-            label: s.code,
-          })),
+          filterOptions: toFilterOptions(lookups.examStatus),
         },
-        sortingFn: sortByLabel(
-          (id) => allExamStatus.find((s) => s.id === id)?.code,
-        ),
+        sortingFn: sortByLabel((id) => labelOf(lookups.examStatus, id)),
       },
       {
         accessorKey: "exam_date",
@@ -619,42 +613,30 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
         accessorKey: "responsible_id",
         header: "Responsible",
         cell: ({ row }) => (
-          <div>
-            <select
-              defaultValue={row.original.responsible_id?.toString() ?? "None"}
-              className="h-9 max-w-[11rem] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
-              onChange={async (e) => {
-                const responsibleId = e.target.value
-                  ? Number(e.target.value)
-                  : null
-
-                await updateExamResponsible(row.original.id, responsibleId)
-                updateExamInState(row.original.id, {
-                  responsible_id: responsibleId,
-                })
-              }}
-            >
-              <option value="None">None</option>
-              {allCeproAdminsIT.map((adminIT) => (
-                <option key={adminIT.id} value={adminIT.id}>
-                  {adminIT.display}
-                </option>
-              ))}
-            </select>
-          </div>
+          <LookupSelect
+            value={row.original.responsible_id}
+            options={lookups.responsible}
+            emptyLabel="None"
+            className="h-9 max-w-[11rem] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
+            onSave={async (value) => {
+              const responsibleId = value ? Number(value) : null
+              await updateExamResponsible(row.original.id, responsibleId)
+              updateExamInState(row.original.id, {
+                responsible_id: responsibleId,
+              })
+            }}
+          />
         ),
         filterFn: idEqualsFilter,
         meta: {
           filterVariant: "select",
-          filterOptions: allCeproAdminsIT.map((s) => ({
-            value: String(s.id),
-            label: s.display,
-          })),
+          // "None" finds the exams without a responsible
+          filterOptions: [
+            { value: NONE, label: "None" },
+            ...toFilterOptions(lookups.responsible),
+          ],
         },
-        sortingFn: sortByLabel(
-          (id) =>
-            allCeproAdminsIT.find((a) => Number(a.id) === Number(id))?.display,
-        ),
+        sortingFn: sortByLabel((id) => labelOf(lookups.responsible, id)),
       },
       {
         accessorKey: "actions",
@@ -663,9 +645,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
           <div className="flex gap-2">
             <button
               className="rounded-lg border-2 border-blue-500 px-3 py-2 text-sm text-blue-700 transition ease-in-out hover:cursor-pointer hover:border-blue-800 hover:bg-blue-800 hover:text-white"
-              onClick={() => {
-                handleOpenExamDetails(row.original)
-              }}
+              onClick={() => setSelectedExam(row.original)}
             >
               More
             </button>
@@ -704,14 +684,11 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
       },
     ],
     [
-      allServiceLevels,
-      allServices,
-      allExamTypes,
-      allExamStatus,
-      allCeproAdminsIT,
+      lookups,
       teachersByCourse,
+      getTeacherNames,
+      allExamStatus,
       updateExamInState,
-      handleOpenExamDetails,
       confirm,
     ],
   )
@@ -737,65 +714,32 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
       const search = String(filterValue ?? "")
         .trim()
         .toLowerCase()
+      if (!search) return true
+      const exam = row.original
 
-      const formattedExamDate = formatDateOnlyValue(row.original.exam_date)
-
-      const responsibleDisplay =
-        allCeproAdminsIT
-          .find(
-            (element: GroupUser) =>
-              Number(element.id) === Number(row.original.responsible_id),
-          )
-          ?.display.toLowerCase() ?? ""
-      const hasNoResponsible = row.original.responsible_id === null
-
-      const remark = row.original.remark?.toLowerCase() ?? ""
-
-      const teachersDisplay = (teachersByCourse[row.original.code] ?? [])
-        .map((t) => `${t.firstname} ${t.name}`)
-        .join(", ")
-        .toLowerCase()
-      const contactDisplay = getContactSearchText(row.original.contact)
+      // Searched by "contains"
+      const texts = [
+        exam.name,
+        exam.code,
+        getTeacherNames(exam.code).join(", "),
+        getContactSearchText(exam.contact),
+        labelOf(lookups.serviceLevel, exam.service_level_id),
+        labelOf(lookups.service, exam.service_id),
+        labelOf(lookups.examType, exam.exam_type_id),
+        labelOf(lookups.examStatus, exam.exam_status_id),
+        labelOf(lookups.responsible, exam.responsible_id),
+        // Typing "none" finds the exams without a responsible
+        exam.responsible_id === null ? "none" : undefined,
+        formatDateOnlyValue(exam.exam_date),
+        exam.remark,
+      ]
+      // Searched by exact value
+      const numbers = [exam.exam_semester, exam.nb_students, exam.nb_pages]
+      const searchedNumber = Number(search)
 
       return (
-        row.original.name.toLowerCase().includes(search) ||
-        row.original.code.toLowerCase().includes(search) ||
-        teachersDisplay.includes(search) ||
-        contactDisplay.includes(search) ||
-        allServiceLevels
-          .find(
-            (element: ServiceLevel) =>
-              element.id === row.original.service_level_id,
-          )
-          ?.name.toLowerCase()
-          .includes(search) ||
-        false ||
-        allServices
-          .find((element: Service) => element.id === row.original.service_id)
-          ?.code.toLowerCase()
-          .includes(search) ||
-        false ||
-        allExamTypes
-          .find((element: ExamType) => element.id === row.original.exam_type_id)
-          ?.code.toLowerCase()
-          .includes(search) ||
-        false ||
-        allExamStatus
-          .find(
-            (element: ExamStatus) => element.id === row.original.exam_status_id,
-          )
-          ?.code.toLowerCase()
-          .includes(search) ||
-        false ||
-        formattedExamDate.includes(search) ||
-        (!isNaN(Number(search)) &&
-          row.original.exam_semester === Number(search)) ||
-        (!isNaN(Number(search)) &&
-          row.original.nb_students === Number(search)) ||
-        (!isNaN(Number(search)) && row.original.nb_pages === Number(search)) ||
-        remark.includes(search) ||
-        responsibleDisplay.includes(search) ||
-        (hasNoResponsible && "none".includes(search))
+        texts.some((text) => text?.toLowerCase().includes(search)) ||
+        (!isNaN(searchedNumber) && numbers.includes(searchedNumber))
       )
     },
     getCoreRowModel: getCoreRowModel(),
@@ -859,25 +803,18 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
       exam.id,
       exam.code,
       exam.name,
+      // An empty list (course found without teachers) gives "" and so "None", as before
       teachersByCourse[exam.code]
-        ? teachersByCourse[exam.code]
-            .map((teacher) => `${teacher.firstname} ${teacher.name}`)
-            .join(" | ")
+        ? getTeacherNames(exam.code).join(" | ")
         : "No teacher",
       parseContact(exam.contact)?.email,
       exam.exam_date
         ? new Date(exam.exam_date).toLocaleDateString("fr-FR")
         : "None",
-      allExamTypes.find((element: ExamType) => element.id === exam.exam_type_id)
-        ?.code,
-      allServiceLevels.find(
-        (element: ServiceLevel) => element.id === exam.service_level_id,
-      )?.name,
-      allServices.find((element: Service) => element.id === exam.service_id)
-        ?.code,
-      allExamStatus.find(
-        (element: ExamStatus) => element.id === exam.exam_status_id,
-      )?.code,
+      labelOf(lookups.examType, exam.exam_type_id),
+      labelOf(lookups.serviceLevel, exam.service_level_id),
+      labelOf(lookups.service, exam.service_id),
+      labelOf(lookups.examStatus, exam.exam_status_id),
       exam.exam_semester,
       exam.nb_students,
       exam.nb_pages,
@@ -1080,8 +1017,8 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                                       : "border-slate-200 bg-white text-slate-400"
                                   }`}
                                 >
-                                  {isSorted === "asc" && "▼"}
-                                  {isSorted === "desc" && "▲"}
+                                  {isSorted === "asc" && "▲"}
+                                  {isSorted === "desc" && "▼"}
                                   {!isSorted && "•"}
                                 </span>
                               </button>
@@ -1108,7 +1045,10 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
               <tbody>
                 {rowCount === 0 ? (
                   <tr>
-                    <td colSpan={columns.length} className="px-8 py-16">
+                    <td
+                      colSpan={table.getVisibleLeafColumns().length}
+                      className="px-8 py-16"
+                    >
                       <div className="flex flex-col items-center justify-center rounded-[1.75rem] border border-dashed border-slate-200 bg-slate-50/80 px-6 py-12 text-center">
                         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
                           <MagnifyingGlassIcon
