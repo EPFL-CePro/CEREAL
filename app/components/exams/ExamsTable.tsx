@@ -19,6 +19,7 @@ import {
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
+  type SortingFn,
   type SortingState,
   useReactTable,
   type VisibilityState,
@@ -78,6 +79,14 @@ type ColumnPreference = {
   id: string
   visible: boolean
 }
+
+// Sorts an id column by the label of each id (case-insensitive), not by the id itself
+const sortByLabel =
+  (getLabel: (id: unknown) => string | undefined): SortingFn<Exam> =>
+  (rowA, rowB, columnId) =>
+    (getLabel(rowA.getValue(columnId))?.toLowerCase() ?? "").localeCompare(
+      getLabel(rowB.getValue(columnId))?.toLowerCase() ?? "",
+    )
 
 type RemarkTextareaProps = {
   id: string
@@ -360,25 +369,9 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             label: s.name,
           })),
         },
-        sortingFn: (firstRow, secondRow, columnId) => {
-          const serviceLevelNameA =
-            allServiceLevels
-              .find(
-                (element: ServiceLevel) =>
-                  element.id === firstRow.getValue(columnId),
-              )
-              ?.name.toLowerCase() ?? ""
-
-          const serviceLevelNameB =
-            allServiceLevels
-              .find(
-                (element: ServiceLevel) =>
-                  element.id === secondRow.getValue(columnId),
-              )
-              ?.name.toLowerCase() ?? ""
-
-          return serviceLevelNameA.localeCompare(serviceLevelNameB)
-        },
+        sortingFn: sortByLabel(
+          (id) => allServiceLevels.find((s) => s.id === id)?.name,
+        ),
       },
       {
         accessorKey: "service_id",
@@ -415,25 +408,9 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             label: s.code,
           })),
         },
-        sortingFn: (firstRow, secondRow, columnId) => {
-          const serviceCodeA =
-            allServices
-              .find(
-                (element: Service) =>
-                  element.id === firstRow.getValue(columnId),
-              )
-              ?.code.toLowerCase() ?? ""
-
-          const serviceCodeB =
-            allServices
-              .find(
-                (element: Service) =>
-                  element.id === secondRow.getValue(columnId),
-              )
-              ?.code.toLowerCase() ?? ""
-
-          return serviceCodeA.localeCompare(serviceCodeB)
-        },
+        sortingFn: sortByLabel(
+          (id) => allServices.find((s) => s.id === id)?.code,
+        ),
       },
       {
         accessorKey: "exam_type_id",
@@ -471,25 +448,9 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             label: s.name,
           })),
         },
-        sortingFn: (firstRow, secondRow, columnId) => {
-          const examTypeCodeA =
-            allExamTypes
-              .find(
-                (element: ExamType) =>
-                  element.id === firstRow.getValue(columnId),
-              )
-              ?.code.toLowerCase() ?? ""
-
-          const examTypeCodeB =
-            allExamTypes
-              .find(
-                (element: ExamType) =>
-                  element.id === secondRow.getValue(columnId),
-              )
-              ?.code.toLowerCase() ?? ""
-
-          return examTypeCodeA.localeCompare(examTypeCodeB)
-        },
+        sortingFn: sortByLabel(
+          (id) => allExamTypes.find((t) => t.id === id)?.code,
+        ),
       },
       {
         accessorKey: "exam_status_id",
@@ -527,25 +488,9 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             label: s.code,
           })),
         },
-        sortingFn: (firstRow, secondRow, columnId) => {
-          const examStatusCodeA =
-            allExamStatus
-              .find(
-                (element: ExamStatus) =>
-                  element.id === firstRow.getValue(columnId),
-              )
-              ?.code.toLowerCase() ?? ""
-
-          const examStatusCodeB =
-            allExamStatus
-              .find(
-                (element: ExamStatus) =>
-                  element.id === secondRow.getValue(columnId),
-              )
-              ?.code.toLowerCase() ?? ""
-
-          return examStatusCodeA.localeCompare(examStatusCodeB)
-        },
+        sortingFn: sortByLabel(
+          (id) => allExamStatus.find((s) => s.id === id)?.code,
+        ),
       },
       {
         accessorKey: "exam_date",
@@ -691,25 +636,10 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             label: s.display,
           })),
         },
-        sortingFn: (firstRow, secondRow, columnId) => {
-          const adminITDisplayA =
-            allCeproAdminsIT
-              .find(
-                (element: GroupUser) =>
-                  Number(element.id) === Number(firstRow.getValue(columnId)),
-              )
-              ?.display.toLowerCase() ?? ""
-
-          const adminITDisplayB =
-            allCeproAdminsIT
-              .find(
-                (element: GroupUser) =>
-                  Number(element.id) === Number(secondRow.getValue(columnId)),
-              )
-              ?.display.toLowerCase() ?? ""
-
-          return adminITDisplayA.localeCompare(adminITDisplayB)
-        },
+        sortingFn: sortByLabel(
+          (id) =>
+            allCeproAdminsIT.find((a) => Number(a.id) === Number(id))?.display,
+        ),
       },
       {
         accessorKey: "actions",
