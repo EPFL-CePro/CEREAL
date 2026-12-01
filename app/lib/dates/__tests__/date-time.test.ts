@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   fromDatabaseDateTime,
+  parseDateOnly,
   toDatabaseDateTime,
 } from "@/app/lib/dates/date-time"
 
@@ -25,5 +26,17 @@ describe("toDatabaseDateTime", () => {
     const local = new Date(2026, 11, 8, 17, 45, 12)
 
     expect(fromDatabaseDateTime(toDatabaseDateTime(local))).toEqual(local)
+  })
+})
+
+describe("parseDateOnly", () => {
+  it("keeps the day in summer time", () => {
+    // new Date("2026-07-01") would be midnight UTC, i.e. 02:00 in Zurich
+    const date = parseDateOnly("2026-07-01")
+
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
+      2026, 6, 1,
+    ])
+    expect(date.getHours()).toBe(0)
   })
 })

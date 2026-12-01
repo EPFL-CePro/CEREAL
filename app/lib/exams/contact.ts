@@ -4,6 +4,9 @@
 // app/crep/exams/[examId]/page.tsx), and the "firstname lastname (email)" format is built inline
 // in app/lib/crep-subscription/mail.ts and app/components/crep/calendar/CrepExamModal.tsx.
 
+// TODO - Check if wanted: a contact stored as a sciper made only of digits ("123456") is valid
+// JSON (a number), so parseContact returns null instead of { sciper } and formatContact shows "Not set".
+
 export type ExamContact = {
   firstname?: string | null
   lastname?: string | null
