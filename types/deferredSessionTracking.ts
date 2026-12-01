@@ -30,6 +30,9 @@ export type TrackedExam = DeferredSessionExam & {
   counts: RegistrationCounts
   // null when the exam is not in the BO file: its ordinary date is unknown
   isRegistrationOpen: boolean | null
+  // Last day (YYYY-MM-DD) of the registrations, closed at midnight in Zurich
+  // time. null when the ordinary exam date is unknown
+  registrationLastDay: string | null
   // null while the email has not been sent to the teachers
   teacherEmail: TeacherEmailSent | null
 }

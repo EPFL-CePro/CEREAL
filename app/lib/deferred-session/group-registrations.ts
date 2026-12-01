@@ -1,4 +1,7 @@
-import { isDeferredExamRegistrationOpen } from "@/app/lib/dates/business-days"
+import {
+  getDeferredExamRegistrationLastDay,
+  isDeferredExamRegistrationOpen,
+} from "@/app/lib/dates/business-days"
 import { type DeferredSession } from "@/types/deferredSession"
 import {
   type DeferredSessionTracking,
@@ -77,6 +80,9 @@ export function groupRegistrationsBySession(
             counts: countRegistrations(examRegistrations),
             isRegistrationOpen: ordinaryExamDate
               ? isDeferredExamRegistrationOpen(ordinaryExamDate, now)
+              : null,
+            registrationLastDay: ordinaryExamDate
+              ? getDeferredExamRegistrationLastDay(ordinaryExamDate)
               : null,
             teacherEmail: teacherEmails.get(exam.id) ?? null,
           }

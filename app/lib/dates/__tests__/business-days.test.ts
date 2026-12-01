@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   countBusinessDaysBetween,
+  formatDeferredExamRegistrationDeadline,
   getBusinessDaysBetween,
+  getDeferredExamRegistrationLastDay,
   getPreviousBusinessDay,
   isDeferredExamRegistrationOpen,
   isDeliveryTooSoon,
@@ -188,6 +190,34 @@ describe("isDeferredExamRegistrationOpen", () => {
 
   it("returns false for an invalid exam date", () => {
     expect(isDeferredExamRegistrationOpen("not-a-date")).toBe(false)
+  })
+})
+
+describe("getDeferredExamRegistrationLastDay", () => {
+  it("returns the 3rd business day after the exam, skipping the weekend", () => {
+    // Thursday 15 October 2026 -> Fri 16, Mon 19, Tue 20
+    expect(getDeferredExamRegistrationLastDay("2026-10-15T00:00:00Z")).toBe(
+      "2026-10-20",
+    )
+  })
+
+  it("handles the transition to the next month and year", () => {
+    // Wednesday 30 December 2026 -> Thu 31, Fri 1, Mon 4
+    expect(getDeferredExamRegistrationLastDay("2026-12-30T00:00:00Z")).toBe(
+      "2027-01-04",
+    )
+  })
+
+  it("returns null for an invalid exam date", () => {
+    expect(getDeferredExamRegistrationLastDay("not-a-date")).toBeNull()
+  })
+})
+
+describe("formatDeferredExamRegistrationDeadline", () => {
+  it("formats the last day as dd.mm.yyyy with the closing time", () => {
+    expect(formatDeferredExamRegistrationDeadline("2026-12-07")).toBe(
+      "07.12.2026 23:59",
+    )
   })
 })
 

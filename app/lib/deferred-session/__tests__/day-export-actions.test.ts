@@ -62,6 +62,7 @@ function exam(
     registrations,
     counts: { accepted: 0, notTreated: 0 },
     isRegistrationOpen: false,
+    registrationLastDay: "2026-06-23",
     teacherEmail: null,
   }
 }
