@@ -26,6 +26,7 @@ import {
 
 import {
   ColumnFilter,
+  dateRangeFilter,
   idEqualsFilter,
   numberEqualsFilter,
 } from "@/app/components/exams/table/ColumnFilter"
@@ -628,20 +629,8 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             />
           </div>
         ),
-        filterFn: (row, columnId, filterValue) => {
-          const search = String(filterValue ?? "").trim()
-          if (!search) return true
-
-          const examDate = row.getValue(columnId)
-
-          if (!examDate) return false
-
-          const formattedDate = new Date(examDate as string | Date)
-            .toISOString()
-            .split("T")[0]
-
-          return formattedDate.includes(search)
-        },
+        meta: { filterVariant: "dateRange" },
+        filterFn: dateRangeFilter,
         sortingFn: (firstRow, secondRow, columnId) => {
           const examDateA = firstRow.getValue(columnId)
           const examDateB = secondRow.getValue(columnId)
