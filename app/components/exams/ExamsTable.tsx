@@ -647,21 +647,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
         cell: ({ row }) => (
           <div className="flex gap-2">
             <button
-              className="
-              border-2
-              border-blue-500
-              rounded-lg
-              px-3
-              py-2
-              text-sm
-              text-blue-700
-              hover:cursor-pointer
-              hover:bg-blue-800
-              hover:text-white
-              hover:border-blue-800
-              transition
-              ease-in-out
-            "
+              className="rounded-lg border-2 border-blue-500 px-3 py-2 text-sm text-blue-700 transition ease-in-out hover:cursor-pointer hover:border-blue-800 hover:bg-blue-800 hover:text-white"
               onClick={() => {
                 handleOpenExamDetails(row.original)
               }}
@@ -669,21 +655,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
               More
             </button>
             <button
-              className="
-              border-2
-              border-red-500
-              rounded-lg
-              px-3
-              py-2
-              text-sm
-              text-red-700
-              hover:cursor-pointer
-              hover:bg-red-800
-              hover:text-white
-              hover:border-red-800
-              transition
-              ease-in-out
-            "
+              className="rounded-lg border-2 border-red-500 px-3 py-2 text-sm text-red-700 transition ease-in-out hover:cursor-pointer hover:border-red-800 hover:bg-red-800 hover:text-white"
               onClick={async () => {
                 if (
                   await confirm(
@@ -705,19 +677,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             <Link
               href={`/exams/comments/${row.original.id}`}
               target="_blank"
-              className="
-              px-3
-              py-2
-              border-2
-              border-green-500
-              rounded-lg
-              text-green-700
-              hover:bg-green-800
-              hover:text-white
-              hover:border-green-800
-              transition
-              ease-in-out
-            "
+              className="rounded-lg border-2 border-green-500 px-3 py-2 text-green-700 transition ease-in-out hover:border-green-800 hover:bg-green-800 hover:text-white"
             >
               Comments
             </Link>
