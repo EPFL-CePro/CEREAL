@@ -343,6 +343,8 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
               <Callout type="info">Loading your exams...</Callout>
             ) : boFileError ? (
               <Callout type="error">{boFileError}</Callout>
+            ) : filteredBoFileForUser?.length === 0 ? (
+              <Callout type="info">No exams found for those dates.</Callout>
             ) : filteredBoFileForUser ? (
               <div className="overflow-x-auto rounded-md border border-slate-300">
                 <table className="w-full border-collapse text-left text-sm">
