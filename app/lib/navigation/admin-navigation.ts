@@ -5,7 +5,7 @@ export const adminNavGroups: NavGroup[] = [
     label: "CREP",
     links: [
       { label: "Calendar", url: "/crep", icon: "calendarDays" },
-      { label: "Register an exam", url: "/crep/register", icon: "plusCircle" },
+      { label: "Exam Printing Order", url: "/crep/register", icon: "plusCircle" },
       { label: "Manage exams", url: "/crep/exams", icon: "folderOpen" },
       { label: "Statistics", url: "/crep/stats", icon: "chartBar" },
     ],

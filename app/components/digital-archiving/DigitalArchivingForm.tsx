@@ -156,7 +156,7 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
   }
 
   return (
-    <div className="flex flex-col items-center m-24">
+    <div className="flex flex-col items-center m-4 sm:m-24">
       <form
         className="flex flex-col gap-4 w-full max-w-3xl"
         onSubmit={handleSubmit(onSubmit)}
@@ -164,7 +164,7 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
         encType="multipart/form-data"
       >
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold text-center">
+          <h1 className="text-2xl font-semibold text-center sm:text-3xl">
             CePro - Digital archiving of exam papers
           </h1>
           <p>
