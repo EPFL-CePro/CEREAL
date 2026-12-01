@@ -6,27 +6,50 @@ import { DateRangePicker } from "rsuite"
 
 import { formatDateInputValue, parseDateOnly } from "@/app/lib/dates/date-time"
 
-export default function DateRangeColumnFilter<TData>({
+type PickerValue = [Date, Date] | null
+
+const isValidDate = (value: unknown): value is Date =>
+  value instanceof Date && !Number.isNaN(value.getTime())
+
+const toFilterRange = (range: PickerValue): [string, string] | undefined =>
+  range && isValidDate(range[0]) && isValidDate(range[1])
+    ? [formatDateInputValue(range[0]), formatDateInputValue(range[1])]
+    : undefined
+
+export default function DateRangeFilter<TData>({
   column,
 }: {
   column: Column<TData, unknown>
 }) {
   const [from, to] = (column.getFilterValue() ?? []) as [string?, string?]
-  const value = React.useMemo<[Date, Date] | null>(
-    () => (from && to ? [parseDateOnly(from), parseDateOnly(to)] : null),
-    [from, to],
+  const [pickerValue, setPickerValue] = React.useState<PickerValue>(() =>
+    from && to ? [parseDateOnly(from), parseDateOnly(to)] : null,
   )
+
+  // Follows filter changes made outside the picker, without overwriting what is being typed
+  React.useEffect(() => {
+    setPickerValue((current) => {
+      const currentRange = toFilterRange(current)
+      if (currentRange?.[0] === from && currentRange?.[1] === to) return current
+      if (!currentRange && !from && !to) return current
+      return from && to ? [parseDateOnly(from), parseDateOnly(to)] : null
+    })
+  }, [from, to])
+
+  const handleChange = (range: PickerValue) => {
+    setPickerValue(range)
+    if (!range) {
+      column.setFilterValue(undefined)
+      return
+    }
+    const filterRange = toFilterRange(range)
+    if (filterRange) column.setFilterValue(filterRange)
+  }
 
   return (
     <DateRangePicker
-      value={value}
-      onChange={(range) =>
-        column.setFilterValue(
-          range
-            ? [formatDateInputValue(range[0]), formatDateInputValue(range[1])]
-            : undefined,
-        )
-      }
+      value={pickerValue}
+      onChange={handleChange}
       ranges={[
         {
           label: "Past 30 days",
@@ -37,7 +60,6 @@ export default function DateRangeColumnFilter<TData>({
       ]}
       placeholder="Select a date range..."
       placement="bottomStart"
-      size="sm"
       block
     />
   )
