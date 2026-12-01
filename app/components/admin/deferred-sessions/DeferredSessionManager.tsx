@@ -15,6 +15,7 @@ import {
   type NewDeferredSession,
 } from "@/types/deferredSession"
 
+import ClearDeferredExamsDataButton from "./ClearDeferredExamsDataButton"
 import CreateDeferredSessionModal from "./CreateDeferredSessionModal"
 
 const summaryClass =
@@ -209,13 +210,14 @@ export default function DeferredSessionManager() {
           )
         })}
       </div>
-      <div>
+      <div className="flex flex-col items-start gap-2">
         <button
           className="btn btn-primary"
           onClick={() => setIsCreateModalOpen(true)}
         >
           Create a new session
         </button>
+        <ClearDeferredExamsDataButton />
       </div>
 
       {isCreateModalOpen && (
