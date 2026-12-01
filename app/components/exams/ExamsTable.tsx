@@ -14,6 +14,7 @@ import {
 import {
   type ColumnDef,
   type ColumnFiltersState,
+  type FilterFn,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -24,6 +25,10 @@ import {
   type VisibilityState,
 } from "@tanstack/react-table"
 
+import {
+  ColumnFilter,
+  idEqualsFilter,
+} from "@/app/components/exams/table/ColumnFilter"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import {
   deleteExam,
@@ -404,21 +409,13 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             </select>
           </div>
         ),
-        filterFn: (row, columnId, filterValue) => {
-          const search = String(filterValue ?? "")
-            .trim()
-            .toLowerCase()
-          if (!search) return true
-
-          const serviceLevelName =
-            allServiceLevels
-              .find(
-                (element: ServiceLevel) =>
-                  element.id === row.getValue(columnId),
-              )
-              ?.name.toLowerCase() ?? ""
-
-          return serviceLevelName.includes(search)
+        filterFn: idEqualsFilter,
+        meta: {
+          filterVariant: "select",
+          filterOptions: allServiceLevels.map((s) => ({
+            value: String(s.id),
+            label: s.name,
+          })),
         },
         sortingFn: (firstRow, secondRow, columnId) => {
           const serviceLevelNameA =
@@ -467,18 +464,13 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             </select>
           </div>
         ),
-        filterFn: (row, columnId, filterValue) => {
-          const search = String(filterValue ?? "")
-            .trim()
-            .toLowerCase()
-          if (!search) return true
-
-          const serviceCode =
-            allServices
-              .find((element: Service) => element.id === row.getValue(columnId))
-              ?.code.toLowerCase() ?? ""
-
-          return serviceCode.includes(search)
+        filterFn: idEqualsFilter,
+        meta: {
+          filterVariant: "select",
+          filterOptions: allServices.map((s) => ({
+            value: String(s.id),
+            label: s.code,
+          })),
         },
         sortingFn: (firstRow, secondRow, columnId) => {
           const serviceCodeA =
@@ -528,20 +520,13 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             </select>
           </div>
         ),
-        filterFn: (row, columnId, filterValue) => {
-          const search = String(filterValue ?? "")
-            .trim()
-            .toLowerCase()
-          if (!search) return true
-
-          const examTypeCode =
-            allExamTypes
-              .find(
-                (element: ExamType) => element.id === row.getValue(columnId),
-              )
-              ?.code.toLowerCase() ?? ""
-
-          return examTypeCode.includes(search)
+        filterFn: idEqualsFilter,
+        meta: {
+          filterVariant: "select",
+          filterOptions: allExamTypes.map((s) => ({
+            value: String(s.id),
+            label: s.name,
+          })),
         },
         sortingFn: (firstRow, secondRow, columnId) => {
           const examTypeCodeA =
@@ -591,20 +576,13 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             </select>
           </div>
         ),
-        filterFn: (row, columnId, filterValue) => {
-          const search = String(filterValue ?? "")
-            .trim()
-            .toLowerCase()
-          if (!search) return true
-
-          const examStatusCode =
-            allExamStatus
-              .find(
-                (element: ExamStatus) => element.id === row.getValue(columnId),
-              )
-              ?.code.toLowerCase() ?? ""
-
-          return examStatusCode.includes(search)
+        filterFn: idEqualsFilter,
+        meta: {
+          filterVariant: "select",
+          filterOptions: allExamStatus.map((s) => ({
+            value: String(s.id),
+            label: s.code,
+          })),
         },
         sortingFn: (firstRow, secondRow, columnId) => {
           const examStatusCodeA =
@@ -781,24 +759,13 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
             </select>
           </div>
         ),
-        filterFn: (row, columnId, filterValue) => {
-          const search = String(filterValue ?? "")
-            .trim()
-            .toLowerCase()
-          if (!search) return true
-
-          const adminITDisplay =
-            allCeproAdminsIT
-              .find(
-                (element: GroupUser) =>
-                  Number(element.id) === Number(row.getValue(columnId)),
-              )
-              ?.display.toLowerCase() ?? ""
-
-          return (
-            adminITDisplay.includes(search) ||
-            (!adminITDisplay && "none".includes(search))
-          )
+        filterFn: idEqualsFilter,
+        meta: {
+          filterVariant: "select",
+          filterOptions: allCeproAdminsIT.map((s) => ({
+            value: String(s.id),
+            label: s.display,
+          })),
         },
         sortingFn: (firstRow, secondRow, columnId) => {
           const adminITDisplayA =
@@ -1346,29 +1313,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                               </button>
 
                               {canFilter && (
-                                <label className="group flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 shadow-sm transition focus-within:border-red-300 focus-within:ring-4 focus-within:ring-red-100">
-                                  <MagnifyingGlassIcon
-                                    className="size-4 shrink-0 text-slate-400 transition group-focus-within:text-red-500"
-                                    strokeWidth={2}
-                                    aria-hidden="true"
-                                  />
-                                  <input
-                                    type="text"
-                                    value={
-                                      (header.column.getFilterValue() ??
-                                        "") as string
-                                    }
-                                    onChange={(e) =>
-                                      header.column.setFilterValue(
-                                        e.target.value,
-                                      )
-                                    }
-                                    placeholder={`Filter ${String(
-                                      header.column.columnDef.header,
-                                    ).toLowerCase()}...`}
-                                    className="w-full min-w-20 border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
-                                  />
-                                </label>
+                                <ColumnFilter column={header.column} />
                               )}
                             </div>
                           ) : (
