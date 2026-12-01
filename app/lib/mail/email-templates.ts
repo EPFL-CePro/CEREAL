@@ -208,14 +208,14 @@ CePro team
       body: `
 Hello,
 
-A new absence and deferred exams subscription has been submitted.
+A new absence and deferred exams registration has been submitted.
 
 Here is a recap :
 
 - Person : {{registrant.email}}
 - Starting absence date as indicated on document : {{dateFrom}}
 - Ending absence date as indicated on document : {{dateTo}}
-- Inscription to following exams : {{diff_exams}}
+- Registration to following exams : {{diff_exams}}
 - Remarks: {{remark}}
 
 This is an automated email !
