@@ -10,6 +10,7 @@ import {
   FunnelIcon,
   MagnifyingGlassIcon,
   ViewColumnsIcon,
+  XMarkIcon,
 } from "@heroicons/react/24/outline"
 import {
   type ColumnDef,
@@ -738,6 +739,9 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
           table.getState().pagination.pageSize +
         1
   const endRow = rowCount === 0 ? 0 : startRow + rowCount - 1
+  const activeFiltersCount =
+    columnFilters.length + (globalFilter.trim() ? 1 : 0)
+
   function exportToCSV(exams: Exam[]) {
     // Avoiding weird things in the cell (commas, lists, ...) (mainly for the remark)
     const csvCell = (value: unknown) => {
@@ -873,7 +877,25 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                 </label>
               </div>
             </div>
+            {/* Toolbar */}
             <div className="flex shrink-0 flex-wrap items-center justify-end gap-4">
+              <button
+                type="button"
+                className="btn btn-secondary text-nowrap disabled:cursor-default disabled:opacity-50"
+                disabled={activeFiltersCount === 0}
+                onClick={() => {
+                  table.resetColumnFilters(true)
+                  setGlobalFilter("")
+                }}
+              >
+                <XMarkIcon className="size-5 shrink-0" aria-hidden="true" />
+                Clear filters
+                {activeFiltersCount > 0 && (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white">
+                    {activeFiltersCount}
+                  </span>
+                )}
+              </button>
               <details className="group relative">
                 <summary
                   className="btn btn-secondary cursor-pointer list-none text-nowrap [&::-webkit-details-marker]:hidden"
