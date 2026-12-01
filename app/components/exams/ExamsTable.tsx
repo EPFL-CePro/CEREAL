@@ -33,6 +33,10 @@ import {
   numberEqualsFilter,
 } from "@/app/components/exams/table/ColumnFilter"
 import ExamDetailsModal from "@/app/components/exams/table/ExamDetailsModal"
+import {
+  type LookupOption,
+  LookupSelect,
+} from "@/app/components/exams/table/LookupSelect"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import {
   deleteExam,
@@ -76,8 +80,6 @@ interface ExamsTableProps {
 
 const COLUMNS_STORAGE_KEY = "cereal.examsTable.columns"
 
-const COMPACT_SELECT_CLASS =
-  "h-9 max-w-[9rem] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
 const COMPACT_INPUT_CLASS =
   "h-9 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
 
@@ -114,12 +116,6 @@ const sortByLabel =
       getLabel(rowB.getValue(columnId))?.toLowerCase() ?? "",
     )
 
-const formatTeacherName = (teacher: Teacher) =>
-  `${teacher.firstname} ${teacher.name}`
-
-// An item of a list the exams refer to by id (service, exam type, ...), with the label shown for it
-type LookupOption = { id: number; label: string }
-
 // Number(): the ids of the admins may be strings
 const labelOf = (options: LookupOption[], id: unknown) =>
   options.find((option) => option.id === Number(id))?.label
@@ -127,37 +123,8 @@ const labelOf = (options: LookupOption[], id: unknown) =>
 const toFilterOptions = (options: LookupOption[]) =>
   options.map((option) => ({ value: String(option.id), label: option.label }))
 
-type LookupSelectProps = {
-  value: number | null | undefined
-  options: LookupOption[]
-  onSave: (value: string) => Promise<void>
-  // Adds a first option with the value "" (no value)
-  emptyLabel?: string
-  className?: string
-}
-
-function LookupSelect({
-  value,
-  options,
-  onSave,
-  emptyLabel,
-  className = COMPACT_SELECT_CLASS,
-}: LookupSelectProps) {
-  return (
-    <select
-      defaultValue={value ?? ""}
-      className={className}
-      onChange={(e) => onSave(e.target.value)}
-    >
-      {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
-      {options.map((option) => (
-        <option key={option.id} value={option.id}>
-          {option.label}
-        </option>
-      ))}
-    </select>
-  )
-}
+const formatTeacherName = (teacher: Teacher) =>
+  `${teacher.firstname} ${teacher.name}`
 
 type RemarkTextareaProps = {
   id: string
