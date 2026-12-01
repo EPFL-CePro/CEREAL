@@ -225,6 +225,11 @@ describe("groupRegistrationsBySession", () => {
       false,
       null,
     ])
+    expect(result.days[0].exams.map((e) => e.registrationLastDay)).toEqual([
+      "2026-06-25",
+      "2026-06-24",
+      null,
+    ])
   })
 
   it("tells for each exam whether the email was sent to the teachers", () => {

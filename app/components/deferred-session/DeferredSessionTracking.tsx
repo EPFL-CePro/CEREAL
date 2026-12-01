@@ -4,6 +4,7 @@ import { DayExportButton } from "@/app/components/deferred-session/DayExportButt
 import { TeacherEmailButton } from "@/app/components/deferred-session/TeacherEmailButton"
 import { SacStatusBadge } from "@/app/components/sac-absences/SacStatusBadge"
 import Callout from "@/app/components/ui/Callout"
+import { formatDeferredExamRegistrationDeadline } from "@/app/lib/dates/business-days"
 import { getTeacherEmailEligibility } from "@/app/lib/deferred-session/teacher-email-eligibility"
 import {
   type DeferredSessionTracking as Tracking,
@@ -34,7 +35,14 @@ function formatCounts({ accepted, notTreated }: RegistrationCounts) {
   return `${accepted} accepted, ${notTreated} not yet treated`
 }
 
-function RegistrationStatusBadge({ isOpen }: { isOpen: boolean | null }) {
+function RegistrationStatusBadge({
+  isOpen,
+  lastDay,
+}: {
+  isOpen: boolean | null
+  lastDay: string | null
+}) {
+  const deadline = lastDay && formatDeferredExamRegistrationDeadline(lastDay)
   if (isOpen === null) {
     return (
       <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
@@ -44,11 +52,11 @@ function RegistrationStatusBadge({ isOpen }: { isOpen: boolean | null }) {
   }
   return isOpen ? (
     <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-      Registration still open
+      Registration still open{deadline && ` until ${deadline}`}
     </span>
   ) : (
     <span className="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
-      Registration closed
+      Registration closed{deadline && ` on ${deadline}`}
     </span>
   )
 }
@@ -118,7 +126,10 @@ function ExamBlock({ exam }: { exam: TrackedExam }) {
         <span className="ml-auto shrink-0 text-sm text-slate-500">
           {formatCounts(exam.counts)}
         </span>
-        <RegistrationStatusBadge isOpen={exam.isRegistrationOpen} />
+        <RegistrationStatusBadge
+          isOpen={exam.isRegistrationOpen}
+          lastDay={exam.registrationLastDay}
+        />
         <TeacherEmailButton
           acceptedCount={exam.counts.accepted}
           eligibility={getTeacherEmailEligibility(

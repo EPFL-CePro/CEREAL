@@ -57,6 +57,7 @@ function exam(overrides: Partial<TrackedExam> = {}): TrackedExam {
     ],
     counts: { accepted: 1, notTreated: 0 },
     isRegistrationOpen: false,
+    registrationLastDay: "2026-06-23",
     teacherEmail: null,
     ...overrides,
   }

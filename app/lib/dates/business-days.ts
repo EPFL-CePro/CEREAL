@@ -48,13 +48,14 @@ export function getPreviousBusinessDay(dateString: string): string {
   return formatDateInputValue(date)
 }
 
-// `examDate` is expected at UTC midnight, as produced from the BO file.
-export function isDeferredExamRegistrationOpen(
+/* Last day (YYYY-MM-DD) on which a deferred exam registration is open: it
+closes at midnight in Zurich time at the end of this day. Null for an invalid
+date. `examDate` is expected at UTC midnight, as produced from the BO file. */
+export function getDeferredExamRegistrationLastDay(
   examDate: string | Date,
-  now = new Date(),
-) {
+): string | null {
   const lastOpenDay = new Date(examDate)
-  if (Number.isNaN(lastOpenDay.getTime())) return false
+  if (Number.isNaN(lastOpenDay.getTime())) return null
 
   let remainingBusinessDays = DEFERRED_EXAM_REGISTRATION_BUSINESS_DAYS
   while (remainingBusinessDays > 0) {
@@ -64,12 +65,28 @@ export function isDeferredExamRegistrationOpen(
     if (day !== 0 && day !== 6) remainingBusinessDays--
   }
 
+  return lastOpenDay.toISOString().slice(0, 10)
+}
+
+export function isDeferredExamRegistrationOpen(
+  examDate: string | Date,
+  now = new Date(),
+) {
+  const lastOpenDay = getDeferredExamRegistrationLastDay(examDate)
+  if (!lastOpenDay) return false
+
   // "en-CA" formats as YYYY-MM-DD, so both dates can be compared as strings
   const todayInZurich = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Zurich",
   }).format(now)
 
-  return todayInZurich <= lastOpenDay.toISOString().slice(0, 10)
+  return todayInZurich <= lastOpenDay
+}
+
+// "2026-12-07" -> "07.12.2026 23:59" (Zurich time, the registration closes at midnight)
+export function formatDeferredExamRegistrationDeadline(lastDay: string) {
+  const [year, month, day] = lastDay.split("-")
+  return `${day}.${month}.${year} 23:59`
 }
 
 // Less than MIN_BUSINESS_DAYS_BEFORE_DELIVERY business days between today and the desired delivery date
