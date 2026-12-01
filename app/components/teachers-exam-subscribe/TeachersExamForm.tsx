@@ -117,7 +117,7 @@ export default function TeachersExamForm({ user }: RegisterProps) {
 
   return (
     /* "handleSubmit" will validate your inputs before invoking "onSubmit" */
-    <div className="flex flex-col items-center m-24">
+    <div className="flex flex-col items-center m-4 sm:m-24">
       <form
         className="flex flex-col gap-4 w-full max-w-3xl"
         onSubmit={handleSubmit(onSubmit, () =>
@@ -128,7 +128,7 @@ export default function TeachersExamForm({ user }: RegisterProps) {
       >
         {/* register your input into the hook by invoking the "register" function */}
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold text-center">
+          <h1 className="text-2xl font-semibold text-center sm:text-3xl">
             CePro - Exam service subscription
           </h1>
           <p>
@@ -207,7 +207,7 @@ export default function TeachersExamForm({ user }: RegisterProps) {
                     }
                   />
                   {selected && (
-                    <div className="grid grid-cols-1 gap-4 items-end ml-8 pl-4 border-l-2 border-red-200 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 items-end ml-2 pl-3 border-l-2 border-red-200 sm:ml-8 sm:pl-4 sm:grid-cols-2">
                       <DateInput
                         label="Exam Date"
                         registration={register(`examTypes.${index}.date`)}

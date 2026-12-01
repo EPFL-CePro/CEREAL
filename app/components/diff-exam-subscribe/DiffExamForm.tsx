@@ -234,7 +234,7 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
 
   return (
     /* "handleSubmit" will validate your inputs before invoking "onSubmit" */
-    <div className="flex flex-col items-center m-24">
+    <div className="flex flex-col items-center m-4">
       <form
         className="flex flex-col gap-4 w-full max-w-3xl"
         onSubmit={handleSubmit(onSubmit)}
@@ -242,7 +242,7 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
         encType="multipart/form-data"
       >
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold text-center">
+          <h1 className="text-2xl font-semibold text-center sm:text-3xl">
             CePro - Absence submission & Deferred exams registration
           </h1>
           <p>
@@ -252,8 +252,10 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
         </div>
 
         <FormSection number={1} title="Absence">
-          <Callout>Fill the dates according to your proof of absence file</Callout>
-          <div className="grid grid-cols-2 gap-4">
+          <Callout>
+            Fill the dates according to your proof of absence file
+          </Callout>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <DateInput
               label="Absence start date"
               required

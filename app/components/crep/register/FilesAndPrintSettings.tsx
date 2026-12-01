@@ -48,7 +48,7 @@ export default function FilesAndPrintSettings({
                 >
                   ?
                 </button>
-                <div className="invisible absolute left-1/2 bottom-5 z-20 w-96 -translate-x-1/2 select-text rounded-md border border-slate-700 bg-white p-2 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                <div className="invisible fixed inset-x-4 top-24 z-20 select-text sm:absolute sm:inset-x-auto sm:top-auto sm:left-1/2 sm:bottom-5 sm:w-96 sm:-translate-x-1/2 rounded-md border border-slate-700 bg-white p-2 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                   <div className="flex flex-col gap-2">
                     <div>
                       PDF already containing 120 documents of 20 pages each
@@ -85,7 +85,7 @@ export default function FilesAndPrintSettings({
                 >
                   ?
                 </button>
-                <span className="invisible absolute left-1/2 bottom-5 z-20 w-96 -translate-x-1/2 select-text rounded-md border border-slate-700 bg-white p-2 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                <span className="invisible fixed inset-x-4 top-24 z-20 select-text sm:absolute sm:inset-x-auto sm:top-auto sm:left-1/2 sm:bottom-5 sm:w-96 sm:-translate-x-1/2 rounded-md border border-slate-700 bg-white p-2 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/bindings.png"

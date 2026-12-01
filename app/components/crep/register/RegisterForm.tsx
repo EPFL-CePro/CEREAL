@@ -194,7 +194,9 @@ export default function RegisterForm({ user }: RegisterProps) {
         Object.entries(result.fieldErrors ?? {}).forEach(([field, messages]) =>
           setError(field as keyof CrepSubscription, { message: messages[0] }),
         )
-        toast.error(result.error ?? "An error occurred while registering your exam.")
+        toast.error(
+          result.error ?? "An error occurred while registering your exam.",
+        )
         return
       }
       const { examCode, status } = result
@@ -235,7 +237,7 @@ export default function RegisterForm({ user }: RegisterProps) {
 
   return (
     /* "handleSubmit" will validate your inputs before invoking "onSubmit" */
-    <div className="flex flex-col items-center m-24">
+    <div className="flex flex-col items-center m-4 sm:m-24">
       <form
         className="flex flex-col gap-4 w-full max-w-3xl"
         onSubmit={(e) => {
@@ -251,7 +253,7 @@ export default function RegisterForm({ user }: RegisterProps) {
       >
         {/* register your input into the hook by invoking the "register" function */}
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold text-center">
+          <h1 className="text-2xl font-semibold text-center sm:text-3xl">
             CePro - Exam Printing Order
           </h1>
           <p>
@@ -272,7 +274,7 @@ export default function RegisterForm({ user }: RegisterProps) {
             instanceId={1}
           />
           <FieldError message={errors.course?.message} />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <DateInput
               label="Exam Date"
               required
