@@ -2,6 +2,11 @@ const MS_PER_MINUTE = 60_000
 
 const pad = (value: number) => String(value).padStart(2, "0")
 
+export const parseDateOnly = (value: string) => {
+  const [year, month, day] = value.split("-").map(Number)
+  return new Date(year, month - 1, day)
+}
+
 // Inverse of fromDatabaseDateTime: the local wall-clock time stored as UTC, like every DATETIME read by Prisma
 export function toDatabaseDateTime(value: Date): Date {
   return new Date(

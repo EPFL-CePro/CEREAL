@@ -1,6 +1,9 @@
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import { type Column, type Row } from "@tanstack/react-table"
 
+import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
+import DateRangeFilter from "@/app/components/exams/table/DateRangeFilter"
+
 export const NONE = "__none__"
 
 export function idEqualsFilter<TData>(
@@ -26,6 +29,21 @@ export function numberEqualsFilter<TData>(
   return Number(rowValue) === Number(search)
 }
 
+export function dateRangeFilter<TData>(
+  row: Row<TData>,
+  columnId: string,
+  range: unknown,
+) {
+  const [from, to] = (range ?? []) as [string?, string?]
+  if (!from && !to) return true
+  const date = formatDateOnlyValue(
+    row.getValue(columnId) as string | Date | null,
+  )
+  if (!date) return false
+  if (from && date < from) return false
+  return !(to && date > to);
+}
+
 export function ColumnFilter<TData>({
   column,
 }: {
@@ -49,6 +67,9 @@ export function ColumnFilter<TData>({
         ))}
       </select>
     )
+  }
+  if (meta?.filterVariant === "dateRange") {
+    return <DateRangeFilter column={column} />
   }
 
   return (
