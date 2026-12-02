@@ -11,6 +11,6 @@ export default defineConfig({
   },
   test: {
     env: { TZ: "Europe/Zurich" },
-    environment: "jsdom",
+    environment: "node",
   },
 })
