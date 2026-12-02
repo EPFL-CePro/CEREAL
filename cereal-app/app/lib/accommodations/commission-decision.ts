@@ -167,6 +167,35 @@ export function analyzeCommissionDecision(
   return { status: "known", accommodations }
 }
 
+/* The different decisions of a student. The BO file has one row per student
+and exam, so the same decision is usually repeated: empty cells are dropped,
+and texts that differ only by spaces or apostrophes count as one. */
+export function getDistinctDecisions(texts: (string | null)[]): string[] {
+  const decisions = new Map<string, string>()
+
+  for (const text of texts) {
+    const key = normalize(text ?? "")
+    if (key && !decisions.has(key)) decisions.set(key, (text ?? "").trim())
+  }
+
+  return [...decisions.values()]
+}
+
+/* Accommodations of a student from all the decisions of the BO file. Several
+different decisions cannot be merged safely: the result is then unknown. */
+export function analyzeStudentDecisions(
+  texts: (string | null)[],
+): CommissionDecisionAnalysis {
+  const decisions = getDistinctDecisions(texts)
+
+  if (decisions.length === 0) {
+    return { status: "known", accommodations: { ...NO_ACCOMMODATIONS } }
+  }
+  if (decisions.length > 1) return { status: "unknown" }
+
+  return analyzeCommissionDecision(decisions[0])
+}
+
 export function hasAccommodations(accommodations: Accommodations): boolean {
   return (
     accommodations.extraTimePercent !== null ||
