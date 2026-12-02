@@ -1,7 +1,7 @@
 "use server"
 
 import { type Prisma } from "@/app/generated/prisma/client"
-import { requirePermission } from "@/app/lib/auth/require-permission"
+import { requirePermission, requireUser } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
 import { getAcademicYearDateRange } from "@/app/lib/dates/academic-year"
 import { prisma } from "@/app/lib/prisma"
@@ -164,6 +164,7 @@ export async function getAllExamsBetweenDates(
   beginDate: Date,
   endDate: Date,
 ): Promise<CrepExam[]> {
+  await requireUser()
   const rows = await prisma.crep.findMany({
     where: { print_date: { gte: beginDate, lte: endDate } },
     include: withFiles,
@@ -175,6 +176,7 @@ export async function addCrepFiles(
   crepId: number,
   files: NewCrepFile[],
 ): Promise<void> {
+  await requireUser()
   const filesError = validateFilesSpecs(files)
   if (filesError) throw new Error(filesError)
 
@@ -225,6 +227,7 @@ export async function deleteCrepFile(
   crepId: number,
   fileId: number,
 ): Promise<void> {
+  await requireUser()
   await prisma.$transaction(async (tx) => {
     await tx.crep_file.deleteMany({ where: { id: fileId, crep_id: crepId } })
     await refreshPrintDuration(tx, crepId)
@@ -234,6 +237,7 @@ export async function deleteCrepFile(
 export async function getBlockingExamsForDate(
   date: string,
 ): Promise<CrepExam[]> {
+  await requireUser()
   const dayStart = new Date(`${date}T00:00:00Z`)
   const nextDay = new Date(dayStart)
   nextDay.setUTCDate(nextDay.getUTCDate() + 1)
@@ -303,6 +307,7 @@ export async function updateCrepExamFields(
 export async function getCrepExamsByContactEmail(
   email: string,
 ): Promise<CrepExam[]> {
+  await requireUser()
   const ids = await getCrepIdsByContactEmail(email)
   const rows = await prisma.crep.findMany({
     where: { id: { in: ids } },
@@ -313,6 +318,7 @@ export async function getCrepExamsByContactEmail(
 }
 
 export async function getCrepExamById(id: string): Promise<CrepExam | null> {
+  await requireUser()
   const crepId = Number(id)
   if (!Number.isInteger(crepId)) return null
   const exam = await prisma.crep.findUnique({
