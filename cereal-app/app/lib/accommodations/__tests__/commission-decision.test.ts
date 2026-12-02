@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   type Accommodations,
   analyzeCommissionDecision,
+  analyzeStudentDecisions,
+  getDistinctDecisions,
   hasAccommodations,
   NO_ACCOMMODATIONS,
   THIRD_TIME_PERCENT,
@@ -231,5 +233,41 @@ describe("hasAccommodations", () => {
     expect(
       hasAccommodations({ ...NO_ACCOMMODATIONS, validUntil: "2026-07-20" }),
     ).toBe(false)
+  })
+})
+
+describe("getDistinctDecisions", () => {
+  it("keeps each decision once and drops the empty cells", () => {
+    expect(
+      getDistinctDecisions([THIRD_TIME, null, "  ", THIRD_TIME, TABLET]),
+    ).toEqual([THIRD_TIME, TABLET])
+  })
+
+  it("counts as one the texts that differ only by spaces or apostrophes", () => {
+    expect(
+      getDistinctDecisions([
+        `${QUIET_PLACE} `,
+        "Placer l’étudiant dans  un endroit calme de la salle.",
+      ]),
+    ).toEqual([QUIET_PLACE])
+  })
+})
+
+describe("analyzeStudentDecisions", () => {
+  it("analyzes the decision repeated on each exam of the student", () => {
+    expect(analyzeStudentDecisions([THIRD_TIME, `${THIRD_TIME} `])).toEqual(
+      known({ extraTimePercent: THIRD_TIME_PERCENT }),
+    )
+  })
+
+  it("gives no accommodation when the student has no decision", () => {
+    expect(analyzeStudentDecisions([])).toEqual(known({}))
+    expect(analyzeStudentDecisions([null, ""])).toEqual(known({}))
+  })
+
+  it("is unknown when the student has different decisions", () => {
+    expect(analyzeStudentDecisions([THIRD_TIME, QUIET_PLACE])).toEqual({
+      status: "unknown",
+    })
   })
 })
