@@ -213,7 +213,7 @@ export async function deleteExam(examId: string) {
 }
 
 export async function getAllAbsences(): Promise<Absence[]> {
-  await requirePermission(Permission.SAC)
+  await requirePermission(Permission.SAC, Permission.SAE)
   const rows = await prisma.exam_student_absence.findMany({
     include: { deferred_exam_registration: true },
   })

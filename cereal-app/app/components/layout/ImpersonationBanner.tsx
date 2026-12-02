@@ -3,6 +3,7 @@ import { auth } from "@/auth"
 
 const roleLabels = {
   sac: "SAC",
+  sae: "SAE",
   crep: "CREP",
   none: "No rights",
 }

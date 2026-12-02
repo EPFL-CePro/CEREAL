@@ -5,6 +5,7 @@ declare module "next-auth" {
     sciper: string
     hasCrepAccess?: boolean
     hasSACAccess?: boolean
+    hasSAEAccess?: boolean
     isAdmin?: boolean
     first_name?: string
     last_name?: string
@@ -18,10 +19,11 @@ declare module "next-auth" {
       tid?: string
       hasCrepAccess: boolean
       hasSACAccess: boolean
+      hasSAEAccess: boolean
       isAdmin: boolean
       first_name: string
       last_name: string
-      impersonating?: "sac" | "crep" | "none" | null
+      impersonating?: "sac" | "sae" | "crep" | "none" | null
     } & DefaultSession["user"]
   }
 }
@@ -34,10 +36,11 @@ declare module "next-auth/jwt" {
     username?: string
     hasCrepAccess?: boolean
     hasSACAccess?: boolean
+    hasSAEAccess?: boolean
     isAdmin?: boolean
     first_name: string
     last_name: string
-    impersonate?: "sac" | "crep" | "none" | null
+    impersonate?: "sac" | "sae" | "crep" | "none" | null
     error?: string
   }
 }

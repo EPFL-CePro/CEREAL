@@ -414,6 +414,13 @@ export default function AdminSettings() {
         </button>
         <button
           className="btn btn-primary"
+          onClick={() => startImpersonation("sae")}
+          type="button"
+        >
+          SAE
+        </button>
+        <button
+          className="btn btn-primary"
           onClick={() => startImpersonation("crep")}
           type="button"
         >

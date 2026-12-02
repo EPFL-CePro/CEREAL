@@ -2,12 +2,14 @@ export interface AccessUser {
   isAdmin?: boolean
   hasCrepAccess?: boolean
   hasSACAccess?: boolean
+  hasSAEAccess?: boolean
 }
 
 export enum Permission {
   ADMIN = "admin",
   CREP = "crep",
   SAC = "sac",
+  SAE = "sae",
 }
 
 export function hasPermission(
@@ -24,27 +26,41 @@ export function hasPermission(
       return Boolean(user.hasCrepAccess)
     case Permission.SAC:
       return Boolean(user.hasSACAccess)
+    case Permission.SAE:
+      return Boolean(user.hasSAEAccess)
     case Permission.ADMIN:
       return false
   }
 }
 
+// True when the user has at least one of the permissions
+export function hasAnyPermission(
+  user: AccessUser,
+  permissions: Permission[],
+): boolean {
+  return permissions.some((permission) => hasPermission(user, permission))
+}
+
 interface ProtectedRoute {
   path: string
   includeSubPages?: boolean // Protects everything below the path (ex: /admin/users)
-  permission: Permission
+  permissions: Permission[] // The user needs one of them
 }
 
 // Routes that need a permission. Anybody can access to route that doesn't exist here.
 const PROTECTED_ROUTES: ProtectedRoute[] = [
-  { path: "/crep", permission: Permission.CREP },
-  { path: "/sac-absences", includeSubPages: true, permission: Permission.SAC },
-  { path: "/admin", includeSubPages: true, permission: Permission.ADMIN },
-  { path: "/exams", includeSubPages: true, permission: Permission.ADMIN },
+  { path: "/crep", permissions: [Permission.CREP] },
+  {
+    path: "/sac-absences",
+    includeSubPages: true,
+    permissions: [Permission.SAC, Permission.SAE],
+  },
+  { path: "/admin", includeSubPages: true, permissions: [Permission.ADMIN] },
+  { path: "/exams", includeSubPages: true, permissions: [Permission.ADMIN] },
   {
     path: "/deferred-session",
     includeSubPages: true,
-    permission: Permission.ADMIN,
+    permissions: [Permission.ADMIN],
   },
 ]
 
@@ -63,5 +79,5 @@ export function canAccessRoute(user: AccessUser, pathname: string): boolean {
 
   if (!protectedRoute) return true
 
-  return hasPermission(user, protectedRoute.permission)
+  return hasAnyPermission(user, protectedRoute.permissions)
 }

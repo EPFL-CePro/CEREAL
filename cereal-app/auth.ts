@@ -5,6 +5,7 @@ import type { JWT } from "next-auth/jwt"
 
 const AUTHORIZED_CREP_GROUP = "CEREAL-CREP_AppGrpU"
 const AUTHORIZED_SAC_GROUP = "CEREAL-SAC_AppGrpU"
+const AUTHORIZED_SAE_GROUP = "CEREAL-SAE_AppGrpU"
 const ADMIN_GROUP = "CEREAL-admin_AppGrpU"
 
 const decodeJWT = (token: string) =>
@@ -39,6 +40,7 @@ const createSessionToken = (
     username: typeof idToken.gaspar === "string" ? idToken.gaspar : "",
     hasCrepAccess: groups.includes(AUTHORIZED_CREP_GROUP),
     hasSACAccess: groups.includes(AUTHORIZED_SAC_GROUP),
+    hasSAEAccess: groups.includes(AUTHORIZED_SAE_GROUP),
     isAdmin: groups.includes(ADMIN_GROUP),
     first_name: firstName,
     last_name: lastName,
@@ -64,6 +66,7 @@ const sanitizeExistingToken = (token: JWT) => {
     hasCrepAccess:
       token.hasCrepAccess ?? groups.includes(AUTHORIZED_CREP_GROUP),
     hasSACAccess: token.hasSACAccess ?? groups.includes(AUTHORIZED_SAC_GROUP),
+    hasSAEAccess: token.hasSAEAccess ?? groups.includes(AUTHORIZED_SAE_GROUP),
     isAdmin: token.isAdmin ?? groups.includes(ADMIN_GROUP),
     first_name: token.first_name || "",
     last_name: token.last_name || "",
@@ -129,6 +132,7 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
           picture: token.picture || "",
           hasCrepAccess: false,
           hasSACAccess: false,
+          hasSAEAccess: false,
           isAdmin: false,
           first_name: token.first_name || "",
           last_name: token.last_name || "",
@@ -143,11 +147,13 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
         ? {
             hasCrepAccess: impersonate === "crep",
             hasSACAccess: impersonate === "sac",
+            hasSAEAccess: impersonate === "sae",
             isAdmin: false,
           }
         : {
             hasCrepAccess: Boolean(token.hasCrepAccess),
             hasSACAccess: Boolean(token.hasSACAccess),
+            hasSAEAccess: Boolean(token.hasSAEAccess),
             isAdmin: Boolean(token.isAdmin),
           }
 

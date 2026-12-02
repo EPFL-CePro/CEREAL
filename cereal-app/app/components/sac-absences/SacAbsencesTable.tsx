@@ -44,7 +44,7 @@ const absenceTableFeatures = tableFeatures({
   sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
 })
 
-export function SacAbsencesTable() {
+export function SacAbsencesTable({ canTreat }: { canTreat: boolean }) {
   const [absences, setAbsences] = useState<Absence[] | null>(null)
   const [globalFilter, setGlobalFilter] = useState("")
   const [sorting, setSorting] = useState<SortingState>([])
@@ -89,7 +89,8 @@ export function SacAbsencesTable() {
       <input
         type="checkbox"
         defaultChecked={defaultValue}
-        className="h-4 w-4 cursor-pointer rounded border-gray-300 accent-green-600"
+        disabled={!canTreat}
+        className="h-4 w-4 cursor-pointer rounded border-gray-300 accent-green-600 disabled:cursor-default"
         onChange={(event) => onUpdate(absenceId, event.target.checked)}
       />
     )
@@ -113,6 +114,14 @@ export function SacAbsencesTable() {
         }
       }
     }, [])
+
+    if (!canTreat) {
+      return (
+        <p className="w-full min-w-48 whitespace-pre-wrap text-gray-700">
+          {defaultValue}
+        </p>
+      )
+    }
 
     return (
       <textarea
@@ -184,10 +193,14 @@ export function SacAbsencesTable() {
           new Date(absence.certificate_date_to).getTime(),
         header: "Ending date",
       },
-      {
-        accessorKey: "certificate_file_name",
-        header: "Certificate file",
-      },
+      ...(canTreat
+        ? [
+            {
+              accessorKey: "certificate_file_name",
+              header: "Certificate file",
+            },
+          ]
+        : []),
       {
         accessorKey: "comment",
         header: "Comment",
@@ -207,7 +220,7 @@ export function SacAbsencesTable() {
         header: "Diff exams",
       },
     ],
-    [],
+    [canTreat],
   )
 
   const table = useTable({
@@ -242,32 +255,34 @@ export function SacAbsencesTable() {
           placeholder="Search an absence..."
           className="h-10 w-full max-w-md rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
-        <div className="flex items-center gap-2">
-          <label htmlFor="absence-export-mode" className="sr-only">
-            Export mode
-          </label>
-          <select
-            id="absence-export-mode"
-            value={exportMode}
-            onChange={(event) =>
-              setExportMode(event.currentTarget.value as ExportMode)
-            }
-            className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          >
-            <option value="all">All</option>
-            <option value="accepted">Accepted absences</option>
-            <option value="by-student">Per student (accepted)</option>
-            <option value="by-exam">Per exam (accepted)</option>
-          </select>
-          <button
-            type="button"
-            onClick={handleExport}
-            disabled={isExporting}
-            className="h-10 rounded-md bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isExporting ? "Exporting..." : "Export"}
-          </button>
-        </div>
+        {canTreat && (
+          <div className="flex items-center gap-2">
+            <label htmlFor="absence-export-mode" className="sr-only">
+              Export mode
+            </label>
+            <select
+              id="absence-export-mode"
+              value={exportMode}
+              onChange={(event) =>
+                setExportMode(event.currentTarget.value as ExportMode)
+              }
+              className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            >
+              <option value="all">All</option>
+              <option value="accepted">Accepted absences</option>
+              <option value="by-student">Per student (accepted)</option>
+              <option value="by-exam">Per exam (accepted)</option>
+            </select>
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={isExporting}
+              className="h-10 rounded-md bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isExporting ? "Exporting..." : "Export"}
+            </button>
+          </div>
+        )}
       </div>
       <div className="max-h-[calc(100dvh-10rem)] overflow-auto rounded-b-lg">
         <table className="min-w-full border-collapse text-sm">
@@ -333,16 +348,18 @@ export function SacAbsencesTable() {
                 <td className="whitespace-nowrap px-4 py-3 text-gray-700">
                   {dateToString(absence.certificate_date_to)}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-gray-700">
-                  <a
-                    href={`/api/cereal/diff-exams/absence-certificate/${encodeURIComponent(absence.id)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-blue-600 underline-offset-2 hover:underline"
-                  >
-                    Open
-                  </a>
-                </td>
+                {canTreat && (
+                  <td className="whitespace-nowrap px-4 py-3 text-gray-700">
+                    <a
+                      href={`/api/cereal/diff-exams/absence-certificate/${encodeURIComponent(absence.id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-blue-600 underline-offset-2 hover:underline"
+                    >
+                      Open
+                    </a>
+                  </td>
+                )}
                 <td className="px-4 py-3 text-gray-700">
                   <TextareaRemarks
                     defaultValue={absence.comment}
@@ -351,8 +368,9 @@ export function SacAbsencesTable() {
                   />
                 </td>
                 <td className="px-4 py-3 text-center">
-                  {absence.sac_status === "not_treated" ||
-                  absence.sac_status === "on_hold" ? (
+                  {canTreat &&
+                  (absence.sac_status === "not_treated" ||
+                    absence.sac_status === "on_hold") ? (
                     <div className="flex flex-col items-center gap-1">
                       <button
                         type="button"

@@ -112,6 +112,13 @@ export default async function Home() {
                   description="Review and manage student absence requests."
                 />
               )}
+              {(session.user.isAdmin || session.user.hasSAEAccess) && (
+                <LinkHref
+                  href="/sac-absences"
+                  display="SAE — absences"
+                  description="Manage the exam accommodations of the students."
+                />
+              )}
             </div>
           </div>
         </section>
