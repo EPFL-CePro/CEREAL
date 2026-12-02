@@ -30,6 +30,7 @@ import type { NewDiffExam } from "@/types/diffExam"
 
 // No permission check on purpose: reference data used by the teachers form too (every logged-in user).
 export async function getAllServices(): Promise<Service[]> {
+  await requireUser()
   return (await prisma.service.findMany()) as Service[]
 }
 
@@ -82,6 +83,7 @@ export async function deleteExamStatus(examStatus: ExamStatus): Promise<void> {
 
 // No permission check on purpose: reference data used by the teachers form too (every logged-in user).
 export async function getAllExamTypes(): Promise<ExamType[]> {
+  await requireUser()
   return (await prisma.exam_type.findMany()) as ExamType[]
 }
 
@@ -145,6 +147,7 @@ export async function getCopyAndPageCountsByAcademicYear(
 
 // No permission check on purpose: reference data used by the teachers form (every logged-in user).
 export async function getServiceById(serviceId: string): Promise<Service[]> {
+  await requireUser()
   return (await prisma.service.findMany({
     where: { id: Number(serviceId) },
   })) as Service[]
@@ -320,6 +323,7 @@ export async function getAllEmailTemplates(): Promise<EmailTemplate[]> {
 export async function getEmailTemplate(
   templateKey: string,
 ): Promise<EmailTemplate | null> {
+  await requireUser()
   return (await prisma.email_template.findUnique({
     where: { template_key: templateKey },
   })) as EmailTemplate | null
@@ -342,6 +346,7 @@ export async function updateEmailTemplate(template: EmailTemplate) {
 
 // No permission check on purpose: used by the deferred exams form (every logged-in user).
 export async function insertAbsence(absence: NewAbsence): Promise<number> {
+  await requireUser()
   const created = await prisma.exam_student_absence.create({
     data: {
       sciper: absence.sciper,
@@ -360,6 +365,7 @@ export async function insertAbsence(absence: NewAbsence): Promise<number> {
 export async function insertDiffExamSubscription(
   diffExam: NewDiffExam,
 ): Promise<number> {
+  await requireUser()
   if (!isDeferredExamRegistrationOpen(diffExam.exam_date)) {
     throw new Error("Deferred exam registration is closed for this exam")
   }
@@ -396,6 +402,7 @@ export async function getAllAbsences(): Promise<Absence[]> {
 
 // Only returns the absence if it belongs to the logged-in user
 export async function getAbsenceByUser(absenceId: number) {
+  await requireUser()
   const user = await requireUser()
   if (!Number.isInteger(absenceId) || !user.sciper) return null
 
