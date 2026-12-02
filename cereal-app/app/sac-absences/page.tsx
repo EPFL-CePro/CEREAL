@@ -1,3 +1,4 @@
+import { hasPermission, Permission } from "@/app/lib/auth/route-access"
 import { auth } from "@/auth"
 
 import { SacAbsencesTable } from "../components/sac-absences/SacAbsencesTable"
@@ -12,7 +13,9 @@ export default async function Page() {
 
   return (
     <main>
-      <SacAbsencesTable />
+      <SacAbsencesTable
+        canTreat={hasPermission(session.user, Permission.SAC)}
+      />
     </main>
   )
 }

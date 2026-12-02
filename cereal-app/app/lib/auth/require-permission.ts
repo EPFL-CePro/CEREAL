@@ -1,13 +1,14 @@
-import { hasPermission, type Permission } from "@/app/lib/auth/route-access"
+import { hasAnyPermission, type Permission } from "@/app/lib/auth/route-access"
 import { auth } from "@/auth"
 
-export async function requirePermission(permission: Permission) {
+// The user needs one of the permissions (an admin has them all)
+export async function requirePermission(...permissions: Permission[]) {
   const session = await auth()
 
   if (!session?.user) {
     throw new Error("Unauthorized")
   }
-  if (!hasPermission(session.user, permission)) {
+  if (!hasAnyPermission(session.user, permissions)) {
     throw new Error("Forbidden")
   }
 
