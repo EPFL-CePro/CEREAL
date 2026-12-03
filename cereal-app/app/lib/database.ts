@@ -1,6 +1,11 @@
 "use server"
 import { type Prisma } from "@/app/generated/prisma/client"
 import {
+  analyzeStudentDecisions,
+  type CommissionDecisionAnalysis,
+} from "@/app/lib/accommodations/commission-decision"
+import { toSaeDecision } from "@/app/lib/accommodations/display"
+import {
   requirePermission,
   requireUser,
 } from "@/app/lib/auth/require-permission"
@@ -8,7 +13,10 @@ import { Permission } from "@/app/lib/auth/route-access"
 import { groupRegistrationsBySession } from "@/app/lib/deferred-session/group-registrations"
 import { getTeacherEmailsByExam } from "@/app/lib/deferred-session/teacher-email-queries"
 import { type ExamChanges, examChangesSchema } from "@/app/lib/exams/schema"
-import { getBOFileOrdinaryExamDates } from "@/app/lib/files/deferred-exams-files"
+import {
+  getBOFileDecisionsBySciper,
+  getBOFileOrdinaryExamDates,
+} from "@/app/lib/files/deferred-exams-files"
 import { prisma } from "@/app/lib/prisma"
 import { type ActionResult } from "@/types/actionResult"
 import { type Comment } from "@/types/comment"
@@ -212,9 +220,9 @@ export async function deleteExam(examId: string) {
   await prisma.exam.delete({ where: { id: Number(examId) } })
 }
 
-/* Decision of the SAE on the accommodations: read only through
-app/lib/accommodations/sae-actions.ts. Its DECIMAL columns cannot be sent to
-the browser as they are, and neither the SAC nor the student see it. */
+/* Decision of the SAE on the accommodations. Its DECIMAL columns cannot be
+sent to the browser as they are, and neither the SAC nor the student see it:
+it is read only to compute the accommodations (see toSaeDecision). */
 const SAE_DECISION_COLUMNS = {
   sae_extra_time_percent: true,
   sae_breaks_cap_percent: true,
@@ -445,15 +453,53 @@ export async function getActiveDeferredSessionTracking(): Promise<DeferredSessio
       exam_name: true,
       exam_date: true,
       sac_status: true,
+      tablet_requested: true,
       exam_student_absence: {
-        select: { sciper: true, first_name: true, last_name: true },
+        select: {
+          sciper: true,
+          first_name: true,
+          last_name: true,
+          ...SAE_DECISION_COLUMNS,
+        },
       },
     },
   })
+
+  /* Accommodations: the decisions of the BO file are read once for every
+  student. Without a readable BO file they are all "to review". */
+  const decisionsBySciper = await getBOFileDecisionsBySciper().catch(
+    (error: unknown) => {
+      console.error(error)
+      return null
+    },
+  )
+  const analysisBySciper = new Map<number, CommissionDecisionAnalysis>()
+  const getAnalysis = (sciper: number) => {
+    if (decisionsBySciper === null) return null
+    const known = analysisBySciper.get(sciper)
+    if (known) return known
+    const analysis = analyzeStudentDecisions(
+      decisionsBySciper.get(String(sciper)) ?? [],
+    )
+    analysisBySciper.set(sciper, analysis)
+    return analysis
+  }
+
   const registrations = rows.map(
-    ({ exam_student_absence: student, ...registration }) => ({
+    ({
+      exam_student_absence: absence,
+      tablet_requested: tabletRequested,
+      ...registration
+    }) => ({
       ...registration,
-      ...student,
+      sciper: absence.sciper,
+      first_name: absence.first_name,
+      last_name: absence.last_name,
+      accommodationInput: {
+        analysis: getAnalysis(absence.sciper),
+        saeDecision: toSaeDecision(absence),
+        tabletRequested,
+      },
     }),
   )
 

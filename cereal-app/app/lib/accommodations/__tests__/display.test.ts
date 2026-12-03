@@ -9,6 +9,7 @@ import {
   type AccommodationDisplayInput,
   getAccommodationDisplay,
   type SaeDecision,
+  toSaeDecision,
 } from "@/app/lib/accommodations/display"
 
 const DEFERRED_EXAM_DATE = "2027-01-20"
@@ -180,6 +181,26 @@ describe("getAccommodationDisplay", () => {
           saeDecision: { ...REVIEWED, extraTimePercent: null },
         }),
       ).toMatchObject({ status: "reviewed", source: "sae", badges: [] })
+    })
+  })
+})
+
+describe("toSaeDecision", () => {
+  it("reads the decimals of the database as numbers", () => {
+    const reviewedAt = new Date("2026-12-10T10:00:00Z")
+
+    expect(
+      toSaeDecision({
+        sae_reviewed_at: reviewedAt,
+        sae_reviewed_by: 222222,
+        sae_extra_time_percent: { toString: () => "33.33" },
+        sae_breaks_cap_percent: null,
+      }),
+    ).toEqual({
+      reviewedAt,
+      reviewedBy: 222222,
+      extraTimePercent: 33.33,
+      breaksCapPercent: null,
     })
   })
 })

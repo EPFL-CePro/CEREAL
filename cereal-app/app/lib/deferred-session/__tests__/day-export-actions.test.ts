@@ -42,6 +42,14 @@ function registration(
     sciper,
     first_name: firstName,
     last_name: lastName,
+    accommodations: {
+      status: "reviewed",
+      source: "bo",
+      extraTimePercent: null,
+      breaksCapPercent: null,
+      tablet: false,
+      badges: [],
+    },
   }
 }
 

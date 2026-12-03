@@ -21,6 +21,33 @@ export type SaeDecision = {
   breaksCapPercent: number | null
 }
 
+// The decision of the SAE with who entered it (sciper)
+export type StoredSaeDecision = SaeDecision & { reviewedBy: number | null }
+
+// Columns of exam_student_absence holding the decision of the SAE
+export type SaeDecisionColumns = {
+  sae_reviewed_at: Date | null
+  sae_reviewed_by: number | null
+  sae_extra_time_percent: DecimalValue | null
+  sae_breaks_cap_percent: DecimalValue | null
+}
+
+// Prisma Decimal, read through its text to keep the 2 decimals
+type DecimalValue = { toString(): string }
+
+function toPercent(value: DecimalValue | null): number | null {
+  return value === null ? null : Number(value.toString())
+}
+
+export function toSaeDecision(absence: SaeDecisionColumns): StoredSaeDecision {
+  return {
+    reviewedAt: absence.sae_reviewed_at,
+    reviewedBy: absence.sae_reviewed_by,
+    extraTimePercent: toPercent(absence.sae_extra_time_percent),
+    breaksCapPercent: toPercent(absence.sae_breaks_cap_percent),
+  }
+}
+
 export type AccommodationDisplay =
   | { status: "to_review" }
   | {

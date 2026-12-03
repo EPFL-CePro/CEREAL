@@ -8,7 +8,8 @@ import {
 import {
   type AccommodationDisplay,
   getAccommodationDisplay,
-  type SaeDecision,
+  type StoredSaeDecision,
+  toSaeDecision,
 } from "@/app/lib/accommodations/display"
 import { analyzeStudentBORows } from "@/app/lib/accommodations/student-accommodations"
 import { requirePermission } from "@/app/lib/auth/require-permission"
@@ -34,7 +35,7 @@ export type AbsenceAccommodations = {
   absenceId: number
   decisions: string[] | null // Texts of the commission, null when no BO file
   analysis: CommissionDecisionAnalysis | null // null when no BO file
-  saeDecision: SaeDecision & { reviewedBy: number | null }
+  saeDecision: StoredSaeDecision
   registrations: RegistrationAccommodations[]
 }
 
@@ -175,27 +176,6 @@ export async function getAbsenceIdsToReview(): Promise<number[]> {
       )
     })
     .map(({ id }) => id)
-}
-
-type DecimalValue = { toString(): string }
-
-function toSaeDecision(absence: {
-  sae_reviewed_at: Date | null
-  sae_reviewed_by: number | null
-  sae_extra_time_percent: DecimalValue | null
-  sae_breaks_cap_percent: DecimalValue | null
-}): AbsenceAccommodations["saeDecision"] {
-  return {
-    reviewedAt: absence.sae_reviewed_at,
-    reviewedBy: absence.sae_reviewed_by,
-    extraTimePercent: toPercent(absence.sae_extra_time_percent),
-    breaksCapPercent: toPercent(absence.sae_breaks_cap_percent),
-  }
-}
-
-// Prisma Decimal => number
-function toPercent(value: DecimalValue | null): number | null {
-  return value === null ? null : Number(value.toString())
 }
 
 // Over 0 and at most 100 %, with 2 decimals at most (column DECIMAL(5,2))

@@ -1,5 +1,6 @@
 import { ChevronRightIcon } from "@heroicons/react/24/outline"
 
+import { AccommodationBadges } from "@/app/components/accommodations/AccommodationBadges"
 import { DayExportButton } from "@/app/components/deferred-session/DayExportButton"
 import { TeacherEmailButton } from "@/app/components/deferred-session/TeacherEmailButton"
 import { SacStatusBadge } from "@/app/components/sac-absences/SacStatusBadge"
@@ -78,6 +79,7 @@ function RegistrationsTable({
           <th className="px-3 py-2">Sciper</th>
           <th className="px-3 py-2">Ordinary exam date</th>
           <th className="px-3 py-2">Status</th>
+          <th className="px-3 py-2">Accommodations</th>
         </tr>
       </thead>
       <tbody>
@@ -94,6 +96,9 @@ function RegistrationsTable({
             <td className="px-3 py-2">{formatDate(registration.exam_date)}</td>
             <td className="px-3 py-2">
               <SacStatusBadge status={registration.sac_status} />
+            </td>
+            <td className="px-3 py-2">
+              <AccommodationBadges display={registration.accommodations} />
             </td>
           </tr>
         ))}

@@ -1,5 +1,9 @@
 import type { DeferredSessionExam } from "./deferredSession"
 import type { SacStatus } from "./sacStatus"
+import type {
+  AccommodationDisplay,
+  AccommodationDisplayInput,
+} from "@/app/lib/accommodations/display"
 
 // A deferred exam registration with the student who made it
 export type TrackedRegistration = {
@@ -11,6 +15,17 @@ export type TrackedRegistration = {
   sciper: number
   first_name: string
   last_name: string
+  // For the date of the deferred exam under which the registration is shown
+  accommodations: AccommodationDisplay
+}
+
+/* A registration before it is put under the exams of the session: its
+accommodations need the date of the deferred exam, known only then. */
+export type RegistrationToTrack = Omit<
+  TrackedRegistration,
+  "accommodations"
+> & {
+  accommodationInput: Omit<AccommodationDisplayInput, "deferredExamDate">
 }
 
 // "on_hold" registrations are counted with the "not_treated" ones
