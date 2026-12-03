@@ -25,7 +25,7 @@ vi.mock("@/app/lib/epfl/epfl-api", () => ({
 
 const BOM = "﻿"
 const HEADER =
-  "PLACE,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,AM/PM"
+  "PLACE,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,AM/PM,EXTRA_TIME,BREAKS,TABLET"
 
 function registration(
   sciper: number,
@@ -122,9 +122,9 @@ describe("exportDeferredSessionDay", () => {
         filename: "deferred_2026-07-06_AM-PM.csv",
         content:
           `${BOM}${HEADER}\r\n` +
-          ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-101,CS-101 name,AM\r\n" +
-          ",alan.turing@epfl.ch,222222,Alan,Turing,CS-101,CS-101 name,AM\r\n" +
-          ",alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,PM\r\n",
+          ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-101,CS-101 name,AM,,,\r\n" +
+          ",alan.turing@epfl.ch,222222,Alan,Turing,CS-101,CS-101 name,AM,,,\r\n" +
+          ",alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,PM,,,\r\n",
       },
       warning: undefined,
     })
@@ -167,7 +167,7 @@ describe("exportDeferredSessionDay", () => {
     })
     if (!result.success || !result.file) throw new Error("No file")
     expect(result.file.content).toContain(
-      ",,222222,Alan,Turing,MATH-101,MATH-101 name,PM",
+      ",,222222,Alan,Turing,MATH-101,MATH-101 name,PM,,,",
     )
   })
 
@@ -185,7 +185,7 @@ describe("exportDeferredSessionDay", () => {
     })
     if (!result.success || !result.file) throw new Error("No file")
     expect(result.file.content).toContain(
-      ",,111111,Ada,Lovelace,CS-101,CS-101 name,AM",
+      ",,111111,Ada,Lovelace,CS-101,CS-101 name,AM,,,",
     )
   })
 

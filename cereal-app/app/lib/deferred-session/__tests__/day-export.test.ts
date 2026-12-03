@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { type AccommodationDisplay } from "@/app/lib/accommodations/display"
 import {
   buildDayExportCsv,
   getDayExportFilename,
@@ -10,19 +11,30 @@ import { type SacStatus } from "@/types/sacStatus"
 
 const BOM = "﻿"
 const HEADER =
-  "PLACE,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,AM/PM"
+  "PLACE,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,AM/PM,EXTRA_TIME,BREAKS,TABLET"
+
+const NO_ACCOMMODATIONS: AccommodationDisplay = {
+  status: "reviewed",
+  source: "bo",
+  extraTimePercent: null,
+  breaksCapPercent: null,
+  tablet: false,
+  badges: [],
+}
 
 function student(
   sciper: number,
   firstName: string,
   lastName: string,
   status: SacStatus = "accepted",
+  accommodations: AccommodationDisplay = NO_ACCOMMODATIONS,
 ) {
   return {
     sciper,
     first_name: firstName,
     last_name: lastName,
     sac_status: status,
+    accommodations,
   }
 }
 
@@ -115,10 +127,10 @@ describe("buildDayExportCsv", () => {
 
     expect(buildDayExportCsv(rows, emails)).toBe(
       `${BOM}${HEADER}\r\n` +
-        ",grace.hopper@epfl.ch,333333,Grace,Hopper,CS-100,CS-100 name,AM\r\n" +
-        ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-200,CS-200 name,AM\r\n" +
-        ",alan.turing@epfl.ch,222222,Alan,Turing,CS-200,CS-200 name,AM\r\n" +
-        ",alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,PM\r\n",
+        ",grace.hopper@epfl.ch,333333,Grace,Hopper,CS-100,CS-100 name,AM,,,\r\n" +
+        ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-200,CS-200 name,AM,,,\r\n" +
+        ",alan.turing@epfl.ch,222222,Alan,Turing,CS-200,CS-200 name,AM,,,\r\n" +
+        ",alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,PM,,,\r\n",
     )
   })
 
@@ -126,7 +138,7 @@ describe("buildDayExportCsv", () => {
     const rows = getDayExportRows([exam("CS-100", "morning", [ada])], "both")
 
     expect(buildDayExportCsv(rows, new Map())).toBe(
-      `${BOM}${HEADER}\r\n,,111111,Ada,Lovelace,CS-100,CS-100 name,AM\r\n`,
+      `${BOM}${HEADER}\r\n,,111111,Ada,Lovelace,CS-100,CS-100 name,AM,,,\r\n`,
     )
   })
 
@@ -142,7 +154,52 @@ describe("buildDayExportCsv", () => {
     )
 
     expect(buildDayExportCsv(rows, new Map())).toBe(
-      `${BOM}${HEADER}\r\n,,111111,Ada,Lovelace,CS-100,"Analysis I, part 2",AM\r\n`,
+      `${BOM}${HEADER}\r\n,,111111,Ada,Lovelace,CS-100,"Analysis I, part 2",AM,,,\r\n`,
+    )
+  })
+})
+
+describe("accommodations", () => {
+  const thirdTime = student(444444, "Zoe", "Zimmer", "accepted", {
+    status: "reviewed",
+    source: "bo",
+    extraTimePercent: 33.33,
+    breaksCapPercent: 20,
+    tablet: true,
+    badges: ["+33%", "Breaks ≤20%", "Tablet"],
+  })
+  const toReview = student(555555, "Yan", "Young", "accepted", {
+    status: "to_review",
+  })
+
+  it("puts the students with accommodations first in the whole file", () => {
+    const rows = getDayExportRows(
+      [
+        exam("CS-100", "morning", [grace]),
+        exam("MATH-101", "afternoon", [thirdTime, alan]),
+        exam("PHYS-101", "afternoon", [toReview]),
+      ],
+      "both",
+    )
+
+    expect(summarize(rows)).toEqual([
+      "afternoon MATH-101 Zimmer",
+      "afternoon PHYS-101 Young",
+      "morning CS-100 Hopper",
+      "afternoon MATH-101 Turing",
+    ])
+  })
+
+  it("writes the exact percents, the tablet and the accommodations to review", () => {
+    const rows = getDayExportRows(
+      [exam("CS-100", "morning", [thirdTime, toReview])],
+      "both",
+    )
+
+    expect(buildDayExportCsv(rows, new Map())).toBe(
+      `${BOM}${HEADER}\r\n` +
+        ",,555555,Yan,Young,CS-100,CS-100 name,AM,TO REVIEW,TO REVIEW,TO REVIEW\r\n" +
+        ",,444444,Zoe,Zimmer,CS-100,CS-100 name,AM,33.33%,20%,Yes\r\n",
     )
   })
 })
