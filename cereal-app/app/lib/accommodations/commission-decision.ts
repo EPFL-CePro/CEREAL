@@ -203,3 +203,21 @@ export function hasAccommodations(accommodations: Accommodations): boolean {
     accommodations.tablet
   )
 }
+
+/* Accommodations shown to the student when registering: only rights that are
+known for sure and still valid today. An unknown analysis is never shown: the
+SAE has to read the decision first. today is a YYYY-MM-DD date. */
+export function getStudentAccommodationsToShow(
+  analysis: CommissionDecisionAnalysis | null,
+  today: string,
+): Accommodations | null {
+  if (analysis?.status !== "known") return null
+
+  const { accommodations } = analysis
+  if (!hasAccommodations(accommodations)) return null
+  if (accommodations.validUntil !== null && accommodations.validUntil < today) {
+    return null
+  }
+
+  return accommodations
+}
