@@ -1,12 +1,40 @@
 import { describe, expect, it } from "vitest"
 
 import { getTeacherEmailEligibility } from "@/app/lib/deferred-session/teacher-email-eligibility"
-import { type TrackedExam } from "@/types/deferredSessionTracking"
+import {
+  type TrackedExam,
+  type TrackedRegistration,
+} from "@/types/deferredSessionTracking"
 
 type EligibilityInput = Pick<
   TrackedExam,
-  "teachers" | "counts" | "isRegistrationOpen"
+  "teachers" | "counts" | "isRegistrationOpen" | "registrations"
 >
+
+function registration(
+  accommodations: TrackedRegistration["accommodations"],
+): TrackedRegistration {
+  return {
+    id: 1,
+    exam_code: "CS-101",
+    exam_name: "Programming",
+    exam_date: new Date("2026-06-20"),
+    sac_status: "accepted",
+    sciper: 111111,
+    first_name: "Grace",
+    last_name: "Hopper",
+    accommodations,
+  }
+}
+
+const WITH_ACCOMMODATIONS = registration({
+  status: "reviewed",
+  source: "bo",
+  extraTimePercent: 33.33,
+  breaksCapPercent: null,
+  tablet: true,
+  badges: ["+33%", "Tablet"],
+})
 
 // An exam ready to be sent: registrations closed, all treated, one teacher with a sciper
 function exam(overrides: Partial<EligibilityInput> = {}): EligibilityInput {
@@ -14,6 +42,7 @@ function exam(overrides: Partial<EligibilityInput> = {}): EligibilityInput {
     teachers: [{ firstname: "Ada", name: "Lovelace", sciper: "123456" }],
     counts: { accepted: 2, notTreated: 0 },
     isRegistrationOpen: false,
+    registrations: [WITH_ACCOMMODATIONS],
     ...overrides,
   }
 }
@@ -64,6 +93,20 @@ describe("getTeacherEmailEligibility", () => {
     expect(getTeacherEmailEligibility(pending, false)).toEqual({
       canSend: false,
       reason: "pending_registrations",
+    })
+  })
+
+  it("blocks while an accommodation is to review by the SAE", () => {
+    const toReview = exam({
+      registrations: [
+        WITH_ACCOMMODATIONS,
+        registration({ status: "to_review" }),
+      ],
+    })
+
+    expect(getTeacherEmailEligibility(toReview, false)).toEqual({
+      canSend: false,
+      reason: "accommodations_to_review",
     })
   })
 
