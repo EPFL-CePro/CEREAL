@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { NO_ACCOMMODATIONS } from "@/app/lib/accommodations/commission-decision"
 import { groupRegistrationsBySession } from "@/app/lib/deferred-session/group-registrations"
 import {
   type DeferredExamSlot,
@@ -7,8 +8,8 @@ import {
   type DeferredSessionExam,
 } from "@/types/deferredSession"
 import {
+  type RegistrationToTrack,
   type TeacherEmailSent,
-  type TrackedRegistration,
 } from "@/types/deferredSessionTracking"
 import { type SacStatus } from "@/types/sacStatus"
 
@@ -45,12 +46,23 @@ function session(
   }
 }
 
+const NOT_REVIEWED = {
+  reviewedAt: null,
+  extraTimePercent: null,
+  breaksCapPercent: null,
+}
+
 function registration(
   id: number,
   code: string,
   status: SacStatus,
   lastName = `Student${id}`,
-): TrackedRegistration {
+  accommodationInput: RegistrationToTrack["accommodationInput"] = {
+    analysis: { status: "known", accommodations: NO_ACCOMMODATIONS },
+    saeDecision: NOT_REVIEWED,
+    tabletRequested: null,
+  },
+): RegistrationToTrack {
   return {
     id,
     exam_code: code,
@@ -60,13 +72,14 @@ function registration(
     sciper: 100000 + id,
     first_name: "Alex",
     last_name: lastName,
+    accommodationInput,
   }
 }
 
 // Most tests don't care about registration deadlines
 function group(
   deferredSession: DeferredSession,
-  registrations: TrackedRegistration[],
+  registrations: RegistrationToTrack[],
   ordinaryExamDates = new Map<string, string>(),
   now = new Date("2026-06-25T10:00:00Z"),
   teacherEmails = new Map<number, TeacherEmailSent>(),
@@ -253,5 +266,80 @@ describe("groupRegistrationsBySession", () => {
       sent,
       null,
     ])
+  })
+
+  describe("accommodations", () => {
+    const TABLET_UNTIL_JANUARY_14 = {
+      analysis: {
+        status: "known",
+        accommodations: {
+          ...NO_ACCOMMODATIONS,
+          tablet: true,
+          validUntil: "2027-01-14",
+        },
+      },
+      saeDecision: NOT_REVIEWED,
+      tabletRequested: true,
+    } as const
+
+    it("checks the rights against the date of each day where the exam is", () => {
+      const result = group(
+        session([
+          { id: 1, date: "2027-01-14", exams: [exam(1, "CS-101")] },
+          { id: 2, date: "2027-01-15", exams: [exam(2, "CS-101")] },
+        ]),
+        [
+          registration(
+            1,
+            "CS-101",
+            "accepted",
+            "Student1",
+            TABLET_UNTIL_JANUARY_14,
+          ),
+        ],
+      )
+
+      expect(result.days[0].exams[0].registrations[0].accommodations).toEqual({
+        status: "reviewed",
+        source: "bo",
+        extraTimePercent: null,
+        breaksCapPercent: null,
+        tablet: true,
+        badges: ["Tablet"],
+      })
+      expect(result.days[1].exams[0].registrations[0].accommodations).toEqual({
+        status: "to_review",
+      })
+    })
+
+    it("has no deferred exam date for the exams that are not in the session", () => {
+      const result = group(
+        session([{ id: 1, date: "2027-01-14", exams: [exam(1, "CS-101")] }]),
+        [
+          registration(
+            1,
+            "PHYS-101",
+            "accepted",
+            "Student1",
+            TABLET_UNTIL_JANUARY_14,
+          ),
+        ],
+      )
+
+      expect(result.unmatched[0].accommodations).toEqual({
+        status: "to_review",
+      })
+    })
+
+    it("does not send the data of the analysis to the page", () => {
+      const result = group(
+        session([{ id: 1, date: "2027-01-14", exams: [exam(1, "CS-101")] }]),
+        [registration(1, "CS-101", "accepted")],
+      )
+
+      expect(result.days[0].exams[0].registrations[0]).not.toHaveProperty(
+        "accommodationInput",
+      )
+    })
   })
 })
