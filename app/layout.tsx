@@ -7,7 +7,7 @@ import { Toaster } from "sonner"
 
 import { ImpersonationBanner } from "./components/layout/ImpersonationBanner"
 import { MainNavBar } from "./components/layout/MainNavBar"
-import { OutdatedActionHandler } from "./components/OutdatedActionHandler"
+import { OutdatedActionHandler } from "./components/layout/OutdatedActionHandler"
 import { ConfirmProvider } from "./components/ui/ConfirmProvider"
 
 import type { Metadata } from "next"
