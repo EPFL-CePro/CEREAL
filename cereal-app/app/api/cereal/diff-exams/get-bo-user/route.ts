@@ -1,6 +1,7 @@
 // app/api/cereal/diff-exams/get-bo-user/route.ts
 import { NextResponse } from "next/server"
 
+import { analyzeStudentBORows } from "@/app/lib/accommodations/student-accommodations"
 import { getBOFileRowsForSciper } from "@/app/lib/files/deferred-exams-files"
 import { auth } from "@/auth"
 
@@ -19,6 +20,7 @@ export async function GET() {
 
     return NextResponse.json({
       boFile,
+      accommodations: boFile === null ? null : analyzeStudentBORows(boFile),
     })
   } catch (err) {
     console.error(err)

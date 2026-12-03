@@ -6,6 +6,7 @@ import {
   getDistinctDecisions,
 } from "@/app/lib/accommodations/commission-decision"
 import { getBOFileRowsForSciper } from "@/app/lib/files/deferred-exams-files"
+import { type BoFileForUser } from "@/types/boFile"
 
 /* The BO file is always up to date: the decisions are read from it every time
 and never copied in the database. Both functions return null when no BO file
@@ -23,6 +24,15 @@ export async function getCommissionDecisionsForSciper(
   )
 }
 
+// Accommodations found by the analyzer in the BO rows of one student
+export function analyzeStudentBORows(
+  rows: BoFileForUser[],
+): CommissionDecisionAnalysis {
+  return analyzeStudentDecisions(
+    rows.map((row) => row["Détails décision commission"]),
+  )
+}
+
 // Accommodations of a student found by the analyzer
 export async function getStudentAccommodationsAnalysis(
   sciper: number,
@@ -30,7 +40,5 @@ export async function getStudentAccommodationsAnalysis(
   const rows = await getBOFileRowsForSciper(String(sciper))
   if (rows === null) return null
 
-  return analyzeStudentDecisions(
-    rows.map((row) => row["Détails décision commission"]),
-  )
+  return analyzeStudentBORows(rows)
 }
