@@ -2,11 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   getAbsenceAccommodations,
+  getAbsenceIdsToReview,
   saveSaeAccommodations,
 } from "@/app/lib/accommodations/sae-actions"
 import { requirePermission } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
-import { getBOFileRowsForSciper } from "@/app/lib/files/deferred-exams-files"
+import {
+  getBOFileDecisionsBySciper,
+  getBOFileRowsForSciper,
+} from "@/app/lib/files/deferred-exams-files"
 import { prisma } from "@/app/lib/prisma"
 import { type BoFileForUser } from "@/types/boFile"
 
@@ -16,10 +20,15 @@ vi.mock("@/app/lib/auth/require-permission", () => ({
 }))
 vi.mock("@/app/lib/files/deferred-exams-files", () => ({
   getBOFileRowsForSciper: vi.fn(),
+  getBOFileDecisionsBySciper: vi.fn(),
 }))
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
-    exam_student_absence: { findUnique: vi.fn(), update: vi.fn() },
+    exam_student_absence: {
+      findUnique: vi.fn(),
+      findMany: vi.fn(),
+      update: vi.fn(),
+    },
     deferred_exam_registration: { update: vi.fn() },
     deferred_session_exam: { findMany: vi.fn() },
     $transaction: vi.fn(),
@@ -27,6 +36,7 @@ vi.mock("@/app/lib/prisma", () => ({
 }))
 
 const absenceFindUnique = vi.mocked(prisma.exam_student_absence.findUnique)
+const absenceFindMany = vi.mocked(prisma.exam_student_absence.findMany)
 const absenceUpdate = vi.mocked(prisma.exam_student_absence.update)
 const registrationUpdate = vi.mocked(prisma.deferred_exam_registration.update)
 const sessionExamFindMany = vi.mocked(prisma.deferred_session_exam.findMany)
@@ -192,6 +202,106 @@ describe("getAbsenceAccommodations", () => {
 
     await expect(getAbsenceAccommodations(1)).rejects.toThrow("Forbidden")
     expect(absenceFindUnique).not.toHaveBeenCalled()
+  })
+})
+
+describe("getAbsenceIdsToReview", () => {
+  const UNKNOWN_DECISION = "Tablette : modalités à définir avec l'enseignant."
+
+  function absence(
+    id: number,
+    sciper: number,
+    examCodes: string[],
+    review = NOT_REVIEWED,
+  ) {
+    return {
+      id,
+      sciper,
+      ...review,
+      deferred_exam_registration: examCodes.map((code) => ({
+        exam_code: code,
+        tablet_requested: null,
+      })),
+    }
+  }
+
+  it("is open to the SAE only (and the admins)", async () => {
+    absenceFindMany.mockResolvedValue([])
+    vi.mocked(getBOFileDecisionsBySciper).mockResolvedValue(new Map())
+
+    await getAbsenceIdsToReview()
+
+    expect(requirePermission).toHaveBeenCalledWith(Permission.SAE)
+  })
+
+  it("lists the absences with an exam to review, reading the BO file once", async () => {
+    absenceFindMany.mockResolvedValue([
+      absence(1, 111111, ["CS-101"]), // known decision
+      absence(2, 222222, ["CS-101"]), // unknown decision
+      absence(3, 333333, ["CS-101"]), // not in the BO file: no rights
+      absence(4, 222222, ["CS-101"], {
+        sae_extra_time_percent: null,
+        sae_breaks_cap_percent: null,
+        sae_reviewed_at: new Date("2026-12-10T10:00:00Z"),
+        sae_reviewed_by: 222222,
+      } as never), // unknown decision, reviewed by the SAE
+    ] as never)
+    vi.mocked(getBOFileDecisionsBySciper).mockResolvedValue(
+      new Map([
+        ["111111", [THIRD_TIME, null]],
+        ["222222", [UNKNOWN_DECISION]],
+      ]),
+    )
+
+    expect(await getAbsenceIdsToReview()).toEqual([2])
+    expect(getBOFileDecisionsBySciper).toHaveBeenCalledOnce()
+    expect(absenceFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { deferred_exam_registration: { some: {} } },
+      }),
+    )
+  })
+
+  it("checks the end of the rights against the planned deferred exams", async () => {
+    absenceFindMany.mockResolvedValue([
+      absence(1, 111111, ["CS-101"]), // planned before the end of the rights
+      absence(2, 111111, ["MATH-101"]), // planned after the end of the rights
+      absence(3, 111111, ["PHYS-101"]), // not planned yet
+    ] as never)
+    vi.mocked(getBOFileDecisionsBySciper).mockResolvedValue(
+      new Map([
+        [
+          "111111",
+          [
+            "Tablette : utilisation d'une tablette. Valable jusqu'au 30 juillet 2027.",
+          ],
+        ],
+      ]),
+    )
+    sessionExamFindMany.mockResolvedValue([
+      { exam_code: "CS-101", day: { date: new Date("2027-01-20T00:00:00Z") } },
+      {
+        exam_code: "MATH-101",
+        day: { date: new Date("2027-08-20T00:00:00Z") },
+      },
+    ] as never)
+
+    expect(await getAbsenceIdsToReview()).toEqual([2, 3])
+    expect(sessionExamFindMany).toHaveBeenCalledOnce()
+  })
+
+  it("lists every absence with exams when no BO file is uploaded", async () => {
+    absenceFindMany.mockResolvedValue([absence(1, 111111, ["CS-101"])] as never)
+    vi.mocked(getBOFileDecisionsBySciper).mockResolvedValue(null)
+
+    expect(await getAbsenceIdsToReview()).toEqual([1])
+  })
+
+  it("refuses a user without the permission", async () => {
+    vi.mocked(requirePermission).mockRejectedValue(new Error("Forbidden"))
+
+    await expect(getAbsenceIdsToReview()).rejects.toThrow("Forbidden")
+    expect(absenceFindMany).not.toHaveBeenCalled()
   })
 })
 

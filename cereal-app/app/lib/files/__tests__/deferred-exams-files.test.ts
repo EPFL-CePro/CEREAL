@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { mkdtemp, readdir, readFile, rm } from "fs/promises"
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "fs/promises"
 import os from "os"
 import path from "path"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import * as XLSX from "xlsx"
 
 const UUID_FILE_NAME =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z]+$/
@@ -190,5 +191,64 @@ describe("uploadAbsenceFile", () => {
         })(),
       ).rejects.toThrow("DEFFERED_EXAMS_DIR is not set")
     })
+  })
+})
+
+describe("getBOFileDecisionsBySciper", () => {
+  async function loadModule() {
+    vi.resetModules()
+    return import("@/app/lib/files/deferred-exams-files")
+  }
+
+  // BO file with the given rows, the first one being the headers
+  async function writeBOFile(rows: unknown[][]) {
+    await mkdir(path.join(baseDir, "BO"))
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), "BO")
+    await writeFile(
+      path.join(baseDir, "BO", "bo.xlsx"),
+      XLSX.write(workbook, { type: "buffer", bookType: "xlsx" }) as Buffer,
+    )
+  }
+
+  beforeEach(async () => {
+    baseDir = await mkdtemp(path.join(os.tmpdir(), "cereal-bo-"))
+    vi.stubEnv("DEFFERED_EXAMS_DIR", baseDir)
+  })
+
+  afterEach(async () => {
+    vi.unstubAllEnvs()
+    await rm(baseDir, { recursive: true, force: true })
+  })
+
+  it("returns null when no BO file is uploaded", async () => {
+    const { getBOFileDecisionsBySciper } = await loadModule()
+
+    expect(await getBOFileDecisionsBySciper()).toBeNull()
+  })
+
+  it("groups the decisions of every row by sciper, empty cells as null", async () => {
+    await writeBOFile([
+      ["SCIPER", "nom étudiant", "Détails décision commission"],
+      [111111, "Lovelace", "Tiers temps"],
+      [222222, "Turing", null],
+      [111111, "Lovelace", "Tiers temps"],
+      [null, "Nobody", "Ignored"],
+    ])
+    const { getBOFileDecisionsBySciper } = await loadModule()
+
+    expect(await getBOFileDecisionsBySciper()).toEqual(
+      new Map([
+        ["111111", ["Tiers temps", "Tiers temps"]],
+        ["222222", [null]],
+      ]),
+    )
+  })
+
+  it("returns no decision when a column is missing", async () => {
+    await writeBOFile([["SCIPER"], [111111]])
+    const { getBOFileDecisionsBySciper } = await loadModule()
+
+    expect(await getBOFileDecisionsBySciper()).toEqual(new Map())
   })
 })
