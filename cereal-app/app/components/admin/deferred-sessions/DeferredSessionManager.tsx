@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react"
 
-import { ChevronRightIcon, TrashIcon } from "@heroicons/react/24/outline"
+import {
+  ChevronRightIcon,
+  ClockIcon,
+  ExclamationTriangleIcon,
+  TrashIcon,
+} from "@heroicons/react/24/outline"
 
 import {
   deleteDeferredSession,
@@ -10,6 +15,7 @@ import {
   insertDeferredSession,
   updateDeferredSession,
 } from "@/app/lib/database"
+import { SLOT_LABELS } from "@/app/lib/deferred-session/session-schedule-form"
 import {
   type DeferredSession,
   type NewDeferredSession,
@@ -165,10 +171,44 @@ export default function DeferredSessionManager() {
                   >
                     <summary className={`${summaryClass} px-3 py-2`}>
                       {dayChevron}
-                      <span className="text-sm font-medium text-slate-800">
-                        {formatDay(day.date)}
-                      </span>
-                      <span className="ml-auto text-sm text-slate-500">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-slate-800">
+                          {formatDay(day.date)}
+                        </p>
+                        <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-xs">
+                          {day.slots.length === 0 ? (
+                            <span className="inline-flex items-center gap-1 font-medium text-amber-700">
+                              <ExclamationTriangleIcon
+                                aria-hidden="true"
+                                className="h-3.5 w-3.5"
+                              />
+                              Hours not set
+                            </span>
+                          ) : (
+                            day.slots.map((slot) => (
+                              <span
+                                className="inline-flex items-center gap-1.5 whitespace-nowrap text-slate-600"
+                                key={slot.slot}
+                              >
+                                <ClockIcon
+                                  aria-hidden="true"
+                                  className="h-3.5 w-3.5 text-slate-400"
+                                />
+                                <span className="font-medium text-slate-700">
+                                  {SLOT_LABELS[slot.slot]}
+                                </span>
+                                <span className="tabular-nums">
+                                  {slot.start_time}–{slot.end_time}
+                                </span>
+                                <span className="rounded bg-slate-200/70 px-1.5 py-px text-slate-600">
+                                  extra time {slot.extra_time_placement}
+                                </span>
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                      <span className="shrink-0 whitespace-nowrap text-sm text-slate-500">
                         {plural(day.exams.length, "exam")}
                       </span>
                     </summary>

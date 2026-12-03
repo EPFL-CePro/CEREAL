@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { formatTimeOfDay, parseTimeOfDay } from "@/app/lib/dates/time-of-day"
+import {
+  formatTimeOfDay,
+  normalizeTimeOfDay,
+  parseTimeOfDay,
+} from "@/app/lib/dates/time-of-day"
 
 describe("parseTimeOfDay", () => {
   it("gives the minutes since midnight", () => {
@@ -33,4 +37,26 @@ describe("formatTimeOfDay", () => {
   it("is the inverse of parseTimeOfDay", () => {
     expect(formatTimeOfDay(parseTimeOfDay("13:05")!)).toBe("13:05")
   })
+})
+
+describe("normalizeTimeOfDay", () => {
+  it.each([
+    ["08:15", "08:15"],
+    ["8:15", "08:15"],
+    ["815", "08:15"],
+    ["0815", "08:15"],
+    ["1315", "13:15"],
+    ["8", "08:00"],
+    ["13", "13:00"],
+    [" 8:15 ", "08:15"],
+  ])("writes %j as %j", (typed, expected) => {
+    expect(normalizeTimeOfDay(typed)).toBe(expected)
+  })
+
+  it.each(["", "25:00", "2500", "8:5", "12:60", "8:15pm", "12345"])(
+    "gives %j back unchanged",
+    (typed) => {
+      expect(normalizeTimeOfDay(typed)).toBe(typed)
+    },
+  )
 })
