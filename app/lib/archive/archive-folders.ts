@@ -1,3 +1,4 @@
+import "server-only"
 import path from "path"
 
 // Archive tree: CODE_PREFIX/ACADEMIC_YEAR/CODE_GROUP/COURSE_CODE (ex. CS/2025-2026/CS-4XX/CS-433)
@@ -24,4 +25,23 @@ export function isSafePathSegment(segment: string): boolean {
   return (
     segment.length > 0 && !segment.startsWith(".") && !/[\\/\0]/.test(segment)
   )
+}
+
+// Swiss time (the container runs in UTC), ex. 2026_10_15_115900
+export function uploadFolderName(date: Date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Zurich",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  )
+  return `${parts.year}_${parts.month}_${parts.day}_${parts.hour}${parts.minute}${parts.second}`
 }
