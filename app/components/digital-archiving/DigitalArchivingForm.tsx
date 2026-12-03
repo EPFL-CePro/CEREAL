@@ -4,7 +4,12 @@ import { useId, useState } from "react"
 
 import { DocumentTextIcon, TrashIcon } from "@heroicons/react/24/outline"
 import { type User } from "next-auth"
-import { Controller, type SubmitHandler, useForm } from "react-hook-form"
+import {
+  Controller,
+  type SubmitHandler,
+  useForm,
+  useWatch,
+} from "react-hook-form"
 import { toast } from "sonner"
 
 import ChoiceCards from "@/app/components/forms/ChoiceCards"
@@ -62,11 +67,11 @@ function formatBytes(size: number) {
 export default function DigitalArchivingForm({ user }: RegisterProps) {
   const currentAcademicYear = getCurrentAcademicYear()
   const academicYears = getAcademicYearOptions("2024-2025", currentAcademicYear)
-  const { handleSubmit, control, register, reset, watch } =
+  const { handleSubmit, control, register, reset } =
     useForm<DigitalArchiveInputs>({
       defaultValues: { academicYear: currentAcademicYear },
     })
-  const selectedAcademicYear = watch("academicYear")
+  const selectedAcademicYear = useWatch({ control, name: "academicYear" })
   const academicYearId = useId()
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null)

@@ -192,6 +192,8 @@ export function SacAbsencesTable() {
     [],
   )
 
+  // TanStack Table can't be memoized by the React Compiler, which is not enabled in this project
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: absences ?? [],
     columns,

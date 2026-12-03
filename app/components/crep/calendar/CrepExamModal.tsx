@@ -131,29 +131,20 @@ export function CrepExamModal({
   setExams,
 }: ModalProps) {
   const confirm = useConfirm()
-  const eventSnapshotRef = useRef<{
-    id?: string
-    title?: string
-    start?: Date | null
-    end?: Date | null
-    startStr?: string
-    endStr?: string
-    extendedProps: EventApi["extendedProps"]
-  } | null>(null)
-
-  if (!eventSnapshotRef.current && event) {
-    eventSnapshotRef.current = {
-      id: event.id,
-      title: event.title,
-      start: event.start,
-      end: event.end,
-      startStr: event.startStr,
-      endStr: event.endStr,
-      extendedProps: event.extendedProps,
-    }
-  }
-
-  const eventSnapshot = eventSnapshotRef.current
+  // Snapshot of the event taken once, when the modal opens
+  const [eventSnapshot] = useState(() =>
+    event
+      ? {
+          id: event.id,
+          title: event.title,
+          start: event.start,
+          end: event.end,
+          startStr: event.startStr,
+          endStr: event.endStr,
+          extendedProps: event.extendedProps,
+        }
+      : null,
+  )
   const extendedProps: EventApi["extendedProps"] =
     eventSnapshot?.extendedProps ?? {}
   const crepExamId = eventSnapshot?.id ?? ""
