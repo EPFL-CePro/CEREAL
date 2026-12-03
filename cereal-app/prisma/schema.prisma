@@ -202,6 +202,7 @@ model deferred_session_day {
   date       DateTime                @db.Date
   session    deferred_session        @relation(fields: [session_id], references: [id], onDelete: Cascade)
   exams      deferred_session_exam[]
+  slots      deferred_session_day_slot[]
 
   @@unique([session_id, date])
   @@unique([id, session_id])
@@ -217,6 +218,18 @@ model deferred_session_exam {
   slot          deferred_exam_slot
   day           deferred_session_day              @relation(fields: [day_id, session_id], references: [id, session_id], onDelete: Cascade)
   teacher_email sent_email_deferred_session_exam?
+}
+
+model deferred_session_day_slot {
+  id                   Int                           @id @default(autoincrement())
+  day_id               Int
+  slot                 deferred_exam_slot
+  start_time           String                        @db.VarChar(5)
+  end_time             String                        @db.VarChar(5)
+  extra_time_placement deferred_extra_time_placement
+  day                  deferred_session_day          @relation(fields: [day_id], references: [id], onDelete: Cascade)
+
+  @@unique([day_id, slot])
 }
 
 model sent_email {
@@ -267,6 +280,11 @@ model sent_email_deferred_session_exam {
 enum deferred_exam_slot {
   morning
   afternoon
+}
+
+enum deferred_extra_time_placement {
+  before // students with accomodations start before, everybody finish at the same time
+  after // everybody start at the same time, but students with accomodations finish after
 }
 
 enum sac_status {
