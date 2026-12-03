@@ -81,6 +81,7 @@ model deferred_exam_registration {
   sac_status              sac_status           @default(not_treated)
   sac_remark              String?              @db.VarChar(500)
   isa_has_grade           Boolean?
+  tablet_requested        Boolean?
   exam_student_absence    exam_student_absence @relation(fields: [exam_student_absence_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deferred_exam_registration_ibfk_1")
 
   @@index([exam_student_absence_id], map: "fk_exam_student_absence_idx")
@@ -150,6 +151,10 @@ model exam_student_absence {
   created_at                 DateTime                     @default(now()) @db.DateTime(0)
   comment                    String?                      @db.VarChar(500)
   sac_status                 sac_status                   @default(not_treated)
+  sae_extra_time_percent     Decimal?                     @db.Decimal(5, 2)
+  sae_breaks_cap_percent     Decimal?                     @db.Decimal(5, 2)
+  sae_reviewed_at            DateTime?                    @db.DateTime(0)
+  sae_reviewed_by            Int?
   deferred_exam_registration deferred_exam_registration[]
 }
 
