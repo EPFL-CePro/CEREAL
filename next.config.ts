@@ -3,6 +3,7 @@ import { version } from "./package.json"
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  deploymentId: `v${version}`,
   env: {
     APP_VERSION: version,
   },
