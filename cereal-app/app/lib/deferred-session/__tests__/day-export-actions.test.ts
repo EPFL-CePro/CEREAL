@@ -25,7 +25,7 @@ vi.mock("@/app/lib/epfl/epfl-api", () => ({
 
 const BOM = "﻿"
 const HEADER =
-  "PLACE,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,AM/PM,EXTRA_TIME,BREAKS,TABLET"
+  "PLACE,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,AM/PM,START,END,EXTRA_TIME,BREAKS,TABLET"
 
 function registration(
   sciper: number,
@@ -85,7 +85,20 @@ const tracking: DeferredSessionTracking = {
     {
       id: 1,
       date: new Date("2026-07-06T00:00:00.000Z"),
-      slots: [],
+      slots: [
+        {
+          slot: "morning",
+          start_time: "08:00",
+          end_time: "12:00",
+          extra_time_placement: "after",
+        },
+        {
+          slot: "afternoon",
+          start_time: "13:15",
+          end_time: "17:15",
+          extra_time_placement: "after",
+        },
+      ],
       exams: [
         exam(7, "CS-101", "morning", [
           registration(111111, "Ada", "Lovelace"),
@@ -125,11 +138,11 @@ describe("exportDeferredSessionDay", () => {
         filename: "deferred_2026-07-06_AM-PM.csv",
         content:
           `${BOM}${HEADER}\r\n` +
-          ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-101,CS-101 name,AM,,,\r\n" +
-          ",alan.turing@epfl.ch,222222,Alan,Turing,CS-101,CS-101 name,AM,,,\r\n" +
-          ",alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,PM,,,\r\n",
+          ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-101,CS-101 name,AM,08:00,10:00,,,\r\n" +
+          ",alan.turing@epfl.ch,222222,Alan,Turing,CS-101,CS-101 name,AM,08:00,10:00,,,\r\n" +
+          ",alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,PM,13:15,15:15,,,\r\n",
       },
-      warning: undefined,
+      warnings: [],
     })
   })
 
@@ -153,7 +166,7 @@ describe("exportDeferredSessionDay", () => {
 
     const result = await exportDeferredSessionDay(1, "morning")
 
-    expect(result).toEqual({ success: true, file: null })
+    expect(result).toEqual({ success: true, file: null, warnings: [] })
     expect(fetchMultiplePersonsBySciper).not.toHaveBeenCalled()
   })
 
@@ -166,11 +179,11 @@ describe("exportDeferredSessionDay", () => {
 
     expect(result).toMatchObject({
       success: true,
-      warning: "No email found for 1 student: their EMAIL cell is empty.",
+      warnings: ["No email found for 1 student: their EMAIL cell is empty."],
     })
     if (!result.success || !result.file) throw new Error("No file")
     expect(result.file.content).toContain(
-      ",,222222,Alan,Turing,MATH-101,MATH-101 name,PM,,,",
+      ",,222222,Alan,Turing,MATH-101,MATH-101 name,PM,13:15,15:15,,,",
     )
   })
 
@@ -183,12 +196,37 @@ describe("exportDeferredSessionDay", () => {
 
     expect(result).toMatchObject({
       success: true,
-      warning:
+      warnings: [
         "The students' emails could not be fetched: the EMAIL column is empty.",
+      ],
     })
     if (!result.success || !result.file) throw new Error("No file")
     expect(result.file.content).toContain(
-      ",,111111,Ada,Lovelace,CS-101,CS-101 name,AM,,,",
+      ",,111111,Ada,Lovelace,CS-101,CS-101 name,AM,08:00,10:00,,,",
+    )
+  })
+
+  it("warns about the times after the emails, and still exports", async () => {
+    vi.mocked(fetchMultiplePersonsBySciper).mockResolvedValue([
+      { id: "111111", email: "ada.lovelace@epfl.ch" },
+    ] as never)
+    vi.mocked(getActiveDeferredSessionTracking).mockResolvedValue({
+      ...tracking,
+      days: [{ ...tracking.days[0], slots: [] }],
+    })
+
+    const result = await exportDeferredSessionDay(1, "both")
+
+    expect(result).toMatchObject({
+      success: true,
+      warnings: [
+        "No email found for 1 student: their EMAIL cell is empty.",
+        "The hours of the morning and the afternoon are not set for this day: START and END are empty.",
+      ],
+    })
+    if (!result.success || !result.file) throw new Error("No file")
+    expect(result.file.content).toContain(
+      ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-101,CS-101 name,AM,,,,,",
     )
   })
 

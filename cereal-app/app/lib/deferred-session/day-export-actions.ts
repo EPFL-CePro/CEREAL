@@ -8,6 +8,7 @@ import {
   buildDayExportCsv,
   getDayExportFilename,
   getDayExportRows,
+  getDayExportTimeWarnings,
 } from "@/app/lib/deferred-session/day-export"
 import { fetchMultiplePersonsBySciper } from "@/app/lib/epfl/epfl-api"
 
@@ -17,7 +18,7 @@ export type DayExportFile = { filename: string; content: string }
 
 // `file` is null when no student is accepted in the chosen slots
 export type DayExportResult =
-  | { success: true; file: DayExportFile | null; warning?: string }
+  | { success: true; file: DayExportFile | null; warnings: string[] }
   | { success: false; error: string }
 
 // Email of each student found on api.epfl.ch (the others are left out)
@@ -35,7 +36,9 @@ async function fetchStudentEmails(
 /* CSV file of the accepted students of a day of the active deferred session,
 for the morning, the afternoon or both. It can be exported at any time. A
 student whose email is not found keeps an empty EMAIL cell: the export is never
-blocked, a warning tells how many emails are missing. */
+blocked, a warning tells how many emails are missing. The times of the
+students that cannot be given, or that end after the slot, are warned about
+too. */
 export async function exportDeferredSessionDay(
   dayId: number,
   slots: DayExportSlots,
@@ -55,8 +58,8 @@ export async function exportDeferredSessionDay(
     }
   }
 
-  const rows = getDayExportRows(day.exams, slots)
-  if (rows.length === 0) return { success: true, file: null }
+  const rows = getDayExportRows(day.exams, slots, day.slots)
+  if (rows.length === 0) return { success: true, file: null, warnings: [] }
 
   const scipers = [...new Set(rows.map((row) => row.sciper))]
   let emails = new Map<number, string>()
@@ -86,6 +89,9 @@ export async function exportDeferredSessionDay(
       filename: getDayExportFilename(day.date, slots),
       content: buildDayExportCsv(rows, emails),
     },
-    warning,
+    warnings: [
+      ...(warning ? [warning] : []),
+      ...getDayExportTimeWarnings(rows),
+    ],
   }
 }
