@@ -1,6 +1,7 @@
 "use server"
 
 import {
+  analyzeStudentDecisions,
   type CommissionDecisionAnalysis,
   getDistinctDecisions,
 } from "@/app/lib/accommodations/commission-decision"
@@ -13,7 +14,10 @@ import { analyzeStudentBORows } from "@/app/lib/accommodations/student-accommoda
 import { requirePermission } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import { getBOFileRowsForSciper } from "@/app/lib/files/deferred-exams-files"
+import {
+  getBOFileDecisionsBySciper,
+  getBOFileRowsForSciper,
+} from "@/app/lib/files/deferred-exams-files"
 import { prisma } from "@/app/lib/prisma"
 
 export type RegistrationAccommodations = {
@@ -87,12 +91,7 @@ export async function getAbsenceAccommodations(
           rows.map((row) => row["Détails décision commission"]),
         )
 
-  const saeDecision = {
-    reviewedAt: absence.sae_reviewed_at,
-    reviewedBy: absence.sae_reviewed_by,
-    extraTimePercent: toPercent(absence.sae_extra_time_percent),
-    breaksCapPercent: toPercent(absence.sae_breaks_cap_percent),
-  }
+  const saeDecision = toSaeDecision(absence)
 
   const registrations = absence.deferred_exam_registration
   const deferredExamDates = await getPlannedDeferredExamDates([
@@ -125,8 +124,77 @@ export async function getAbsenceAccommodations(
   }
 }
 
+/* Ids of the absences with at least one deferred exam whose accommodations
+are "to review", for the list of the absences. The BO file is read once. */
+export async function getAbsenceIdsToReview(): Promise<number[]> {
+  await requirePermission(Permission.SAE)
+
+  const absences = await prisma.exam_student_absence.findMany({
+    where: { deferred_exam_registration: { some: {} } },
+    select: {
+      id: true,
+      sciper: true,
+      sae_extra_time_percent: true,
+      sae_breaks_cap_percent: true,
+      sae_reviewed_at: true,
+      sae_reviewed_by: true,
+      deferred_exam_registration: {
+        select: { exam_code: true, tablet_requested: true },
+      },
+    },
+  })
+
+  const decisionsBySciper = await getBOFileDecisionsBySciper()
+  const deferredExamDates = await getPlannedDeferredExamDates([
+    ...new Set(
+      absences.flatMap((absence) =>
+        absence.deferred_exam_registration.map(({ exam_code: code }) => code),
+      ),
+    ),
+  ])
+
+  return absences
+    .filter((absence) => {
+      const analysis =
+        decisionsBySciper === null
+          ? null
+          : analyzeStudentDecisions(
+              decisionsBySciper.get(String(absence.sciper)) ?? [],
+            )
+      const saeDecision = toSaeDecision(absence)
+
+      return absence.deferred_exam_registration.some(
+        (registration) =>
+          getAccommodationDisplay({
+            analysis,
+            saeDecision,
+            tabletRequested: registration.tablet_requested,
+            deferredExamDate:
+              deferredExamDates.get(registration.exam_code) ?? null,
+          }).status === "to_review",
+      )
+    })
+    .map(({ id }) => id)
+}
+
+type DecimalValue = { toString(): string }
+
+function toSaeDecision(absence: {
+  sae_reviewed_at: Date | null
+  sae_reviewed_by: number | null
+  sae_extra_time_percent: DecimalValue | null
+  sae_breaks_cap_percent: DecimalValue | null
+}): AbsenceAccommodations["saeDecision"] {
+  return {
+    reviewedAt: absence.sae_reviewed_at,
+    reviewedBy: absence.sae_reviewed_by,
+    extraTimePercent: toPercent(absence.sae_extra_time_percent),
+    breaksCapPercent: toPercent(absence.sae_breaks_cap_percent),
+  }
+}
+
 // Prisma Decimal => number
-function toPercent(value: { toString(): string } | null): number | null {
+function toPercent(value: DecimalValue | null): number | null {
   return value === null ? null : Number(value.toString())
 }
 

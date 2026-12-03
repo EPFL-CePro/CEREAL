@@ -256,6 +256,43 @@ export async function getBOFileRowsForSciper(
 
   return rows
 }
+/* Texts of the column "Détails décision commission" of every student, by
+sciper, read in one go for the lists of absences. null when no BO file is
+uploaded. A student has one text per row (one row per exam). */
+export async function getBOFileDecisionsBySciper(): Promise<Map<
+  string,
+  (string | null)[]
+> | null> {
+  const firstSheet = await readBOFirstSheet()
+  if (firstSheet === null) return null
+
+  const decisions = new Map<string, (string | null)[]>()
+  if (!firstSheet?.["!ref"]) return decisions
+
+  const range = XLSX.utils.decode_range(firstSheet["!ref"])
+  const headers = getSheetHeaders(firstSheet, range)
+  const sciperIndex = headers.indexOf("SCIPER")
+  const decisionIndex = headers.indexOf("Détails décision commission")
+  if (sciperIndex === -1 || decisionIndex === -1) return decisions
+
+  for (let row = range.s.r + 1; row <= range.e.r; row++) {
+    const cell = (index: number) =>
+      firstSheet[XLSX.utils.encode_cell({ r: row, c: range.s.c + index })]?.v
+    const sciper = cell(sciperIndex)
+    if (sciper === undefined || sciper === "") continue
+
+    const decision = cell(decisionIndex)
+    const key = String(sciper)
+    const list = decisions.get(key) ?? []
+    list.push(
+      decision === undefined || decision === "" ? null : String(decision),
+    )
+    decisions.set(key, list)
+  }
+
+  return decisions
+}
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 const getAbsencesDir = () => safeJoinPath(getDeferredExamsDir(), "certificates")
 const ALLOWED_FILE_TYPES: Record<string, string> = {
