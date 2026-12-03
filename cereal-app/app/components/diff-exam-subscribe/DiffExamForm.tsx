@@ -11,17 +11,23 @@ import {
 } from "react-hook-form"
 import { toast } from "sonner"
 
+import StudentAccommodations from "@/app/components/diff-exam-subscribe/StudentAccommodations"
 import Checkbox from "@/app/components/forms/Checkbox"
 import DateInput from "@/app/components/forms/DateInput"
 import FileDropzone from "@/app/components/forms/FileDropZone"
 import FormSection from "@/app/components/forms/FormSection"
 import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
 import Callout from "@/app/components/ui/Callout"
+import {
+  type Accommodations,
+  getStudentAccommodationsToShow,
+} from "@/app/lib/accommodations/commission-decision"
 import { isDeferredExamRegistrationOpen } from "@/app/lib/dates/business-days"
+import { formatDateInputValue } from "@/app/lib/dates/date-time"
 import { submitAbsence } from "@/app/lib/diff-exam-subscribe/actions"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
-import { type BoFileForUser } from "@/types/boFile"
+import { type BoFileForUser, type BoUserResponse } from "@/types/boFile"
 import { type DiffExamFormInputs } from "@/types/diffExamForm"
 
 function getStartOfDay(date: Date) {
@@ -43,6 +49,9 @@ export default function DiffExamForm() {
   >(null)
   const [isBoFileLoading, setIsBoFileLoading] = React.useState(true)
   const [boFileError, setBoFileError] = React.useState("")
+  // Rights of the student read from the BO file, null when none to show
+  const [accommodations, setAccommodations] =
+    React.useState<Accommodations | null>(null)
 
   const [isSubscribeToDiffChecked, setIsSubscribeToDiffChecked] =
     React.useState(false)
@@ -200,19 +209,27 @@ export default function DiffExamForm() {
         setBoFileForUser(null)
         return
       }
-      const responseJson = await res.json()
+      const { boFile, accommodations } = (await res.json()) as BoUserResponse
 
-      const uniqueBoFile = responseJson.boFile.filter(
-        (exam: BoFileForUser, index: number) =>
-          responseJson.boFile.findIndex(
-            (otherExam: BoFileForUser) =>
-              otherExam["codification matière (indépendant du plan)"] ===
-                exam["codification matière (indépendant du plan)"] &&
-              otherExam["date séance"] === exam["date séance"],
-          ) === index,
-      )
+      // null when no BO file is uploaded
+      const uniqueBoFile =
+        boFile?.filter(
+          (exam, index) =>
+            boFile.findIndex(
+              (otherExam) =>
+                otherExam["codification matière (indépendant du plan)"] ===
+                  exam["codification matière (indépendant du plan)"] &&
+                otherExam["date séance"] === exam["date séance"],
+            ) === index,
+        ) ?? null
 
       setBoFileForUser(uniqueBoFile)
+      setAccommodations(
+        getStudentAccommodationsToShow(
+          accommodations,
+          formatDateInputValue(new Date()),
+        ),
+      )
     } catch (error) {
       console.error(error)
       setBoFileError(
@@ -333,6 +350,10 @@ export default function DiffExamForm() {
               if (!checked) setValue("diffExams", []) // clean diffExams if unchecked
             }}
           />
+
+          {isSubscribeToDiffChecked && accommodations && (
+            <StudentAccommodations accommodations={accommodations} />
+          )}
 
           {isSubscribeToDiffChecked &&
             (!beginAbsenceDate || !endAbsenceDate ? (

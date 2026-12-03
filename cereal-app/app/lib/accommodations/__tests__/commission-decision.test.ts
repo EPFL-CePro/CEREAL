@@ -5,6 +5,7 @@ import {
   analyzeCommissionDecision,
   analyzeStudentDecisions,
   getDistinctDecisions,
+  getStudentAccommodationsToShow,
   hasAccommodations,
   NO_ACCOMMODATIONS,
   THIRD_TIME_PERCENT,
@@ -269,5 +270,57 @@ describe("analyzeStudentDecisions", () => {
     expect(analyzeStudentDecisions([THIRD_TIME, QUIET_PLACE])).toEqual({
       status: "unknown",
     })
+  })
+})
+
+describe("getStudentAccommodationsToShow", () => {
+  const TODAY = "2026-12-03"
+  const known = (accommodations: Accommodations) =>
+    ({ status: "known", accommodations }) as const
+
+  it("shows the known rights", () => {
+    const accommodations = {
+      ...NO_ACCOMMODATIONS,
+      extraTimePercent: THIRD_TIME_PERCENT,
+      tablet: true,
+    }
+
+    expect(getStudentAccommodationsToShow(known(accommodations), TODAY)).toBe(
+      accommodations,
+    )
+  })
+
+  it("shows rights valid until today included", () => {
+    const accommodations = {
+      ...NO_ACCOMMODATIONS,
+      tablet: true,
+      validUntil: TODAY,
+    }
+
+    expect(getStudentAccommodationsToShow(known(accommodations), TODAY)).toBe(
+      accommodations,
+    )
+  })
+
+  it("shows nothing for expired rights", () => {
+    const accommodations = {
+      ...NO_ACCOMMODATIONS,
+      tablet: true,
+      validUntil: "2026-12-02",
+    }
+
+    expect(
+      getStudentAccommodationsToShow(known(accommodations), TODAY),
+    ).toBeNull()
+  })
+
+  it("shows nothing without rights, unknown analysis or BO file", () => {
+    expect(
+      getStudentAccommodationsToShow(known(NO_ACCOMMODATIONS), TODAY),
+    ).toBeNull()
+    expect(
+      getStudentAccommodationsToShow({ status: "unknown" }, TODAY),
+    ).toBeNull()
+    expect(getStudentAccommodationsToShow(null, TODAY)).toBeNull()
   })
 })
