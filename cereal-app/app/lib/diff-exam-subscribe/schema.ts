@@ -13,6 +13,8 @@ export const absenceSubmissionSchema = z.object({
       examDate: z.date(),
       startTime: z.string().nullable(),
       endTime: z.string().nullable(),
+      // Asked only to the students with the tablet right, checked by the server
+      tabletRequested: z.boolean().nullable(),
     }),
   ),
 })
