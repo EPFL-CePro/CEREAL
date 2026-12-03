@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   courseArchivePath,
+  describeArchiveError,
   isSafePathSegment,
 } from "@/app/lib/archive/archive-folders"
 
@@ -47,5 +48,26 @@ describe("isSafePathSegment", () => {
     expect(isSafePathSegment("a/b")).toBe(false)
     expect(isSafePathSegment("a\\b")).toBe(false)
     expect(isSafePathSegment("a\0b")).toBe(false)
+  })
+})
+
+describe("describeArchiveError", () => {
+  const nodeError = (code: string, message = code) =>
+    Object.assign(new Error(message), { code })
+
+  it.each([
+    [nodeError("EROFS"), "The NAS folder is mounted read-only"],
+    [nodeError("EACCES"), "The server cannot write inside the NAS folder"],
+    [
+      nodeError("ENOENT", "spawn unzip ENOENT"),
+      "The unzip command is not available",
+    ],
+  ])("explains the known server errors (%s)", (err, expected) => {
+    expect(describeArchiveError(err)).toBe(expected)
+  })
+
+  it("keeps the message of the other errors", () => {
+    expect(describeArchiveError(new Error("Disk full"))).toBe("Disk full")
+    expect(describeArchiveError("oops")).toBe("oops")
   })
 })

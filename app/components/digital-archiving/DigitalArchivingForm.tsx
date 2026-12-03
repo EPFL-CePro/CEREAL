@@ -77,12 +77,14 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [result, setResult] = useState<ArchiveUploadResult | null>(null)
+  const [hasServerError, setHasServerError] = useState(false)
 
   const showError = (title: string, message: string) =>
     toast.error(title, { description: message })
 
   const onSubmit: SubmitHandler<DigitalArchiveInputs> = async (data) => {
     setResult(null)
+    setHasServerError(false)
 
     const courseCode = data.course?.exam.code
     if (!courseCode) {
@@ -129,10 +131,19 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
         },
         body: selectedFile,
       })
-      const payload = await response.json()
+      // The body may not be JSON (ex. proxy error page)
+      const payload = await response.json().catch(() => null)
 
+      if (response.status >= 500) {
+        setHasServerError(true)
+        return
+      }
       if (!response.ok) {
-        throw new Error(payload.error || "La decompression a echoue.")
+        showError(
+          "Archiving Error",
+          payload?.error ?? "The archive could not be saved.",
+        )
+        return
       }
 
       const uploadResult = payload as ArchiveUploadResult
@@ -148,12 +159,12 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
       })
 
       reset()
-    } catch (err) {
+    } catch {
+      // HTTP errors are handled above: a network error lands here
+      // TODO - The confirmation email action too, until the route sends the email itself
       showError(
         "Archiving Error",
-        err instanceof Error
-          ? err.message
-          : "Erreur inattendue pendant le test.",
+        "The archive could not be sent. Check your connection and try again.",
       )
     } finally {
       setIsUploading(false)
@@ -345,6 +356,13 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
             <Callout type="warning">
               The access rights to the archive folder could not be properly
               given to the teachers of the exam. Please inform CePro.
+            </Callout>
+          )}
+
+          {hasServerError && (
+            <Callout type="error" title="Your exam has not been archived">
+              The archive could not be saved because of a server problem. Please
+              contact CePro.
             </Callout>
           )}
 

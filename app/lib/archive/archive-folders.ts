@@ -45,3 +45,15 @@ export function uploadFolderName(date: Date) {
   )
   return `${parts.year}_${parts.month}_${parts.day}_${parts.hour}${parts.minute}${parts.second}`
 }
+
+// Diagnosis of an archiving server error, for the logs (never sent to the user)
+export function describeArchiveError(err: unknown): string {
+  const code = (err as NodeJS.ErrnoException | null)?.code
+
+  if (code === "EROFS") return "The NAS folder is mounted read-only"
+  if (code === "EACCES") return "The server cannot write inside the NAS folder"
+  if (err instanceof Error && err.message.includes("ENOENT")) {
+    return "The unzip command is not available"
+  }
+  return err instanceof Error ? err.message : String(err)
+}
