@@ -3,8 +3,15 @@ import {
   hasAccommodationsToOrganise,
 } from "@/app/lib/accommodations/display"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
+import {
+  getStudentExamTimes,
+  type StudentExamTime,
+} from "@/app/lib/deferred-session/exam-schedule"
 import { toCsv } from "@/app/lib/files/csv"
-import { type DeferredExamSlot } from "@/types/deferredSession"
+import {
+  type DeferredExamSlot,
+  type DeferredSessionDaySlot,
+} from "@/types/deferredSession"
 import {
   type TrackedExam,
   type TrackedRegistration,
@@ -16,7 +23,14 @@ export type DayExportSlots = DeferredExamSlot | "both"
 type ExportedExam = Pick<TrackedExam, "exam_code" | "exam_name" | "slot"> & {
   registrations: Pick<
     TrackedRegistration,
-    "sac_status" | "sciper" | "first_name" | "last_name" | "accommodations"
+    | "id"
+    | "sac_status"
+    | "sciper"
+    | "first_name"
+    | "last_name"
+    | "accommodations"
+    | "exam_start_time"
+    | "exam_end_time"
   >[]
 }
 
@@ -29,6 +43,7 @@ export type DayExportRow = {
   exam_name: string // Name given to the exam in the session
   slot: DeferredExamSlot
   accommodations: AccommodationDisplay // For the date of this day
+  time: StudentExamTime // Start and end of the student at this exam
 }
 
 const SLOT_ORDER = { morning: 0, afternoon: 1 }
@@ -36,6 +51,7 @@ const SLOT_LABELS = { morning: "AM", afternoon: "PM" }
 const FILENAME_SLOTS = { morning: "AM", afternoon: "PM", both: "AM-PM" }
 
 const TO_REVIEW = "TO REVIEW"
+const UNKNOWN_DURATION = "UNKNOWN DURATION"
 
 // 33.33 => "33.33%": the exact percent, not the rounded one of the badges
 function formatPercent(value: number | null): string {
@@ -55,30 +71,53 @@ function accommodationCells(accommodations: AccommodationDisplay): string[] {
   ]
 }
 
+// START and END cells: the reason when the times cannot be given
+function timeCells(time: StudentExamTime): string[] {
+  switch (time.status) {
+    case "scheduled":
+      return [time.start, time.end]
+    case "to_review":
+      return [TO_REVIEW, TO_REVIEW]
+    case "unknown_duration":
+      return [UNKNOWN_DURATION, UNKNOWN_DURATION]
+    case "no_schedule":
+      return ["", ""]
+  }
+}
+
 /* Accepted students of the exams of the day in the given slots: one row per
 student and exam (a student with two exams, or an exam planned in the morning
-and in the afternoon, gives two rows). The students with accommodations come
-first in the whole file, then the rows are sorted by slot, exam code and
-name. */
+and in the afternoon, gives two rows). The times of each student come from the
+hours of the slot of the exam (`daySlots`, the hours of the day). The students
+with accommodations come first in the whole file, then the rows are sorted by
+slot, exam code and name. */
 export function getDayExportRows(
   exams: ExportedExam[],
   slots: DayExportSlots,
+  daySlots: DeferredSessionDaySlot[],
 ): DayExportRow[] {
   return exams
     .filter((exam) => slots === "both" || exam.slot === slots)
-    .flatMap((exam) =>
-      exam.registrations
-        .filter((registration) => registration.sac_status === "accepted")
-        .map((registration) => ({
-          sciper: registration.sciper,
-          first_name: registration.first_name,
-          last_name: registration.last_name,
-          exam_code: exam.exam_code,
-          exam_name: exam.exam_name,
-          slot: exam.slot,
-          accommodations: registration.accommodations,
-        })),
-    )
+    .flatMap((exam) => {
+      const accepted = exam.registrations.filter(
+        (registration) => registration.sac_status === "accepted",
+      )
+      // Computed on the accepted students only: they all take the exam
+      const times = getStudentExamTimes(
+        daySlots.find((daySlot) => daySlot.slot === exam.slot) ?? null,
+        accepted,
+      )
+      return accepted.map((registration) => ({
+        sciper: registration.sciper,
+        first_name: registration.first_name,
+        last_name: registration.last_name,
+        exam_code: exam.exam_code,
+        exam_name: exam.exam_name,
+        slot: exam.slot,
+        accommodations: registration.accommodations,
+        time: times.get(registration.id)!,
+      }))
+    })
     .sort(
       (a, b) =>
         Number(hasAccommodationsToOrganise(b.accommodations)) -
@@ -91,8 +130,10 @@ export function getDayExportRows(
 }
 
 /* CSV file of the rows. PLACE is left empty: the admin fills it by hand. EMAIL
-is empty when the student's email was not found. EXTRA_TIME and BREAKS give
-the exact percents, TABLET is "Yes" when the student asked for one. */
+is empty when the student's email was not found. START and END give the times
+of the student ("TO REVIEW", "UNKNOWN DURATION", or empty when the hours of the
+slot are not set). EXTRA_TIME and BREAKS give the exact percents, TABLET is
+"Yes" when the student asked for one. */
 export function buildDayExportCsv(
   rows: DayExportRow[],
   emailsBySciper: Map<number, string>,
@@ -107,6 +148,8 @@ export function buildDayExportCsv(
       "COURSE_CODE",
       "COURSE_NAME",
       "AM/PM",
+      "START",
+      "END",
       "EXTRA_TIME",
       "BREAKS",
       "TABLET",
@@ -120,6 +163,7 @@ export function buildDayExportCsv(
       row.exam_code,
       row.exam_name,
       SLOT_LABELS[row.slot],
+      ...timeCells(row.time),
       ...accommodationCells(row.accommodations),
     ]),
   ])
@@ -131,4 +175,58 @@ export function getDayExportFilename(
   slots: DayExportSlots,
 ): string {
   return `deferred_${formatDateOnlyValue(date)}_${FILENAME_SLOTS[slots]}.csv`
+}
+
+const students = (count: number) =>
+  count === 1 ? "1 student" : `${count} students`
+
+/* Warnings shown with the export about the times: they are never a reason not
+to export. One warning for each kind of problem. */
+export function getDayExportTimeWarnings(rows: DayExportRow[]): string[] {
+  const warnings: string[] = []
+
+  const slotsWithoutHours = [
+    ...new Set(
+      rows
+        .filter((row) => row.time.status === "no_schedule")
+        .sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot])
+        .map((row) => row.slot),
+    ),
+  ]
+  if (slotsWithoutHours.length > 0) {
+    warnings.push(
+      `The hours of the ${slotsWithoutHours.join(" and the ")} are not set for this day: START and END are empty.`,
+    )
+  }
+
+  const toReview = rows.filter((row) => row.time.status === "to_review").length
+  if (toReview > 0) {
+    warnings.push(
+      `START and END are "${TO_REVIEW}" for ${students(toReview)}: the SAE must review the accommodations of their exam.`,
+    )
+  }
+
+  const unknown = rows.filter(
+    (row) => row.time.status === "unknown_duration",
+  ).length
+  if (unknown > 0) {
+    warnings.push(
+      `START and END are "${UNKNOWN_DURATION}" for ${students(unknown)}: the times of their ordinary exam are unknown.`,
+    )
+  }
+
+  const late = rows.flatMap((row) =>
+    row.time.status === "scheduled" && row.time.exceedsSlotEnd
+      ? [
+          `${row.first_name} ${row.last_name} (${row.exam_code}, ${row.time.end})`,
+        ]
+      : [],
+  )
+  if (late.length > 0) {
+    warnings.push(
+      `${students(late.length)} ${late.length === 1 ? "ends" : "end"} after the end of the slot: ${late.join(", ")}.`,
+    )
+  }
+
+  return warnings
 }

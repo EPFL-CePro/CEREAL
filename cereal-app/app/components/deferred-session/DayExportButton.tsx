@@ -61,7 +61,10 @@ export function DayExportButton({
         return
       }
       download(result.file)
-      if (result.warning) toast.warning(result.warning)
+      // Long enough to read the students listed
+      for (const warning of result.warnings) {
+        toast.warning(warning, { duration: 10_000 })
+      }
     })
   }
 
