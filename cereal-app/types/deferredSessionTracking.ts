@@ -1,4 +1,7 @@
-import type { DeferredSessionExam } from "./deferredSession"
+import type {
+  DeferredSessionDaySlot,
+  DeferredSessionExam,
+} from "./deferredSession"
 import type { SacStatus } from "./sacStatus"
 import type {
   AccommodationDisplay,
@@ -11,6 +14,10 @@ export type TrackedRegistration = {
   exam_code: string
   exam_name: string
   exam_date: Date // Date of the ordinary exam the student missed
+  // Times of the ordinary exam ("HH:MM"), giving the duration of the deferred
+  // exam. null when the BO file did not give them
+  exam_start_time: string | null
+  exam_end_time: string | null
   sac_status: SacStatus
   sciper: number
   first_name: string
@@ -55,6 +62,7 @@ export type TrackedExam = DeferredSessionExam & {
 export type TrackedDay = {
   id: number
   date: Date
+  slots: DeferredSessionDaySlot[] // Hours of the morning and/or afternoon, empty when not set
   exams: TrackedExam[]
   counts: RegistrationCounts
 }

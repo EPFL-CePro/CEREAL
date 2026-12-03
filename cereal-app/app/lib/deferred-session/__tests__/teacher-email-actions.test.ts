@@ -51,6 +51,8 @@ function exam(overrides: Partial<TrackedExam> = {}): TrackedExam {
         exam_code: "CS-101",
         exam_name: "Programming",
         exam_date: new Date("2026-06-20"),
+        exam_start_time: "09:15",
+        exam_end_time: "11:15",
         sac_status: "accepted",
         sciper: 333333,
         first_name: "Grace",
@@ -81,6 +83,7 @@ function tracking(trackedExam: TrackedExam): DeferredSessionTracking {
       {
         id: 1,
         date: EXAM_DATE,
+        slots: [],
         exams: [trackedExam],
         counts: trackedExam.counts,
       },
