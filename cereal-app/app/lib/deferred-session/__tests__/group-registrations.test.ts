@@ -5,6 +5,7 @@ import { groupRegistrationsBySession } from "@/app/lib/deferred-session/group-re
 import {
   type DeferredExamSlot,
   type DeferredSession,
+  type DeferredSessionDaySlot,
   type DeferredSessionExam,
 } from "@/types/deferredSession"
 import {
@@ -30,7 +31,12 @@ function exam(
 }
 
 function session(
-  days: { id: number; date: string; exams: DeferredSessionExam[] }[],
+  days: {
+    id: number
+    date: string
+    exams: DeferredSessionExam[]
+    slots?: DeferredSessionDaySlot[]
+  }[],
 ): DeferredSession {
   return {
     id: 1,
@@ -41,7 +47,7 @@ function session(
       id: day.id,
       session_id: 1,
       date: new Date(day.date),
-      slots: [],
+      slots: day.slots ?? [],
       exams: day.exams,
     })),
   }
@@ -69,6 +75,8 @@ function registration(
     exam_code: code,
     exam_name: `Exam ${code}`,
     exam_date: new Date("2026-06-20"),
+    exam_start_time: "09:15",
+    exam_end_time: "11:15",
     sac_status: status,
     sciper: 100000 + id,
     first_name: "Alex",
@@ -95,6 +103,33 @@ function group(
 }
 
 describe("groupRegistrationsBySession", () => {
+  it("keeps the hours of each day and the times of the ordinary exams", () => {
+    const morning: DeferredSessionDaySlot = {
+      slot: "morning",
+      start_time: "08:00",
+      end_time: "12:00",
+      extra_time_placement: "before",
+    }
+    const result = group(
+      session([
+        {
+          id: 1,
+          date: "2027-01-14",
+          exams: [exam(1, "CS-101")],
+          slots: [morning],
+        },
+        { id: 2, date: "2027-01-15", exams: [] },
+      ]),
+      [registration(1, "CS-101", "accepted")],
+    )
+
+    expect(result.days[0].slots).toEqual([morning])
+    expect(result.days[1].slots).toEqual([])
+    const [tracked] = result.days[0].exams[0].registrations
+    expect(tracked.exam_start_time).toBe("09:15")
+    expect(tracked.exam_end_time).toBe("11:15")
+  })
+
   it("puts registrations under the exam with the same code", () => {
     const result = group(
       session([

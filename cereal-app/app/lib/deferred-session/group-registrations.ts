@@ -114,6 +114,7 @@ export function groupRegistrationsBySession(
       return {
         id: day.id,
         date: day.date,
+        slots: day.slots,
         exams,
         counts: sumCounts(exams.map((exam) => exam.counts)),
       }

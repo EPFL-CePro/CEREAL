@@ -38,6 +38,8 @@ function registration(
     exam_code: "CS-101",
     exam_name: "Programming",
     exam_date: new Date("2026-06-20"),
+    exam_start_time: "09:15",
+    exam_end_time: "11:15",
     sac_status: status,
     sciper,
     first_name: firstName,
@@ -83,6 +85,7 @@ const tracking: DeferredSessionTracking = {
     {
       id: 1,
       date: new Date("2026-07-06T00:00:00.000Z"),
+      slots: [],
       exams: [
         exam(7, "CS-101", "morning", [
           registration(111111, "Ada", "Lovelace"),

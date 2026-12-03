@@ -478,6 +478,8 @@ export async function getActiveDeferredSessionTracking(): Promise<DeferredSessio
       exam_code: true,
       exam_name: true,
       exam_date: true,
+      exam_start_time: true,
+      exam_end_time: true,
       sac_status: true,
       tablet_requested: true,
       exam_student_absence: {

@@ -19,6 +19,8 @@ function registration(
     exam_code: "CS-101",
     exam_name: "Programming",
     exam_date: new Date("2026-06-20"),
+    exam_start_time: "09:15",
+    exam_end_time: "11:15",
     sac_status: "accepted",
     sciper: 111111,
     first_name: "Grace",
