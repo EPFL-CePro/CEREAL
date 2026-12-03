@@ -2,6 +2,18 @@ import { type Teacher } from "./teacher"
 
 export type DeferredExamSlot = "morning" | "afternoon"
 
+// "before": the students with extra time start earlier, everybody ends together
+// "after": everybody starts together, the students with extra time end later
+export type ExtraTimePlacement = "before" | "after"
+
+// Hours of the morning or of the afternoon of a day ("HH:MM")
+export type DeferredSessionDaySlot = {
+  slot: DeferredExamSlot
+  start_time: string // The first student starts
+  end_time: string // Nobody should end later
+  extra_time_placement: ExtraTimePlacement
+}
+
 export type DeferredSession = {
   id: number
   name: string
