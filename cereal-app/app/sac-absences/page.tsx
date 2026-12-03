@@ -15,6 +15,7 @@ export default async function Page() {
     <main>
       <SacAbsencesTable
         canTreat={hasPermission(session.user, Permission.SAC)}
+        canManageAccommodations={hasPermission(session.user, Permission.SAE)}
       />
     </main>
   )

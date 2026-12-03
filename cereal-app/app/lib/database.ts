@@ -212,9 +212,20 @@ export async function deleteExam(examId: string) {
   await prisma.exam.delete({ where: { id: Number(examId) } })
 }
 
+/* Decision of the SAE on the accommodations: read only through
+app/lib/accommodations/sae-actions.ts. Its DECIMAL columns cannot be sent to
+the browser as they are, and neither the SAC nor the student see it. */
+const SAE_DECISION_COLUMNS = {
+  sae_extra_time_percent: true,
+  sae_breaks_cap_percent: true,
+  sae_reviewed_at: true,
+  sae_reviewed_by: true,
+} as const
+
 export async function getAllAbsences(): Promise<Absence[]> {
   await requirePermission(Permission.SAC, Permission.SAE)
   const rows = await prisma.exam_student_absence.findMany({
+    omit: SAE_DECISION_COLUMNS,
     include: { deferred_exam_registration: true },
   })
   return rows.map(

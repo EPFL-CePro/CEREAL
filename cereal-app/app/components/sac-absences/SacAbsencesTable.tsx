@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 
+import { ExclamationTriangleIcon } from "@heroicons/react/20/solid"
 import {
   type ColumnDef,
   type SortingState,
@@ -18,6 +19,7 @@ import {
 } from "@tanstack/react-table"
 import { toast } from "sonner"
 
+import { getAbsenceIdsToReview } from "@/app/lib/accommodations/sae-actions"
 import {
   getAllAbsences,
   updateAbsenceComment,
@@ -28,6 +30,7 @@ import { exportAbsences, type ExportMode } from "@/app/lib/sac/export-absences"
 import { formatExamSchedule } from "@/app/lib/sac/format-exam-schedule"
 import { type Absence } from "@/types/absence"
 
+import AccommodationsModal from "./AccommodationsModal"
 import { SacStatusBadge } from "./SacStatusBadge"
 import TreatAbsenceModal from "./TreatAbsenceModal"
 
@@ -44,20 +47,45 @@ const absenceTableFeatures = tableFeatures({
   sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
 })
 
-export function SacAbsencesTable({ canTreat }: { canTreat: boolean }) {
+/* canTreat: the SAC treats the medical certificates.
+canManageAccommodations: the SAE checks the accommodations (the SAC does not
+see them). */
+export function SacAbsencesTable({
+  canTreat,
+  canManageAccommodations,
+}: {
+  canTreat: boolean
+  canManageAccommodations: boolean
+}) {
   const [absences, setAbsences] = useState<Absence[] | null>(null)
   const [globalFilter, setGlobalFilter] = useState("")
   const [sorting, setSorting] = useState<SortingState>([])
   const [exportMode, setExportMode] = useState<ExportMode>("all")
   const [isExporting, setIsExporting] = useState(false)
   const [treatingAbsence, setTreatingAbsence] = useState<Absence | null>(null)
+  // Absences whose accommodations must be reviewed by the SAE
+  const [idsToReview, setIdsToReview] = useState<Set<string>>(new Set())
+  const [accommodationsAbsence, setAccommodationsAbsence] =
+    useState<Absence | null>(null)
 
   async function loadAbsences() {
     setAbsences(await getAllAbsences())
   }
 
+  async function loadIdsToReview() {
+    if (!canManageAccommodations) return
+    try {
+      const ids = await getAbsenceIdsToReview()
+      setIdsToReview(new Set(ids.map(String)))
+    } catch (error) {
+      console.error(error)
+      toast.error("Unable to load the accommodations to review.")
+    }
+  }
+
   useEffect(() => {
     loadAbsences()
+    loadIdsToReview()
   }, [])
 
   async function handleExport() {
@@ -142,6 +170,36 @@ export function SacAbsencesTable({ canTreat }: { canTreat: boolean }) {
     )
   }
 
+  // Accommodations only matter for the deferred exams
+  function AccommodationsButton({ absence }: { absence: Absence }) {
+    if (absence.deferred_exam_registrations.length === 0) {
+      return <span className="text-gray-400">—</span>
+    }
+
+    if (idsToReview.has(String(absence.id))) {
+      return (
+        <button
+          type="button"
+          onClick={() => setAccommodationsAbsence(absence)}
+          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-orange-500 px-3 py-1.5 text-xs font-medium text-white hover:cursor-pointer hover:bg-orange-600"
+        >
+          <ExclamationTriangleIcon className="size-4" aria-hidden="true" />
+          Accommodations
+        </button>
+      )
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={() => setAccommodationsAbsence(absence)}
+        className="whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:cursor-pointer hover:bg-gray-50"
+      >
+        Accommodations
+      </button>
+    )
+  }
+
   function getAbsenceSearchText(absence: Absence) {
     const deferredExams = absence.deferred_exam_registrations.flatMap(
       (exam) => [
@@ -214,13 +272,27 @@ export function SacAbsencesTable({ canTreat }: { canTreat: boolean }) {
         accessorFn: (absence) => new Date(absence.created_at).getTime(),
         header: "Created on",
       },
+      ...(canManageAccommodations
+        ? [
+            {
+              // Sorted with the absences to review first, then the others,
+              // then the absences without deferred exam
+              id: "accommodations",
+              accessorFn: (absence: Absence) => {
+                if (absence.deferred_exam_registrations.length === 0) return 2
+                return idsToReview.has(String(absence.id)) ? 0 : 1
+              },
+              header: "Accommodations",
+            },
+          ]
+        : []),
       {
         id: "deferred_exam_registrations",
         accessorFn: (absence) => absence.deferred_exam_registrations.length,
         header: "Diff exams",
       },
     ],
-    [canTreat],
+    [canTreat, canManageAccommodations, idsToReview],
   )
 
   const table = useTable({
@@ -390,6 +462,11 @@ export function SacAbsencesTable({ canTreat }: { canTreat: boolean }) {
                 <td className="whitespace-nowrap px-4 py-3 text-gray-700">
                   {dateToString(absence.created_at)}
                 </td>
+                {canManageAccommodations && (
+                  <td className="px-4 py-3">
+                    <AccommodationsButton absence={absence} />
+                  </td>
+                )}
                 <td className="px-4 py-3">
                   {absence.deferred_exam_registrations.length > 0 ? (
                     <table className="w-full overflow-hidden rounded-md border border-gray-200 text-xs">
@@ -449,6 +526,16 @@ export function SacAbsencesTable({ canTreat }: { canTreat: boolean }) {
           </tbody>
         </table>
       </div>
+      {accommodationsAbsence && (
+        <AccommodationsModal
+          absence={accommodationsAbsence}
+          onClose={() => setAccommodationsAbsence(null)}
+          onSaved={async () => {
+            setAccommodationsAbsence(null)
+            await Promise.all([loadAbsences(), loadIdsToReview()])
+          }}
+        />
+      )}
       {treatingAbsence && (
         <TreatAbsenceModal
           absence={treatingAbsence}
