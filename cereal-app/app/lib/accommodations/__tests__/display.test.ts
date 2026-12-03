@@ -8,6 +8,7 @@ import {
 import {
   type AccommodationDisplayInput,
   getAccommodationDisplay,
+  hasAccommodationsToOrganise,
   type SaeDecision,
   toSaeDecision,
 } from "@/app/lib/accommodations/display"
@@ -202,5 +203,26 @@ describe("toSaeDecision", () => {
       extraTimePercent: 33.33,
       breaksCapPercent: null,
     })
+  })
+})
+
+describe("hasAccommodationsToOrganise", () => {
+  it("is true for known accommodations and for those to review", () => {
+    expect(
+      hasAccommodationsToOrganise(
+        display({ analysis: known({ tablet: true }), tabletRequested: true }),
+      ),
+    ).toBe(true)
+    expect(hasAccommodationsToOrganise({ status: "to_review" })).toBe(true)
+  })
+
+  it("is false without accommodations for this exam", () => {
+    expect(hasAccommodationsToOrganise(display({}))).toBe(false)
+    // Tablet right, but no tablet asked for this exam
+    expect(
+      hasAccommodationsToOrganise(
+        display({ analysis: known({ tablet: true }), tabletRequested: false }),
+      ),
+    ).toBe(false)
   })
 })

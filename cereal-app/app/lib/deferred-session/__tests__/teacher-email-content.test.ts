@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { type AccommodationDisplay } from "@/app/lib/accommodations/display"
 import {
   NO_STUDENT_MESSAGE,
   buildStudentsAttachment,
@@ -11,17 +12,28 @@ import { type SacStatus } from "@/types/sacStatus"
 
 const BOM = "\uFEFF"
 
+const NO_ACCOMMODATIONS: AccommodationDisplay = {
+  status: "reviewed",
+  source: "bo",
+  extraTimePercent: null,
+  breaksCapPercent: null,
+  tablet: false,
+  badges: [],
+}
+
 function student(
   sciper: number,
   firstName: string,
   lastName: string,
   status: SacStatus = "accepted",
+  accommodations: AccommodationDisplay = NO_ACCOMMODATIONS,
 ) {
   return {
     sciper,
     first_name: firstName,
     last_name: lastName,
     sac_status: status,
+    accommodations,
   }
 }
 
@@ -34,6 +46,30 @@ describe("buildStudentsCsv", () => {
 
     expect(csv).toBe(
       `${BOM}SCIPER,FIRSTNAME,LASTNAME\r\n111111,Ada,Lovelace\r\n222222,Alan,Turing\r\n`,
+    )
+  })
+
+  it("puts the students with accommodations first, without saying which ones", () => {
+    const csv = buildStudentsCsv([
+      student(111111, "Ada", "Lovelace"),
+      student(222222, "Alan", "Turing", "accepted", {
+        status: "reviewed",
+        source: "sae",
+        extraTimePercent: 33.33,
+        breaksCapPercent: null,
+        tablet: true,
+        badges: ["+33%", "Tablet"],
+      }),
+      student(333333, "Grace", "Hopper"),
+      student(444444, "Zoe", "Zimmer", "accepted", { status: "to_review" }),
+    ])
+
+    expect(csv).toBe(
+      `${BOM}SCIPER,FIRSTNAME,LASTNAME\r\n` +
+        "222222,Alan,Turing\r\n" +
+        "444444,Zoe,Zimmer\r\n" +
+        "333333,Grace,Hopper\r\n" +
+        "111111,Ada,Lovelace\r\n",
     )
   })
 
