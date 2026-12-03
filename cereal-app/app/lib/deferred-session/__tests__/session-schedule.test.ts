@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { getDayScheduleError } from "@/app/lib/deferred-session/session-schedule"
-import { type DeferredSessionDaySlot } from "@/types/deferredSession"
+import {
+  getDayScheduleError,
+  getSessionScheduleError,
+} from "@/app/lib/deferred-session/session-schedule"
+import {
+  type DeferredExamSlot,
+  type DeferredSessionDaySlot,
+} from "@/types/deferredSession"
 
 const MORNING: DeferredSessionDaySlot = {
   slot: "morning",
@@ -125,6 +131,48 @@ describe("getDayScheduleError", () => {
       getDayScheduleError({ slots: [AFTERNOON], examSlots: ["morning"] }),
     ).toBe(
       "An exam is planned in the morning, which is not chosen for this day.",
+    )
+  })
+})
+
+describe("getSessionScheduleError", () => {
+  const day = (
+    date: string,
+    slots: DeferredSessionDaySlot[],
+    examSlots: DeferredExamSlot[],
+  ) => ({
+    date: new Date(date),
+    slots,
+    exams: examSlots.map((slot) => ({
+      exam_code: "CS-101",
+      exam_name: "Programming",
+      teachers: [],
+      slot,
+    })),
+  })
+
+  it("accepts a session whose days are all valid", () => {
+    expect(
+      getSessionScheduleError([
+        day("2026-07-06", [MORNING], ["morning"]),
+        day("2026-07-07", [MORNING, AFTERNOON], ["afternoon"]),
+      ]),
+    ).toBeNull()
+  })
+
+  it("accepts a session without day", () => {
+    expect(getSessionScheduleError([])).toBeNull()
+  })
+
+  it("gives the first error with the date of its day", () => {
+    expect(
+      getSessionScheduleError([
+        day("2026-07-06", [MORNING], ["morning"]),
+        day("2026-07-07", [MORNING], ["afternoon"]),
+        day("2026-07-08", [], []),
+      ]),
+    ).toBe(
+      "2026-07-07: An exam is planned in the afternoon, which is not chosen for this day.",
     )
   })
 })

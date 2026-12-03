@@ -41,6 +41,7 @@ function session(
       id: day.id,
       session_id: 1,
       date: new Date(day.date),
+      slots: [],
       exams: day.exams,
     })),
   }

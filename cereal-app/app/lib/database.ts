@@ -335,7 +335,10 @@ export async function updateComment(
 
 // Deferred exams management
 const deferredSessionInclude = {
-  days: { orderBy: { date: "asc" }, include: { exams: true } },
+  days: {
+    orderBy: { date: "asc" },
+    include: { exams: true, slots: { orderBy: { slot: "asc" } } },
+  },
 } satisfies Prisma.deferred_sessionInclude
 
 type DeferredSessionRow = Prisma.deferred_sessionGetPayload<{
@@ -348,6 +351,12 @@ function toDeferredSession(row: DeferredSessionRow): DeferredSession {
     ...row,
     days: row.days.map((day) => ({
       ...day,
+      slots: day.slots.map((slot) => ({
+        slot: slot.slot,
+        start_time: slot.start_time,
+        end_time: slot.end_time,
+        extra_time_placement: slot.extra_time_placement,
+      })),
       exams: day.exams.map((exam) => ({
         ...exam,
         teachers: exam.teachers as unknown as Teacher[],
@@ -414,6 +423,14 @@ function deactivateDeferredSessions(tx: Prisma.TransactionClient) {
 function toDaysCreate(deferredSession: NewDeferredSession) {
   return deferredSession.days.map((day) => ({
     date: day.date,
+    slots: {
+      create: day.slots.map((slot) => ({
+        slot: slot.slot,
+        start_time: slot.start_time,
+        end_time: slot.end_time,
+        extra_time_placement: slot.extra_time_placement,
+      })),
+    },
     exams: {
       create: day.exams.map((exam) => ({
         exam_code: exam.exam_code,
