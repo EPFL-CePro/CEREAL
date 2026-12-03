@@ -1,5 +1,5 @@
 import { execFile } from "child_process"
-import { writeFile } from "fs/promises"
+import { chmod, chown, readdir, stat, writeFile } from "fs/promises"
 import path from "path"
 import { promisify } from "util"
 
@@ -125,4 +125,28 @@ export async function grantTeachersFullControl(
     )
     return false
   }
+}
+
+// The server runs as root in Docker and unzip keeps the rights stored in the ZIP:
+// without this, the archived PDFs would belong to root and be unreadable by the archive owner
+export async function giveToArchiveOwner(
+  rootDir: string,
+  dirs: string[],
+  uploadDir: string,
+) {
+  const { uid, gid } = await stat(rootDir)
+  const files = (await readdir(uploadDir)).map((file) =>
+    path.join(uploadDir, file),
+  )
+
+  await Promise.all([
+    ...dirs.map(async (dir) => {
+      await chown(dir, uid, gid)
+      await chmod(dir, 0o770)
+    }),
+    ...files.map(async (file) => {
+      await chown(file, uid, gid)
+      await chmod(file, 0o660)
+    }),
+  ])
 }

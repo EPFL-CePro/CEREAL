@@ -1,15 +1,6 @@
 import { execFile } from "child_process"
 import { createWriteStream } from "fs"
-import {
-  chmod,
-  chown,
-  mkdtemp,
-  mkdir,
-  readdir,
-  rm,
-  rmdir,
-  stat,
-} from "fs/promises"
+import { mkdtemp, mkdir, rm, rmdir } from "fs/promises"
 import { tmpdir } from "os"
 import path from "path"
 import { Readable } from "stream"
@@ -21,8 +12,17 @@ import { type NextRequest, NextResponse } from "next/server"
 import {
   courseArchivePath,
   isSafePathSegment,
+  uploadFolderName,
 } from "@/app/lib/archive/archive-folders"
-import { grantTeachersFullControl } from "@/app/lib/archive/archive-permissions"
+import {
+  giveToArchiveOwner,
+  grantTeachersFullControl,
+} from "@/app/lib/archive/archive-permissions"
+import {
+  IGNORED_ENTRIES,
+  isArchivedPdf,
+  isUnsafeZipEntry,
+} from "@/app/lib/archive/archive-zip"
 import { auth } from "@/auth"
 
 import type { ReadableStream } from "stream/web"
@@ -31,70 +31,6 @@ export const runtime = "nodejs"
 
 const execFileAsync = promisify(execFile)
 const archiveDir = process.env.ARCHIVE_EXAMS_DIR
-
-// macOS metadata, never extracted
-const IGNORED_ENTRIES = ["__MACOSX/*", "._*", "*/._*"]
-
-function isUnsafeZipEntry(entry: string) {
-  return (
-    entry.startsWith("/") ||
-    entry.startsWith("\\") ||
-    entry.split(/[\\/]+/).some((segment) => segment === "..") ||
-    path.isAbsolute(entry)
-  )
-}
-
-function isArchivedPdf(entry: string) {
-  const baseName = path.posix.basename(entry)
-  return (
-    entry.toLowerCase().endsWith(".pdf") &&
-    !entry.startsWith("__MACOSX/") &&
-    !baseName.startsWith("._")
-  )
-}
-
-// Swiss time (the container runs in UTC), ex. 2026_10_15_115900
-function uploadFolderName(date: Date) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Europe/Zurich",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hourCycle: "h23",
-    })
-      .formatToParts(date)
-      .map((part) => [part.type, part.value]),
-  )
-  return `${parts.year}_${parts.month}_${parts.day}_${parts.hour}${parts.minute}${parts.second}`
-}
-
-// The server runs as root in Docker and unzip keeps the rights stored in the ZIP:
-// without this, the archived PDFs would belong to root and be unreadable by the archive owner
-async function giveToArchiveOwner(
-  rootDir: string,
-  dirs: string[],
-  uploadDir: string,
-) {
-  const { uid, gid } = await stat(rootDir)
-  const files = (await readdir(uploadDir)).map((file) =>
-    path.join(uploadDir, file),
-  )
-
-  await Promise.all([
-    ...dirs.map(async (dir) => {
-      await chown(dir, uid, gid)
-      await chmod(dir, 0o770)
-    }),
-    ...files.map(async (file) => {
-      await chown(file, uid, gid)
-      await chmod(file, 0o660)
-    }),
-  ])
-}
 
 // Archive tree: CODE_PREFIX/ACADEMIC_YEAR/CODE_GROUP/COURSE_CODE/UPLOAD_TIMESTAMP (missing folders are created)
 // Each upload is extracted flat inside its own timestamped folder: the previous archives of the course are never touched
