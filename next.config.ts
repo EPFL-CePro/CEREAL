@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     APP_VERSION: version,
   },
   experimental: {
-    middlewareClientMaxBodySize: "200mb",
+    proxyClientMaxBodySize: "200mb",
   },
 }
 

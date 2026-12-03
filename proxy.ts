@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { canAccessRoute } from "@/app/lib/auth/route-access"
 import { auth } from "@/auth"
 
-export default async function middleware(req: NextRequest) {
+export default async function proxy(req: NextRequest) {
   const session = await auth()
   const { pathname } = new URL(req.url)
 

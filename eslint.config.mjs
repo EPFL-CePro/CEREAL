@@ -1,15 +1,7 @@
-import { dirname } from "path"
-import { fileURLToPath } from "url"
-import { FlatCompat } from "@eslint/eslintrc"
 import checkFile from "eslint-plugin-check-file"
 import eslintConfigPrettier from "eslint-config-prettier"
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-})
+import nextVitals from "eslint-config-next/core-web-vitals"
+import nextTs from "eslint-config-next/typescript"
 
 const namingConvention = [
   "error",
@@ -69,7 +61,8 @@ const namingConvention = [
 ]
 
 const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...nextVitals,
+  ...nextTs,
 
   {
     ignores: [
@@ -111,6 +104,9 @@ const eslintConfig = [
         { prefer: "type-imports", fixStyle: "inline-type-imports" },
       ],
       "@typescript-eslint/no-explicit-any": "warn",
+      // New React Compiler rules from eslint-config-next 16 (react-hooks v7), kept as warnings for now
+      "react-hooks/refs": "warn",
+      "react-hooks/set-state-in-effect": "warn",
     },
   },
 
