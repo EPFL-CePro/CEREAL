@@ -11,6 +11,7 @@ import { type NextRequest, NextResponse } from "next/server"
 
 import {
   courseArchivePath,
+  describeArchiveError,
   isSafePathSegment,
   uploadFolderName,
 } from "@/app/lib/archive/archive-folders"
@@ -31,6 +32,9 @@ export const runtime = "nodejs"
 
 const execFileAsync = promisify(execFile)
 const archiveDir = process.env.ARCHIVE_EXAMS_DIR
+
+const SERVER_ERROR_MESSAGE =
+  "The archive could not be saved because of a server problem. Please contact CePro."
 
 // Archive tree: CODE_PREFIX/ACADEMIC_YEAR/CODE_GROUP/COURSE_CODE/UPLOAD_TIMESTAMP (missing folders are created)
 // Each upload is extracted flat inside its own timestamped folder: the previous archives of the course are never touched
@@ -191,7 +195,16 @@ export async function POST(req: NextRequest) {
       permissionsGranted,
     })
   } catch (err) {
-    console.error(err)
+    console.error(
+      "Digital archiving failed",
+      {
+        courseCode,
+        academicYear,
+        user: session.user.email,
+        cause: describeArchiveError(err),
+      },
+      err,
+    )
 
     // Do not leave a partially extracted archive
     if (uploadDir) {
@@ -210,21 +223,8 @@ export async function POST(req: NextRequest) {
         break
     }
 
-    const message =
-      err instanceof Error ? err.message : "Failed to unzip archive"
-    const code = (err as NodeJS.ErrnoException | null)?.code
-    let error = message
-
-    // Check unzip error message
-    if (code === "EROFS")
-      error = "The NAS folder is mounted in read-only. Enable read and write."
-    else if (code === "EACCES")
-      error =
-        "The server does not have the necessary rights of writing inside the NAS folder."
-    else if (message.includes("ENOENT"))
-      error = "The unzip command is not available"
-
-    return NextResponse.json({ error }, { status: 500 })
+    // The details are in the logs: the user only needs to know who to contact
+    return NextResponse.json({ error: SERVER_ERROR_MESSAGE }, { status: 500 })
   } finally {
     await rm(tempDir, { recursive: true, force: true })
   }
