@@ -19,9 +19,9 @@ import {
   grantTeachersFullControl,
 } from "@/app/lib/archive/archive-permissions"
 import {
+  checkZipEntries,
   IGNORED_ENTRIES,
-  isArchivedPdf,
-  isUnsafeZipEntry,
+  listZipEntries,
 } from "@/app/lib/archive/archive-zip"
 import { auth } from "@/auth"
 
@@ -109,45 +109,10 @@ export async function POST(req: NextRequest) {
       createWriteStream(tempZipPath),
     )
 
-    const { stdout } = await execFileAsync("unzip", ["-Z", "-1", tempZipPath], {
-      maxBuffer: 1024 * 1024 * 20,
-    })
-    const entries = stdout.split(/\r?\n/).filter(Boolean)
-    const unsafeEntry = entries.find(isUnsafeZipEntry)
-
-    if (unsafeEntry) {
-      return NextResponse.json(
-        { error: `Unsafe path in ZIP: ${unsafeEntry}` },
-        { status: 400 },
-      )
-    }
-
-    const pdfs = entries.filter(isArchivedPdf)
-
-    if (pdfs.length !== numberCopies) {
-      return NextResponse.json(
-        {
-          error: `The number of copies must be equal to the number of PDFs files inside the ZIP. Specified number of copies : ${numberCopies}, number of PDFs files : ${pdfs.length}`,
-        },
-        { status: 400 },
-      )
-    }
-
-    // The ZIP is extracted flat: two PDFs with the same name in different folders would overwrite each other
-    const seenNames = new Set<string>()
-    const duplicatedName = pdfs
-      .map((pdf) => path.posix.basename(pdf))
-      .find((name) => {
-        if (seenNames.has(name)) return true
-        seenNames.add(name)
-        return false
-      })
-
-    if (duplicatedName) {
-      return NextResponse.json(
-        { error: `Several PDFs are named ${duplicatedName} inside the ZIP` },
-        { status: 400 },
-      )
+    const entries = await listZipEntries(tempZipPath)
+    const zipError = checkZipEntries(entries, numberCopies)
+    if (zipError) {
+      return NextResponse.json({ error: zipError }, { status: 400 })
     }
 
     // mkdir returns the first folder it had to create: the folders created by this upload are this one and its children
@@ -219,7 +184,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       fileName,
       destination: coursePath,
-      numberOfPdfs: pdfs.length,
+      // Equal to the number of PDFs in the ZIP: checked by checkZipEntries
+      numberOfPdfs: numberCopies,
       durationMs,
       durationSeconds: durationMs / 1000,
       permissionsGranted,
