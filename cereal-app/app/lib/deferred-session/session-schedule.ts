@@ -1,7 +1,9 @@
+import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { parseTimeOfDay } from "@/app/lib/dates/time-of-day"
 import {
   type DeferredExamSlot,
   type DeferredSessionDaySlot,
+  type NewDeferredSession,
 } from "@/types/deferredSession"
 
 /* Hours of a day of a deferred session. Each day has a morning, an afternoon
@@ -66,6 +68,21 @@ export function getDayScheduleError({
   )
   if (missing) {
     return `An exam is planned in the ${missing}, which is not chosen for this day.`
+  }
+  return null
+}
+
+/* First error of the hours of the days of a session, prefixed with the date
+of the day ("2026-07-06: ..."), null when they are all valid. */
+export function getSessionScheduleError(
+  days: Pick<NewDeferredSession["days"][number], "date" | "slots" | "exams">[],
+): string | null {
+  for (const day of days) {
+    const error = getDayScheduleError({
+      slots: day.slots,
+      examSlots: day.exams.map((exam) => exam.slot),
+    })
+    if (error) return `${formatDateOnlyValue(day.date)}: ${error}`
   }
   return null
 }

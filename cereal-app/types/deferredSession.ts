@@ -26,6 +26,7 @@ export type DeferredSessionDay = {
   id: number
   session_id: number
   date: Date
+  slots: DeferredSessionDaySlot[]
   exams: DeferredSessionExam[]
 }
 

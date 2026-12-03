@@ -9,6 +9,7 @@ import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action
 import {
   type DeferredExamSlot,
   type DeferredSession,
+  type DeferredSessionDaySlot,
   type NewDeferredSession,
 } from "@/types/deferredSession"
 import { type CourseSelectOption } from "@/types/selectOption"
@@ -30,6 +31,7 @@ type ExamForm = {
 type DayForm = {
   key: string
   date: string
+  slots: DeferredSessionDaySlot[] // Kept as they are until the hours can be edited
   exams: ExamForm[]
 }
 
@@ -42,6 +44,7 @@ const toDayForms = (session: DeferredSession): DayForm[] =>
     key: crypto.randomUUID(),
     // Dates are stored as DATE (UTC midnight): keep the UTC day
     date: new Date(day.date).toISOString().slice(0, 10),
+    slots: day.slots,
     exams: day.exams.map((exam) => ({
       key: crypto.randomUUID(),
       slot: exam.slot,
@@ -95,7 +98,7 @@ export default function CreateDeferredSessionModal({
   const addDay = () =>
     setDays((prev) => [
       ...prev,
-      { key: crypto.randomUUID(), date: "", exams: [] },
+      { key: crypto.randomUUID(), date: "", slots: [], exams: [] },
     ])
 
   const updateDay = (key: string, update: (day: DayForm) => DayForm) =>
@@ -155,6 +158,7 @@ export default function CreateDeferredSessionModal({
         is_active: isActive,
         days: days.map((d) => ({
           date: new Date(d.date),
+          slots: d.slots,
           exams: d.exams.map((e) => ({
             exam_code: e.course!.exam.code,
             exam_name: e.course!.exam.title,
