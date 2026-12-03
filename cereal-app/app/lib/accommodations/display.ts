@@ -1,0 +1,103 @@
+import {
+  type CommissionDecisionAnalysis,
+  hasAccommodations,
+} from "@/app/lib/accommodations/commission-decision"
+
+/* What the staff (SAC, SAE, admin) sees about the accommodations of a student
+for one deferred exam.
+
+The decision entered by the SAE always wins over the analysis of the BO file.
+Without it, the analysis of the BO file is used, unless it cannot be trusted:
+it is then "to review", and a person of the SAE has to read the decision.
+
+Rights with an end date are checked against the date of the deferred exam.
+That date is unknown until the exam is planned in a deferred session: such
+rights are then "to review", since they may end before the exam. */
+
+// Decision entered by the SAE, stored on the absence
+export type SaeDecision = {
+  reviewedAt: Date | null // null while the SAE has not reviewed the absence
+  extraTimePercent: number | null
+  breaksCapPercent: number | null
+}
+
+export type AccommodationDisplay =
+  | { status: "to_review" }
+  | {
+      status: "reviewed"
+      source: "bo" | "sae" // "bo": found by the analyzer, "sae": entered by the SAE
+      extraTimePercent: number | null
+      breaksCapPercent: number | null
+      tablet: boolean // The student asked for a tablet for this exam
+      badges: string[] // "+33%", "Breaks ≤33%", "Tablet"
+    }
+
+export type AccommodationDisplayInput = {
+  analysis: CommissionDecisionAnalysis | null // null when no BO file is uploaded
+  saeDecision: SaeDecision
+  tabletRequested: boolean | null // Answer of the student for this exam
+  deferredExamDate: string | null // YYYY-MM-DD, null while the exam is not planned
+}
+
+// 33.33 => "33": the exact value is shown in the details
+function formatBadgePercent(value: number): string {
+  return `${Math.round(value)}%`
+}
+
+function getBadges(
+  extraTimePercent: number | null,
+  breaksCapPercent: number | null,
+  tablet: boolean,
+): string[] {
+  const badges: string[] = []
+  if (extraTimePercent !== null) {
+    badges.push(`+${formatBadgePercent(extraTimePercent)}`)
+  }
+  if (breaksCapPercent !== null) {
+    badges.push(`Breaks ≤${formatBadgePercent(breaksCapPercent)}`)
+  }
+  if (tablet) badges.push("Tablet")
+  return badges
+}
+
+export function getAccommodationDisplay({
+  analysis,
+  saeDecision,
+  tabletRequested,
+  deferredExamDate,
+}: AccommodationDisplayInput): AccommodationDisplay {
+  const tablet = tabletRequested === true
+
+  if (saeDecision.reviewedAt !== null) {
+    const { extraTimePercent, breaksCapPercent } = saeDecision
+    return {
+      status: "reviewed",
+      source: "sae",
+      extraTimePercent,
+      breaksCapPercent,
+      tablet,
+      badges: getBadges(extraTimePercent, breaksCapPercent, tablet),
+    }
+  }
+
+  if (analysis?.status !== "known") return { status: "to_review" }
+
+  const { accommodations } = analysis
+  const { validUntil } = accommodations
+  const mayEndBeforeExam =
+    validUntil !== null &&
+    (deferredExamDate === null || validUntil < deferredExamDate)
+  if (mayEndBeforeExam && hasAccommodations(accommodations)) {
+    return { status: "to_review" }
+  }
+
+  const { extraTimePercent, breaksCapPercent } = accommodations
+  return {
+    status: "reviewed",
+    source: "bo",
+    extraTimePercent,
+    breaksCapPercent,
+    tablet,
+    badges: getBadges(extraTimePercent, breaksCapPercent, tablet),
+  }
+}
