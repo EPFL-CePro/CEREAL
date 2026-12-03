@@ -4,7 +4,9 @@ import {
   analyzeStudentDecisions,
   type CommissionDecisionAnalysis,
   getDistinctDecisions,
+  getStudentAccommodationsToShow,
 } from "@/app/lib/accommodations/commission-decision"
+import { formatDateInputValue } from "@/app/lib/dates/date-time"
 import { getBOFileRowsForSciper } from "@/app/lib/files/deferred-exams-files"
 import { type BoFileForUser } from "@/types/boFile"
 
@@ -41,4 +43,16 @@ export async function getStudentAccommodationsAnalysis(
   if (rows === null) return null
 
   return analyzeStudentBORows(rows)
+}
+
+/* True when the student has the tablet right shown at registration: then the
+student must say for each deferred exam if a tablet is needed. */
+export async function hasTabletRightAtRegistration(
+  sciper: number,
+): Promise<boolean> {
+  const analysis = await getStudentAccommodationsAnalysis(sciper)
+  return (
+    getStudentAccommodationsToShow(analysis, formatDateInputValue(new Date()))
+      ?.tablet === true
+  )
 }

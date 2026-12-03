@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner"
 
 import StudentAccommodations from "@/app/components/diff-exam-subscribe/StudentAccommodations"
+import TabletAnswer from "@/app/components/diff-exam-subscribe/TabletAnswer"
 import Checkbox from "@/app/components/forms/Checkbox"
 import DateInput from "@/app/components/forms/DateInput"
 import FileDropzone from "@/app/components/forms/FileDropZone"
@@ -52,6 +53,11 @@ export default function DiffExamForm() {
   // Rights of the student read from the BO file, null when none to show
   const [accommodations, setAccommodations] =
     React.useState<Accommodations | null>(null)
+  // Tablet answer for each selected exam, asked only with the tablet right
+  const [tabletAnswers, setTabletAnswers] = React.useState<
+    Record<string, boolean>
+  >({})
+  const asksTablet = accommodations?.tablet === true
 
   const [isSubscribeToDiffChecked, setIsSubscribeToDiffChecked] =
     React.useState(false)
@@ -134,6 +140,19 @@ export default function DiffExamForm() {
       return
     }
 
+    if (
+      asksTablet &&
+      data.diffExams.some(
+        (exam) => tabletAnswers[getExamKey(exam)] === undefined,
+      )
+    ) {
+      showError(
+        "Tablet Error",
+        "Please tell for each deferred exam if you need a tablet.",
+      )
+      return
+    }
+
     setIsSubmitting(true)
     try {
       const formData = new FormData()
@@ -167,6 +186,7 @@ export default function DiffExamForm() {
           examDate: new Date(exam["date séance"]),
           startTime: exam["heure séance"] || null,
           endTime: exam["heure fin séance"] || null,
+          tabletRequested: asksTablet ? tabletAnswers[getExamKey(exam)] : null,
         })),
       })
       if (!result.success) {
@@ -182,6 +202,7 @@ export default function DiffExamForm() {
         })
       }
       reset()
+      setTabletAnswers({})
       setIsSubscribeToDiffChecked(false)
     } catch (err) {
       if (reloadIfOutdatedAction(err)) return
@@ -347,7 +368,11 @@ export default function DiffExamForm() {
             checked={isSubscribeToDiffChecked}
             onChange={(checked) => {
               setIsSubscribeToDiffChecked(checked)
-              if (!checked) setValue("diffExams", []) // clean diffExams if unchecked
+              if (!checked) {
+                // clean the exams and their answers if unchecked
+                setValue("diffExams", [])
+                setTabletAnswers({})
+              }
             }}
           />
 
@@ -378,6 +403,11 @@ export default function DiffExamForm() {
                       <th className="p-2 font-semibold">
                         Subscribe to deferred exam
                       </th>
+                      {asksTablet && (
+                        <th className="p-2 font-semibold">
+                          Tablet needed? <RedAsterisk />
+                        </th>
+                      )}
                     </tr>
                   </thead>
                   <tbody>
@@ -424,6 +454,23 @@ export default function DiffExamForm() {
                               </span>
                             )}
                           </td>
+                          {asksTablet && (
+                            <td className="p-2">
+                              {isExamSelected && (
+                                <TabletAnswer
+                                  examName={exam["matière (libellé fr)"]}
+                                  name={`tablet-${examKey}`}
+                                  value={tabletAnswers[examKey]}
+                                  onChange={(answer) =>
+                                    setTabletAnswers((answers) => ({
+                                      ...answers,
+                                      [examKey]: answer,
+                                    }))
+                                  }
+                                />
+                              )}
+                            </td>
+                          )}
                         </tr>
                       )
                     })}

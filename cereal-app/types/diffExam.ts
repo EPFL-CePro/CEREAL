@@ -9,6 +9,7 @@ export type DiffExam = {
   exam_start_time: string | null
   exam_end_time: string | null
   isa_has_grade: boolean
+  tablet_requested: boolean | null
   sac_status: SacStatus
   sac_remark: string
 }

@@ -8,6 +8,9 @@ import * as XLSX from "xlsx"
 
 const DECISION = "Tiers temps supplémentaire pour les examens écrits."
 const OTHER_DECISION = "Placer l'étudiant dans un endroit calme de la salle."
+const TABLET_DECISION = "Tablette : utilisation d'une tablette."
+const EXPIRED_TABLET_DECISION =
+  "Tablette : utilisation d'une tablette. Valable jusqu'au 1er janvier 2020."
 
 let baseDir: string
 
@@ -47,6 +50,7 @@ describe("student accommodations from the BO file", () => {
 
     expect(await boModule.getCommissionDecisionsForSciper(111111)).toBeNull()
     expect(await boModule.getStudentAccommodationsAnalysis(111111)).toBeNull()
+    expect(await boModule.hasTabletRightAtRegistration(111111)).toBe(false)
   })
 
   describe("with a BO file", () => {
@@ -59,6 +63,8 @@ describe("student accommodations from the BO file", () => {
         [222222, DECISION],
         [222222, OTHER_DECISION],
         [333333, null],
+        [444444, TABLET_DECISION],
+        [555555, EXPIRED_TABLET_DECISION],
       ])
     })
 
@@ -99,6 +105,15 @@ describe("student accommodations from the BO file", () => {
           validUntil: null,
         },
       })
+    })
+
+    it("gives the tablet right only when it is known and still valid", async () => {
+      const boModule = await loadModule()
+
+      expect(await boModule.hasTabletRightAtRegistration(444444)).toBe(true)
+      expect(await boModule.hasTabletRightAtRegistration(555555)).toBe(false)
+      expect(await boModule.hasTabletRightAtRegistration(111111)).toBe(false)
+      expect(await boModule.hasTabletRightAtRegistration(222222)).toBe(false)
     })
   })
 })

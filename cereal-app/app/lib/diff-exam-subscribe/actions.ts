@@ -1,5 +1,6 @@
 "use server"
 
+import { hasTabletRightAtRegistration } from "@/app/lib/accommodations/student-accommodations"
 import { requireUser } from "@/app/lib/auth/require-permission"
 import { isDeferredExamRegistrationOpen } from "@/app/lib/dates/business-days"
 import { sendAbsenceConfirmationEmail } from "@/app/lib/diff-exam-subscribe/mail"
@@ -32,6 +33,18 @@ export async function submitAbsence(input: unknown): Promise<ActionResult> {
     }
   }
 
+  // The tablet answer is required when the BO file gives the tablet right, and ignored otherwise
+  const hasTabletRight = await hasTabletRightAtRegistration(Number(user.sciper))
+  if (
+    hasTabletRight &&
+    data.exams.some((exam) => typeof exam.tabletRequested !== "boolean")
+  ) {
+    return {
+      success: false,
+      error: "Please tell for each deferred exam if you need a tablet.",
+    }
+  }
+
   try {
     await prisma.$transaction(async (tx) => {
       const absence = await tx.exam_student_absence.create({
@@ -54,6 +67,7 @@ export async function submitAbsence(input: unknown): Promise<ActionResult> {
           exam_start_time: exam.startTime,
           exam_end_time: exam.endTime,
           isa_has_grade: false,
+          tablet_requested: hasTabletRight ? exam.tabletRequested : null,
         })),
       })
     })
