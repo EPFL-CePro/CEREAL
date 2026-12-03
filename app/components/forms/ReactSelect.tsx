@@ -28,6 +28,7 @@ import {
   fetchPersonBySciper,
   fetchPersons,
 } from "@/app/lib/epfl/epfl-api"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type Inputs } from "@/types/inputs"
 import { type SelectOption } from "@/types/selectOption"
 
@@ -208,6 +209,7 @@ function SelectField<T extends FieldValues>({
             resolve(items)
             if (callback) callback(items)
           } catch (e) {
+            if (reloadIfOutdatedAction(e)) return
             console.error("Failed to fetch persons", e)
             resolve([])
             if (callback) callback([])
@@ -256,6 +258,7 @@ function SelectField<T extends FieldValues>({
           },
         })
       } catch (e) {
+        if (reloadIfOutdatedAction(e)) return
         console.error("Failed to resolve person", e)
       }
     })()
@@ -282,6 +285,7 @@ function SelectField<T extends FieldValues>({
           allCoursesRef.current = all ?? []
           allCoursesAcademicYearRef.current = requestAcademicYear
         } catch (e) {
+          if (reloadIfOutdatedAction(e)) return
           if (latestCoursesRequestRef.current !== requestId) return
           toast.error(`Failed to load courses, ${e}`)
           allCoursesRef.current = []
@@ -430,6 +434,7 @@ function SelectField<T extends FieldValues>({
               try {
                 expanded.push(...(await fetchGroupPersons(opt.group.id)))
               } catch (e) {
+                if (reloadIfOutdatedAction(e)) return
                 console.error("Failed to fetch group members", e)
               }
             } else {

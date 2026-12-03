@@ -26,6 +26,7 @@ import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
 } from "@/app/lib/mail/email-templates"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type XLSXFile } from "@/types/boFile"
 import { type EmailTemplate } from "@/types/emailTemplate"
 import { type ExamStatus } from "@/types/examStatus"
@@ -285,6 +286,7 @@ export default function AdminSettings() {
 
       closeAddModal()
     } catch (error) {
+      if (reloadIfOutdatedAction(error)) return
       console.error(error)
       setAddError("Unable to add this item. Please try again.")
     } finally {
@@ -364,6 +366,7 @@ export default function AdminSettings() {
       )
       closeEditTemplate()
     } catch (error) {
+      if (reloadIfOutdatedAction(error)) return
       console.error(error)
       setTemplateError("Unable to save this template. Please try again.")
     } finally {

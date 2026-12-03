@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react"
 import { toast } from "sonner"
 
 import { fetchCourses } from "@/app/lib/epfl/epfl-api"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import {
   type DeferredExamSlot,
   type DeferredSession,
@@ -80,6 +81,7 @@ export default function CreateDeferredSessionModal({
         const all = await fetchCourses()
         if (!cancelled) setCourses(all)
       } catch (e) {
+        if (reloadIfOutdatedAction(e)) return
         if (!cancelled) toast.error(`Failed to load courses, ${e}`)
       } finally {
         if (!cancelled) setIsLoadingCourses(false)
@@ -162,6 +164,7 @@ export default function CreateDeferredSessionModal({
         })),
       })
     } catch (e) {
+      if (reloadIfOutdatedAction(e)) return
       setError(
         e instanceof Error
           ? e.message

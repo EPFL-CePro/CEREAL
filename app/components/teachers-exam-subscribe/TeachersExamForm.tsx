@@ -28,6 +28,7 @@ import {
   type ExamSubscription,
 } from "@/app/lib/exam-subscription/schema"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type ExamType } from "@/types/examType"
 import { type Service } from "@/types/service"
 
@@ -105,6 +106,7 @@ export default function TeachersExamForm({ user }: RegisterProps) {
       }
       reset()
     } catch (err) {
+      if (reloadIfOutdatedAction(err)) return
       console.error(err)
       showError(
         "Unexpected Error",

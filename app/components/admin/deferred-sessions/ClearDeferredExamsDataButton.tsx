@@ -7,6 +7,7 @@ import { toast } from "sonner"
 
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import { clearDeferredExamsData } from "@/app/lib/deferred-session/clear-data-actions"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 
 const CONFIRM_MESSAGE =
   "All the current deferred exams data will be permanently lost:\n" +
@@ -35,6 +36,7 @@ export default function ClearDeferredExamsDataButton() {
           description: `${absences} absence(s), ${registrations} registration(s) and ${teacherEmails} teacher email(s) deleted.`,
         })
       } catch (err) {
+        if (reloadIfOutdatedAction(err)) return
         // Unauthorized / Forbidden: thrown by the permission check
         console.error(err)
         toast.error("The deferred exams data could not be cleared.")
