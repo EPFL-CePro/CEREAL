@@ -1,4 +1,7 @@
-import { type AccommodationDisplay } from "@/app/lib/accommodations/display"
+import {
+  type AccommodationDisplay,
+  hasAccommodationsToOrganise,
+} from "@/app/lib/accommodations/display"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { toCsv } from "@/app/lib/files/csv"
 import { type DeferredExamSlot } from "@/types/deferredSession"
@@ -33,13 +36,6 @@ const SLOT_LABELS = { morning: "AM", afternoon: "PM" }
 const FILENAME_SLOTS = { morning: "AM", afternoon: "PM", both: "AM-PM" }
 
 const TO_REVIEW = "TO REVIEW"
-
-// The students with accommodations (or still to review) come first in the file
-function hasAccommodationsToOrganise({ accommodations }: DayExportRow) {
-  return (
-    accommodations.status === "to_review" || accommodations.badges.length > 0
-  )
-}
 
 // 33.33 => "33.33%": the exact percent, not the rounded one of the badges
 function formatPercent(value: number | null): string {
@@ -85,8 +81,8 @@ export function getDayExportRows(
     )
     .sort(
       (a, b) =>
-        Number(hasAccommodationsToOrganise(b)) -
-          Number(hasAccommodationsToOrganise(a)) ||
+        Number(hasAccommodationsToOrganise(b.accommodations)) -
+          Number(hasAccommodationsToOrganise(a.accommodations)) ||
         SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot] ||
         a.exam_code.localeCompare(b.exam_code) ||
         a.last_name.localeCompare(b.last_name) ||

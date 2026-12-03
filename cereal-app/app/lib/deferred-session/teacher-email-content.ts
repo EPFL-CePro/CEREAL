@@ -1,3 +1,4 @@
+import { hasAccommodationsToOrganise } from "@/app/lib/accommodations/display"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { toCsv } from "@/app/lib/files/csv"
 import { type MailAttachment } from "@/app/lib/mail/send-template"
@@ -8,15 +9,19 @@ export const NO_STUDENT_MESSAGE =
 
 export type StudentRegistration = Pick<
   TrackedRegistration,
-  "sac_status" | "sciper" | "first_name" | "last_name"
+  "sac_status" | "sciper" | "first_name" | "last_name" | "accommodations"
 >
 
-// Only the accepted registrations are sent to the teachers, sorted by last name
+/* Only the accepted registrations are sent to the teachers. The students with
+accommodations come first, so that the teachers can organise them, but the
+accommodations themselves are never sent. Then sorted by last name. */
 function getAcceptedStudents(registrations: StudentRegistration[]) {
   return registrations
     .filter((registration) => registration.sac_status === "accepted")
     .sort(
       (a, b) =>
+        Number(hasAccommodationsToOrganise(b.accommodations)) -
+          Number(hasAccommodationsToOrganise(a.accommodations)) ||
         a.last_name.localeCompare(b.last_name) ||
         a.first_name.localeCompare(b.first_name),
     )

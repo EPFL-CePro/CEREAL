@@ -128,3 +128,12 @@ export function getAccommodationDisplay({
     badges: getBadges(extraTimePercent, breaksCapPercent, tablet),
   }
 }
+
+/* Whether accommodations must be organised for the student at this exam: some
+are known, or they are still to review. Those students come first in the
+lists of the exam (export of the day, email to the teachers). */
+export function hasAccommodationsToOrganise(
+  display: AccommodationDisplay,
+): boolean {
+  return display.status === "to_review" || display.badges.length > 0
+}
