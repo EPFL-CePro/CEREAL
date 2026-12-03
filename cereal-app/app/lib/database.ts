@@ -11,6 +11,7 @@ import {
 } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
 import { groupRegistrationsBySession } from "@/app/lib/deferred-session/group-registrations"
+import { getSessionScheduleError } from "@/app/lib/deferred-session/session-schedule"
 import { getTeacherEmailsByExam } from "@/app/lib/deferred-session/teacher-email-queries"
 import { type ExamChanges, examChangesSchema } from "@/app/lib/exams/schema"
 import {
@@ -377,6 +378,7 @@ export async function insertDeferredSession(
   deferredSession: NewDeferredSession,
 ): Promise<DeferredSession> {
   await requirePermission(Permission.ADMIN)
+  assertValidSessionSchedule(deferredSession)
   const created = await prisma.$transaction(async (tx) => {
     if (deferredSession.is_active) await deactivateDeferredSessions(tx)
     return tx.deferred_session.create({
@@ -397,6 +399,7 @@ export async function updateDeferredSession(
   deferredSession: NewDeferredSession,
 ): Promise<DeferredSession> {
   await requirePermission(Permission.ADMIN)
+  assertValidSessionSchedule(deferredSession)
   const updated = await prisma.$transaction(async (tx) => {
     if (deferredSession.is_active) await deactivateDeferredSessions(tx)
     return tx.deferred_session.update({
@@ -410,6 +413,12 @@ export async function updateDeferredSession(
     })
   })
   return toDeferredSession(updated)
+}
+
+// The form checks the hours too: an error here means the form was bypassed
+function assertValidSessionSchedule(deferredSession: NewDeferredSession) {
+  const error = getSessionScheduleError(deferredSession.days)
+  if (error) throw new Error(error)
 }
 
 // Only one session can be active at a time

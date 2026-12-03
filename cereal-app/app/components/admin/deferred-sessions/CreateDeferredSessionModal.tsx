@@ -4,12 +4,25 @@ import React, { useEffect, useState } from "react"
 
 import { toast } from "sonner"
 
+import TimeInput from "@/app/components/forms/TimeInput"
+import { getDayScheduleError } from "@/app/lib/deferred-session/session-schedule"
+import {
+  type DaySlotsForm,
+  EXTRA_TIME_PLACEMENT_LABELS,
+  getDefaultExamSlot,
+  getSlotsFormError,
+  SLOT_LABELS,
+  SLOT_NAMES,
+  type SlotForm,
+  toDaySlots,
+  toDaySlotsForm,
+} from "@/app/lib/deferred-session/session-schedule-form"
 import { fetchCourses } from "@/app/lib/epfl/oasis-api"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import {
   type DeferredExamSlot,
   type DeferredSession,
-  type DeferredSessionDaySlot,
+  type ExtraTimePlacement,
   type NewDeferredSession,
 } from "@/types/deferredSession"
 import { type CourseSelectOption } from "@/types/selectOption"
@@ -31,7 +44,7 @@ type ExamForm = {
 type DayForm = {
   key: string
   date: string
-  slots: DeferredSessionDaySlot[] // Kept as they are until the hours can be edited
+  slots: DaySlotsForm
   exams: ExamForm[]
 }
 
@@ -44,7 +57,7 @@ const toDayForms = (session: DeferredSession): DayForm[] =>
     key: crypto.randomUUID(),
     // Dates are stored as DATE (UTC midnight): keep the UTC day
     date: new Date(day.date).toISOString().slice(0, 10),
-    slots: day.slots,
+    slots: toDaySlotsForm(day.slots),
     exams: day.exams.map((exam) => ({
       key: crypto.randomUUID(),
       slot: exam.slot,
@@ -95,10 +108,16 @@ export default function CreateDeferredSessionModal({
     }
   }, [])
 
+  // A new day starts with the hours of the previous one
   const addDay = () =>
     setDays((prev) => [
       ...prev,
-      { key: crypto.randomUUID(), date: "", slots: [], exams: [] },
+      {
+        key: crypto.randomUUID(),
+        date: "",
+        slots: structuredClone(prev.at(-1)?.slots ?? toDaySlotsForm([])),
+        exams: [],
+      },
     ])
 
   const updateDay = (key: string, update: (day: DayForm) => DayForm) =>
@@ -107,12 +126,26 @@ export default function CreateDeferredSessionModal({
   const removeDay = (key: string) =>
     setDays((prev) => prev.filter((d) => d.key !== key))
 
+  const updateSlot = (
+    dayKey: string,
+    slot: DeferredExamSlot,
+    patch: Partial<SlotForm>,
+  ) =>
+    updateDay(dayKey, (day) => ({
+      ...day,
+      slots: { ...day.slots, [slot]: { ...day.slots[slot], ...patch } },
+    }))
+
   const addExam = (dayKey: string) =>
     updateDay(dayKey, (day) => ({
       ...day,
       exams: [
         ...day.exams,
-        { key: crypto.randomUUID(), course: null, slot: "morning" },
+        {
+          key: crypto.randomUUID(),
+          course: null,
+          slot: getDefaultExamSlot(day.slots),
+        },
       ],
     }))
 
@@ -142,6 +175,17 @@ export default function CreateDeferredSessionModal({
     // The same exam may appear several times, on the same day or across the session
     if (days.some((d) => d.exams.some((e) => !e.course)))
       return "Every exam must be selected."
+
+    // Same rules as the server, which checks them again
+    for (const day of days) {
+      const scheduleError =
+        getSlotsFormError(day.slots) ??
+        getDayScheduleError({
+          slots: toDaySlots(day.slots),
+          examSlots: day.exams.map((e) => e.slot),
+        })
+      if (scheduleError) return `${day.date}: ${scheduleError}`
+    }
     return null
   }
 
@@ -158,7 +202,7 @@ export default function CreateDeferredSessionModal({
         is_active: isActive,
         days: days.map((d) => ({
           date: new Date(d.date),
-          slots: d.slots,
+          slots: toDaySlots(d.slots),
           exams: d.exams.map((e) => ({
             exam_code: e.course!.exam.code,
             exam_name: e.course!.exam.title,
@@ -188,7 +232,7 @@ export default function CreateDeferredSessionModal({
     >
       <form
         aria-labelledby="create-session-title"
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-lg bg-white p-6 shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-lg bg-white p-6 shadow-xl"
         onSubmit={handleSubmit}
         role="dialog"
       >
@@ -277,6 +321,74 @@ export default function CreateDeferredSessionModal({
                   </button>
                 </div>
 
+                <div className="grid gap-2">
+                  {SLOT_NAMES.map((name) => {
+                    const slot = day.slots[name]
+                    return (
+                      <div
+                        className="flex flex-wrap items-center gap-2"
+                        key={name}
+                      >
+                        <label className="flex w-28 items-center gap-2 text-sm font-medium text-slate-700">
+                          <input
+                            checked={slot.enabled}
+                            className="h-4 w-4 accent-red-600"
+                            onChange={(e) =>
+                              updateSlot(day.key, name, {
+                                enabled: e.target.checked,
+                              })
+                            }
+                            type="checkbox"
+                          />
+                          {SLOT_LABELS[name]}
+                        </label>
+                        {slot.enabled && (
+                          <>
+                            <TimeInput
+                              aria-label={`${SLOT_LABELS[name]} start time`}
+                              className={`${inputClass} bg-white`}
+                              onChange={(value) =>
+                                updateSlot(day.key, name, { start_time: value })
+                              }
+                              value={slot.start_time}
+                            />
+                            <span className="text-sm text-slate-500">to</span>
+                            <TimeInput
+                              aria-label={`${SLOT_LABELS[name]} end time`}
+                              className={`${inputClass} bg-white`}
+                              onChange={(value) =>
+                                updateSlot(day.key, name, { end_time: value })
+                              }
+                              value={slot.end_time}
+                            />
+                            <select
+                              aria-label={`${SLOT_LABELS[name]} extra time rule`}
+                              className={`${inputClass} flex-1 bg-white`}
+                              onChange={(e) =>
+                                updateSlot(day.key, name, {
+                                  extra_time_placement: e.target.value as
+                                    ExtraTimePlacement | "",
+                                })
+                              }
+                              value={slot.extra_time_placement}
+                            >
+                              <option disabled value="">
+                                Extra time rule...
+                              </option>
+                              <option value="before">
+                                {EXTRA_TIME_PLACEMENT_LABELS.before}
+                              </option>
+                              <option value="after">
+                                {EXTRA_TIME_PLACEMENT_LABELS.after}
+                              </option>
+                            </select>
+                          </>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+
                 {day.exams.length === 0 && (
                   <p className="text-sm text-slate-500">No exam on this day.</p>
                 )}
@@ -305,8 +417,15 @@ export default function CreateDeferredSessionModal({
                       }
                       value={exam.slot}
                     >
-                      <option value="morning">Morning</option>
-                      <option value="afternoon">Afternoon</option>
+                      {SLOT_NAMES.map((name) => (
+                        <option
+                          disabled={!day.slots[name].enabled}
+                          key={name}
+                          value={name}
+                        >
+                          {SLOT_LABELS[name]}
+                        </option>
+                      ))}
                     </select>
                     <button
                       aria-label="Remove exam"
