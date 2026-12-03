@@ -29,7 +29,11 @@ export function NavLinks({ groups }: NavLinksProps) {
     .sort((a, b) => b.url.length - a.url.length)[0]?.url
 
   // close the open menu after navigating, on outside click and on Escape
-  useEffect(() => setOpenGroup(null), [pathname])
+  const [previousPathname, setPreviousPathname] = useState(pathname)
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname)
+    setOpenGroup(null)
+  }
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (!navRef.current?.contains(e.target as Node)) setOpenGroup(null)

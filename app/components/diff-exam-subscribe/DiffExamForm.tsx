@@ -4,7 +4,12 @@ import React from "react"
 
 import { DocumentTextIcon, TrashIcon } from "@heroicons/react/24/outline"
 import { type User } from "next-auth"
-import { Controller, useForm, type SubmitHandler } from "react-hook-form"
+import {
+  Controller,
+  useForm,
+  useWatch,
+  type SubmitHandler,
+} from "react-hook-form"
 import { toast } from "sonner"
 
 import Checkbox from "@/app/components/forms/Checkbox"
@@ -62,12 +67,16 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
     diffExams: [],
   }
 
-  const { control, handleSubmit, register, setValue, watch, reset } =
+  const { control, handleSubmit, register, setValue, reset } =
     useForm<DiffExamFormInputs>({ defaultValues })
 
-  const beginAbsenceDate = parseDateInputValue(watch("startingAbsenceDate"))
-  const endAbsenceDate = parseDateInputValue(watch("endingAbsenceDate"))
-  const selectedDiffExams = watch("diffExams") ?? []
+  const beginAbsenceDate = parseDateInputValue(
+    useWatch({ control, name: "startingAbsenceDate" }),
+  )
+  const endAbsenceDate = parseDateInputValue(
+    useWatch({ control, name: "endingAbsenceDate" }),
+  )
+  const selectedDiffExams = useWatch({ control, name: "diffExams" }) ?? []
 
   const filteredBoFileForUser = React.useMemo(() => {
     if (!boFileForUser) return null
@@ -188,10 +197,8 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
     }
   }
 
+  // Only called on mount: isBoFileLoading starts at true and boFileError at ""
   async function getBoFile() {
-    setIsBoFileLoading(true)
-    setBoFileError("")
-
     try {
       const res = await fetch("/api/cereal/diff-exams/get-bo-user", {
         method: "GET",
@@ -229,6 +236,8 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
   }
 
   React.useEffect(() => {
+    // getBoFile only sets state after awaiting the fetch, not synchronously
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getBoFile()
   }, [])
 

@@ -67,6 +67,9 @@ async function fetchOasisCourses(
   return list
 }
 
+const isEmptyValue = (value: unknown) =>
+  !value || (Array.isArray(value) && value.length === 0)
+
 type SelectFieldProps<T extends FieldValues> = {
   field: ControllerRenderProps<T>
   placeholder: string
@@ -103,7 +106,13 @@ function SelectField<T extends FieldValues>({
 
   const [selected, setSelected] = useState<
     SelectOption | SelectOption[] | null
-  >(null)
+  >(() =>
+    isMultiChoice &&
+    !(containCourses && name === "course") &&
+    isEmptyValue(field.value)
+      ? []
+      : null,
+  )
   const [courseDisplayed, setCourseDisplayed] = useState<SelectOption[]>([])
   const [courseLoading, setCourseLoading] = useState(false)
 
@@ -209,18 +218,14 @@ function SelectField<T extends FieldValues>({
     [containCourses, name],
   )
 
-  useEffect(() => {
-    if (containCourses && name === "course") {
-      return
-    }
-
-    if (
-      !field.value ||
-      (Array.isArray(field.value) && field.value.length === 0)
-    ) {
+  // Clears the selection when the form value is emptied (reset(), ...)
+  const [previousValue, setPreviousValue] = useState(field.value)
+  if (previousValue !== field.value) {
+    setPreviousValue(field.value)
+    if (!(containCourses && name === "course") && isEmptyValue(field.value)) {
       setSelected(isMultiChoice ? [] : null)
     }
-  }, [containCourses, field.value, isMultiChoice, name])
+  }
 
   // Resolve the displayed option from the form value (default value, reset(), ...)
   useEffect(() => {

@@ -27,14 +27,19 @@ export default function DateRangeFilter<TData>({
   )
 
   // Follows filter changes made outside the picker, without overwriting what is being typed
-  React.useEffect(() => {
-    setPickerValue((current) => {
-      const currentRange = toFilterRange(current)
-      if (currentRange?.[0] === from && currentRange?.[1] === to) return current
-      if (!currentRange && !from && !to) return current
-      return from && to ? [parseDateOnly(from), parseDateOnly(to)] : null
-    })
-  }, [from, to])
+  const [previousFilter, setPreviousFilter] = React.useState({ from, to })
+  if (previousFilter.from !== from || previousFilter.to !== to) {
+    setPreviousFilter({ from, to })
+    const currentRange = toFilterRange(pickerValue)
+    const isSameRange =
+      (currentRange?.[0] === from && currentRange?.[1] === to) ||
+      (!currentRange && !from && !to)
+    if (!isSameRange) {
+      setPickerValue(
+        from && to ? [parseDateOnly(from), parseDateOnly(to)] : null,
+      )
+    }
+  }
 
   const handleChange = (range: PickerValue) => {
     setPickerValue(range)
