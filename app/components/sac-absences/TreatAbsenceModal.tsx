@@ -10,6 +10,7 @@ import {
   type SacDecision,
   treatAbsence,
 } from "@/app/lib/sac/treat-absence"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type Absence } from "@/types/absence"
 
 type Props = {
@@ -114,6 +115,7 @@ export default function TreatAbsenceModal({
       }
       await onTreated()
     } catch (submitError) {
+      if (reloadIfOutdatedAction(submitError)) return
       console.error(submitError)
       setError(
         "Unable to treat the absence. It may have already been treated, please reload the page.",

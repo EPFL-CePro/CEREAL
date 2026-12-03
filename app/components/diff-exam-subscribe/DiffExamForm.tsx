@@ -22,6 +22,7 @@ import { insertAbsence, insertDiffExamSubscription } from "@/app/lib/database"
 import { isDeferredExamRegistrationOpen } from "@/app/lib/dates/business-days"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
 import { sendEmailAbsenceConfirmation } from "@/app/lib/mail/cereal-notifications"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type BoFileForUser } from "@/types/boFile"
 import { type DiffExamFormInputs } from "@/types/diffExamForm"
 
@@ -187,6 +188,7 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
       reset()
       setIsSubscribeToDiffChecked(false)
     } catch (err) {
+      if (reloadIfOutdatedAction(err)) return
       console.error(err)
       showError(
         "Unexpected Error",

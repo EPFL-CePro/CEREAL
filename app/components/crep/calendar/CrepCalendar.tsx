@@ -29,6 +29,7 @@ import {
   formatDateTimeInputValue,
   formatDateInputValue,
 } from "@/app/lib/dates/date-time"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 
 import { CalendarFilters } from "./CalendarFilters"
 import { CalendarLegend } from "./CalendarLegend"
@@ -200,6 +201,7 @@ export default function Calendar({ user }: CalendarProps) {
     try {
       await updateExamDateById(id, formattedStartDate)
     } catch (error) {
+      if (reloadIfOutdatedAction(error)) return
       setExams((currentExams: EventSourceInput | undefined) =>
         Array.isArray(currentExams)
           ? currentExams.map((exam: EventInput) =>

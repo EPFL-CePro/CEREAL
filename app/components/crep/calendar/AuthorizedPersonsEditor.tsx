@@ -9,6 +9,7 @@ import {
   fetchGroups,
   fetchPersons,
 } from "@/app/lib/epfl/epfl-api"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type SelectOption } from "@/types/selectOption"
 import { type AuthorizedPersons } from "@/types/user"
 
@@ -122,6 +123,7 @@ export function AuthorizedPersonsEditor({
             ])
             resolve([...persons, ...groups])
           } catch (error) {
+            if (reloadIfOutdatedAction(error)) return
             console.error("Failed to fetch authorized persons", error)
             resolve([])
           }
@@ -146,6 +148,7 @@ export function AuthorizedPersonsEditor({
           `Added ${result.addedCount} person${result.addedCount === 1 ? "" : "s"} from ${option.group.name}.${result.skippedCount ? ` ${result.skippedCount} duplicate${result.skippedCount === 1 ? "" : "s"} skipped.` : ""}`,
         )
       } catch (error) {
+        if (reloadIfOutdatedAction(error)) return
         console.error("Failed to fetch group members", error)
         setMessage("Could not add this group.")
       }
