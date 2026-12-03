@@ -1,3 +1,5 @@
+import { type CommissionDecisionAnalysis } from "@/app/lib/accommodations/commission-decision"
+
 export type XLSXFile = {
   name: string
   size: number
@@ -21,4 +23,10 @@ export type BoFileForUser = {
   "type d'enseignement": string
   __EMPTY: null
   __EMPTY_1: null
+}
+
+// Answer of /api/cereal/diff-exams/get-bo-user
+export type BoUserResponse = {
+  boFile: BoFileForUser[] | null
+  accommodations: CommissionDecisionAnalysis | null // null when no BO file
 }
