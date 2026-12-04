@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-// A single folder name, that cannot escape its parent folder
+// A folder name that cannot escape its parent
 export function isSafePathSegment(segment: string): boolean {
   return (
     segment.length > 0 && !segment.startsWith(".") && !/[\\/\0]/.test(segment)
@@ -18,7 +18,7 @@ export const archiveUploadSchema = z.object({
     .number("Please enter the number of copies (ex. 300).")
     .int("Please enter the number of copies (ex. 300).")
     .positive("Please enter the number of copies (ex. 300)."),
-  // academicYear and courseCode are used to build the destination path, so their format is strictly checked
+  // Used in the NAS path: strict format
   academicYear: z
     .string("Please select an academic year.")
     .regex(/^\d{4}-\d{4}$/, "Invalid academic year (ex. 2025-2026)."),

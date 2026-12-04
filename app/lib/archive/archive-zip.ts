@@ -10,7 +10,7 @@ import { promisify } from "util"
 import type { ReadableStream as NodeReadableStream } from "stream/web"
 
 const execFileAsync = promisify(execFile)
-// The output of unzip lists every entry: a ZIP of hundreds of PDFs goes over the 1 MB default
+// Big ZIPs list more than the 1 MB default
 const UNZIP_MAX_BUFFER = 1024 * 1024 * 20
 
 // macOS metadata, never extracted
@@ -34,19 +34,19 @@ function isArchivedPdf(entry: string) {
   )
 }
 
-// Writes the uploaded ZIP to a file, without loading it in memory
+// Streams the upload to disk
 export async function saveZip(
   body: ReadableStream<Uint8Array>,
   zipPath: string,
 ) {
-  // The request body has the browser stream type, Readable.fromWeb expects the Node one (same object at runtime)
+  // Browser and Node stream types differ, same object at runtime
   await pipeline(
     Readable.fromWeb(body as unknown as NodeReadableStream<Uint8Array>),
     createWriteStream(zipPath),
   )
 }
 
-// Lists the entries of the ZIP without extracting it (throws if the file is not a valid ZIP)
+// Throws if the file is not a valid ZIP
 export async function listZipEntries(zipPath: string): Promise<string[]> {
   const { stdout } = await execFileAsync("unzip", ["-Z", "-1", zipPath], {
     maxBuffer: UNZIP_MAX_BUFFER,
@@ -54,7 +54,7 @@ export async function listZipEntries(zipPath: string): Promise<string[]> {
   return stdout.split(/\r?\n/).filter(Boolean)
 }
 
-// Returns the reason why the ZIP cannot be archived, or null if it can
+// Returns the error message, or null if the ZIP is valid
 export function checkZipEntries(
   entries: string[],
   numberCopies: number,
@@ -67,7 +67,7 @@ export function checkZipEntries(
     return `The number of copies must be equal to the number of PDFs files inside the ZIP. Specified number of copies : ${numberCopies}, number of PDFs files : ${pdfs.length}`
   }
 
-  // The ZIP is extracted flat: two PDFs with the same name in different folders would overwrite each other
+  // Extracted flat: same names would overwrite each other
   const seenNames = new Set<string>()
   for (const pdf of pdfs) {
     const name = path.posix.basename(pdf)
@@ -80,7 +80,7 @@ export function checkZipEntries(
   return null
 }
 
-// -j: flatten the ZIP folders, -n: never overwrite, -C: case-insensitive patterns (.pdf / .PDF)
+// -j: flat, -n: never overwrite, -C: case-insensitive *.pdf
 export async function extractPdfs(zipPath: string, destDir: string) {
   await execFileAsync(
     "unzip",
@@ -99,7 +99,7 @@ export async function extractPdfs(zipPath: string, destDir: string) {
     { maxBuffer: UNZIP_MAX_BUFFER },
   )
 
-  // unzip restores symlinks even with -j: a link named *.pdf would make the chown/chmod change the file it points to
+  // Rejects symlinks: chown/chmod would follow them
   const extracted = await readdir(destDir, { withFileTypes: true })
   const notAFile = extracted.find((entry) => !entry.isFile())
   if (notAFile)

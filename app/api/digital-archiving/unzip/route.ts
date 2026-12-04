@@ -41,7 +41,7 @@ function invalidForm(fieldErrors: Record<string, string[] | undefined>) {
   )
 }
 
-// decodeURIComponent throws on a malformed header: undefined makes the schema answer "Invalid ZIP filename."
+// Malformed header: undefined, rejected by the schema
 function decodeHeader(value: string | null) {
   try {
     return decodeURIComponent(value ?? "")
@@ -50,15 +50,15 @@ function decodeHeader(value: string | null) {
   }
 }
 
-// Archive tree: CODE_PREFIX/ACADEMIC_YEAR/CODE_GROUP/COURSE_CODE/UPLOAD_TIMESTAMP (missing folders are created)
-// Each upload is extracted flat inside its own timestamped folder: the previous archives of the course are never touched
+// Extracts the ZIP into CODE_PREFIX/YEAR/CODE_GROUP/COURSE_CODE/TIMESTAMP
 export async function POST(req: NextRequest) {
+  // 1. Check session and config
   const session = await auth()
   if (!session?.user) return jsonError("Unauthorized", 401)
   if (!archiveDir) return jsonError("ARCHIVE_EXAMS_DIR is not set", 500)
   if (!req.body) return jsonError("Missing ZIP file", 400)
 
-  // Validate user input
+  // 2. Validate the form
   const parsed = archiveUploadSchema.safeParse({
     fileName: decodeHeader(req.headers.get("x-archive-name")),
     ...Object.fromEntries(req.nextUrl.searchParams),
@@ -67,19 +67,20 @@ export async function POST(req: NextRequest) {
     return invalidForm(z.flattenError(parsed.error).fieldErrors)
   const { fileName, numberCopies, academicYear, courseCode } = parsed.data
 
-  // The course code must belong to a known prefix of the archive tree
   const coursePath = courseArchivePath(academicYear, courseCode)
   if (!coursePath)
     return invalidForm({ courseCode: ["This course cannot be archived."] })
 
+  // 3. Prepare the paths
   const courseDir = path.join(archiveDir, coursePath)
   const tempDir = await mkdtemp(path.join(tmpdir(), "cereal-digital-archive-"))
   const tempZipPath = path.join(tempDir, "upload.zip")
-  // Folders created by this upload, removed if it fails
+  // Removed if the upload fails
   let uploadDir: string | null = null
   let createdDirs: string[] = []
 
   try {
+    // 4. Save and check the ZIP
     await saveZip(req.body, tempZipPath)
 
     const zipError = checkZipEntries(
@@ -88,6 +89,7 @@ export async function POST(req: NextRequest) {
     )
     if (zipError) return jsonError(zipError, 400)
 
+    // 5. Create the upload folder
     createdDirs = await createCourseDir(courseDir)
     uploadDir = await createUploadDir(courseDir, new Date())
     if (!uploadDir)
@@ -96,23 +98,14 @@ export async function POST(req: NextRequest) {
         409,
       )
 
+    // 6. Extract the PDFs
     const start = performance.now()
     await extractPdfs(tempZipPath, uploadDir)
     const durationMs = Math.round(performance.now() - start)
 
-    // On a NAS share, the ownership can be forced by the mount options and chown refused: the extraction is still valid
-    await giveToArchiveOwner(
-      archiveDir,
-      [uploadDir, ...createdDirs],
-      uploadDir,
-    ).catch((ownerErr) =>
-      console.error(
-        "Unable to give the archived files to the archive owner",
-        ownerErr,
-      ),
-    )
+    // 7. Set the owner and the teachers rights
+    await giveToArchiveOwner(archiveDir, [uploadDir, ...createdDirs], uploadDir)
 
-    // The archive is kept even without the teachers rights: the page asks to warn CePro
     const permissionsGranted = await grantTeachersFullControl(
       academicYear,
       courseCode,
@@ -120,24 +113,26 @@ export async function POST(req: NextRequest) {
       tempDir,
     )
 
+    // 8. Answer
     return NextResponse.json({
       success: true,
       fileName,
       destination: coursePath,
-      // Equal to the number of PDFs in the ZIP: checked by checkZipEntries
+      // Checked equal by checkZipEntries
       numberOfPdfs: numberCopies,
       durationMs,
       durationSeconds: durationMs / 1000,
       permissionsGranted,
     })
   } catch (err) {
+    const cause = describeArchiveError(err)
     console.error(
       "Digital archiving failed",
       {
         courseCode,
         academicYear,
         user: session.user.email,
-        cause: describeArchiveError(err),
+        cause,
       },
       err,
     )
@@ -148,7 +143,7 @@ export async function POST(req: NextRequest) {
         success: false,
         error: "Internal server error",
         ...(process.env.NODE_ENV !== "production" && {
-          details: describeArchiveError(err),
+          details: cause,
         }),
       },
       { status: 500 },
