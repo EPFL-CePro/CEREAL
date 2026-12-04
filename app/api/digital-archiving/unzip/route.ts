@@ -36,6 +36,18 @@ function jsonError(error: string, status: number) {
   return NextResponse.json({ success: false, error }, { status })
 }
 
+// Neutral for the client, the cause only in dev
+function serverError(cause: string) {
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Internal server error",
+      ...(process.env.NODE_ENV !== "production" && { details: cause }),
+    },
+    { status: 500 },
+  )
+}
+
 function invalidForm(fieldErrors: Record<string, string[] | undefined>) {
   return NextResponse.json(
     { success: false, error: "Please check the form for errors.", fieldErrors },
@@ -57,7 +69,10 @@ export async function POST(req: NextRequest) {
   // 1. Check session and config
   const session = await auth()
   if (!session?.user) return jsonError("Unauthorized", 401)
-  if (!archiveDir) return jsonError("ARCHIVE_EXAMS_DIR is not set", 500)
+  if (!archiveDir) {
+    console.error("Digital archiving failed: ARCHIVE_EXAMS_DIR is not set")
+    return serverError("ARCHIVE_EXAMS_DIR is not set")
+  }
   if (!req.body) return jsonError("Missing ZIP file", 400)
 
   // 2. Validate the form
@@ -85,14 +100,15 @@ export async function POST(req: NextRequest) {
 
   // 3. Prepare the paths
   const courseDir = path.join(archiveDir, coursePath)
-  const tempDir = await mkdtemp(path.join(tmpdir(), "cereal-digital-archive-"))
-  const tempZipPath = path.join(tempDir, "upload.zip")
+  let tempDir: string | null = null
   // Removed if the upload fails
   let uploadDir: string | null = null
   let createdDirs: string[] = []
 
   try {
     // 4. Save and check the ZIP
+    tempDir = await mkdtemp(path.join(tmpdir(), "cereal-digital-archive-"))
+    const tempZipPath = path.join(tempDir, "upload.zip")
     await saveZip(req.body, tempZipPath)
 
     const zipError = checkZipEntries(
@@ -180,18 +196,8 @@ export async function POST(req: NextRequest) {
       err,
     )
     await removeFailedUpload(uploadDir, createdDirs)
-
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Internal server error",
-        ...(process.env.NODE_ENV !== "production" && {
-          details: cause,
-        }),
-      },
-      { status: 500 },
-    )
+    return serverError(cause)
   } finally {
-    await rm(tempDir, { recursive: true, force: true })
+    if (tempDir) await rm(tempDir, { recursive: true, force: true })
   }
 }
