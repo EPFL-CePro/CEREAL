@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
   })
   if (!parsed.success)
     return invalidForm(z.flattenError(parsed.error).fieldErrors)
-  const { fileName, numberCopies, academicYear, papersManagement } = parsed.data
+  const { numberCopies, academicYear, papersManagement } = parsed.data
   const { code: courseCode, title: courseTitle } = parsed.data.course.exam
 
   const coursePath = courseArchivePath(academicYear, courseCode)
@@ -175,12 +175,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       warning,
-      fileName,
       destination: coursePath,
       // Checked equal by checkZipEntries
       numberOfPdfs: numberCopies,
       durationMs,
-      durationSeconds: durationMs / 1000,
       permissionsGranted,
     })
   } catch (err) {
