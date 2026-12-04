@@ -36,18 +36,18 @@ vi.mock("@/app/lib/archive/archive-permissions", () => ({
   giveToArchiveOwner: vi.fn(),
   grantTeachersFullControl: vi.fn(),
 }))
-vi.mock("@/app/lib/archive/archive-folders", async (importOriginal) =>{
-  return ({
-    ...(await importOriginal<
-      typeof import("@/app/lib/archive/archive-folders")
-    >()),
+vi.mock(
+  import("@/app/lib/archive/archive-folders"),
+  async (importOriginal) => ({
+    ...(await importOriginal()),
     createCourseDir: vi.fn(),
     createUploadDir: vi.fn(),
     removeFailedUpload: vi.fn(),
-  })
-})
-vi.mock("@/app/lib/archive/archive-zip", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/app/lib/archive/archive-zip")>()),
+  }),
+)
+
+vi.mock(import("@/app/lib/archive/archive-zip"), async (importOriginal) => ({
+  ...(await importOriginal()),
   saveZip: vi.fn(),
   listZipEntries: vi.fn(),
   listZipSymlinks: vi.fn(),
@@ -67,7 +67,10 @@ const query = {
 }
 
 // The request sent by DigitalArchivingForm: the form in the query, the ZIP as body
-function request(params: Record<string, string> = query, fileName = "exam.zip") {
+function request(
+  params: Record<string, string> = query,
+  fileName = "exam.zip",
+) {
   return new NextRequest(
     `http://localhost/api/digital-archiving/unzip?${new URLSearchParams(params)}`,
     {
@@ -127,7 +130,9 @@ describe("POST /api/digital-archiving/unzip", () => {
   })
 
   it("refuses a course code without archive path", async () => {
-    const { status, body } = await post(request({ ...query, courseCode: "CS433" }))
+    const { status, body } = await post(
+      request({ ...query, courseCode: "CS433" }),
+    )
 
     expect(status).toBe(400)
     expect(body.fieldErrors.course).toEqual(["This course cannot be archived."])
@@ -140,7 +145,9 @@ describe("POST /api/digital-archiving/unzip", () => {
     const { status, body } = await post()
 
     expect(status).toBe(400)
-    expect(body.error).toBe("Expected 2 PDFs (number of copies), found 1 in the ZIP.")
+    expect(body.error).toBe(
+      "Expected 2 PDFs (number of copies), found 1 in the ZIP.",
+    )
     expect(createCourseDir).not.toHaveBeenCalled()
   })
 
@@ -189,7 +196,7 @@ describe("POST /api/digital-archiving/unzip", () => {
     )
   })
 
-  it("sends the confirmation email to the user with the papers management", async () => {
+  it("sends the confirmation email tfo the user with the papers management", async () => {
     await post()
 
     expect(sendArchivingConfirmationEmail).toHaveBeenCalledWith({
