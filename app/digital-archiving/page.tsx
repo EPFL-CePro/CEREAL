@@ -11,7 +11,7 @@ export default async function Page() {
   if (!session?.user) return
   return (
     <main>
-      <DigitalForm user={session.user} />
+      <DigitalForm />
     </main>
   )
 }

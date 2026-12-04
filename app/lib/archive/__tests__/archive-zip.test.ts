@@ -31,8 +31,8 @@ describe("checkZipEntries", () => {
   })
 
   it("rejects a number of copies different from the number of PDFs", () => {
-    expect(checkZipEntries(["a.pdf", "b.pdf"], 3)).toContain(
-      "Specified number of copies : 3, number of PDFs files : 2",
+    expect(checkZipEntries(["a.pdf", "b.pdf"], 3)).toBe(
+      "Expected 3 PDFs (number of copies), found 2 in the ZIP.",
     )
   })
 

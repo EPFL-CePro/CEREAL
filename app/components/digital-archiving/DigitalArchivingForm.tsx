@@ -4,7 +4,6 @@ import { useId, useState } from "react"
 
 import { DocumentTextIcon, TrashIcon } from "@heroicons/react/24/outline"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { type User } from "next-auth"
 import {
   Controller,
   type SubmitHandler,
@@ -31,21 +30,10 @@ import {
 } from "@/app/lib/dates/academic-year"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
 
-interface RegisterProps {
-  user: AppUser
-}
-
-interface AppUser extends User {
-  isAdmin?: boolean
-  sciper: string
-}
-
 interface ArchiveUploadResult {
-  fileName: string
   destination: string
   numberOfPdfs: number
   durationMs: number
-  durationSeconds: number
   permissionsGranted: boolean
   warning?: string
 }
@@ -68,7 +56,7 @@ function formatBytes(size: number) {
   return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[unitIndex]}`
 }
 
-export default function DigitalArchivingForm({ user }: RegisterProps) {
+export default function DigitalArchivingForm() {
   const currentAcademicYear = getCurrentAcademicYear()
   const academicYears = getAcademicYearOptions("2024-2025", currentAcademicYear)
   const {
@@ -105,7 +93,6 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
         headers: {
           "Content-Type": "application/zip",
           "X-Archive-Name": encodeURIComponent(data.file.name),
-          "X-Requested-By": user.sciper,
         },
         body: data.file,
       })
@@ -320,7 +307,7 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
               title="Your exam has been archived, no more action needed"
             >
               <p>
-                Time taken: {result.durationSeconds.toFixed(2)} s (
+                Time taken: {(result.durationMs / 1000).toFixed(2)} s (
                 {result.durationMs} ms)
               </p>
               <p>{result.numberOfPdfs} PDFs</p>

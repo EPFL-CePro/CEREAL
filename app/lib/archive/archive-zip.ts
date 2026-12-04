@@ -80,7 +80,7 @@ export function checkZipEntries(
 
   const pdfs = entries.filter(isArchivedPdf)
   if (pdfs.length !== numberCopies) {
-    return `The number of copies must be equal to the number of PDFs files inside the ZIP. Specified number of copies : ${numberCopies}, number of PDFs files : ${pdfs.length}`
+    return `Expected ${numberCopies} PDFs (number of copies), found ${pdfs.length} in the ZIP.`
   }
 
   // Extracted flat: same names would overwrite each other
