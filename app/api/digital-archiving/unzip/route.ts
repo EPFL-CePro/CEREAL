@@ -9,10 +9,11 @@ import { promisify } from "util"
 
 import { type NextRequest, NextResponse } from "next/server"
 
+import { z } from "zod"
+
 import {
   courseArchivePath,
   describeArchiveError,
-  isSafePathSegment,
   uploadFolderName,
 } from "@/app/lib/archive/archive-folders"
 import {
@@ -24,6 +25,7 @@ import {
   IGNORED_ENTRIES,
   listZipEntries,
 } from "@/app/lib/archive/archive-zip"
+import { archiveUploadSchema } from "@/app/lib/archive/schema"
 import { auth } from "@/auth"
 
 import type { ReadableStream } from "stream/web"
@@ -36,66 +38,53 @@ const archiveDir = process.env.ARCHIVE_EXAMS_DIR
 const SERVER_ERROR_MESSAGE =
   "The archive could not be saved because of a server problem. Please contact CePro."
 
+function jsonError(error: string, status: number) {
+  return NextResponse.json({ error }, { status })
+}
+
+// decodeURIComponent throws on a malformed header: undefined makes the schema answer "Invalid ZIP filename."
+function decodeHeader(value: string | null) {
+  try {
+    return decodeURIComponent(value ?? "")
+  } catch {
+    return undefined
+  }
+}
+
 // Archive tree: CODE_PREFIX/ACADEMIC_YEAR/CODE_GROUP/COURSE_CODE/UPLOAD_TIMESTAMP (missing folders are created)
 // Each upload is extracted flat inside its own timestamped folder: the previous archives of the course are never touched
 export async function POST(req: NextRequest) {
   const session = await auth()
+  if (!session?.user) return jsonError("Unauthorized", 401)
+  if (!archiveDir) return jsonError("ARCHIVE_EXAMS_DIR is not set", 500)
+  if (!req.body) return jsonError("Missing ZIP file", 400)
 
-  if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  }
-
-  if (!archiveDir) {
+  // Validate user input
+  const parsed = archiveUploadSchema.safeParse({
+    fileName: decodeHeader(req.headers.get("x-archive-name")),
+    ...Object.fromEntries(req.nextUrl.searchParams),
+  })
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: "ARCHIVE_EXAMS_DIR is not set in environment variables" },
-      { status: 500 },
-    )
-  }
-
-  if (!req.body) {
-    return NextResponse.json({ error: "Missing ZIP file" }, { status: 400 })
-  }
-
-  let fileName: string
-  try {
-    fileName = decodeURIComponent(req.headers.get("x-archive-name") ?? "")
-  } catch {
-    return NextResponse.json({ error: "Invalid ZIP filename" }, { status: 400 })
-  }
-
-  if (!fileName.toLowerCase().endsWith(".zip")) {
-    return NextResponse.json(
-      { error: "The uploaded file must be a ZIP" },
+      {
+        success: false,
+        error: "Please check the form for errors.",
+        fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      },
       { status: 400 },
     )
   }
+  const { fileName, numberCopies, academicYear, courseCode } = parsed.data
 
-  const params = req.nextUrl.searchParams
-  const numberCopies = Number(params.get("numberCopies"))
-  const academicYear = params.get("academicYear") ?? ""
-  const courseCode = params.get("courseCode") ?? ""
-
-  if (!Number.isInteger(numberCopies) || numberCopies <= 0) {
-    return NextResponse.json(
-      { error: "Specify a `numberCopies` param (ex. 300)" },
-      { status: 400 },
-    )
-  }
-
-  // These params are used to build the destination path, so their format is strictly checked
-  if (!/^\d{4}-\d{4}$/.test(academicYear)) {
-    return NextResponse.json(
-      { error: "Missing or invalid `academicYear` param (ex. 2025-2026)" },
-      { status: 400 },
-    )
-  }
-
-  const coursePath = isSafePathSegment(courseCode)
-    ? courseArchivePath(academicYear, courseCode)
-    : null
+  // The course code must belong to a known prefix of the archive tree
+  const coursePath = courseArchivePath(academicYear, courseCode)
   if (!coursePath) {
     return NextResponse.json(
-      { error: "Missing or invalid `courseCode` param (ex. CS-433)" },
+      {
+        success: false,
+        error: "Please check the form for errors.",
+        fieldErrors: { courseCode: ["This course cannot be archived."] },
+      },
       { status: 400 },
     )
   }
