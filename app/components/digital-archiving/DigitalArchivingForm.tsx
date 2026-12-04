@@ -3,6 +3,7 @@
 import { useId, useState } from "react"
 
 import { DocumentTextIcon, TrashIcon } from "@heroicons/react/24/outline"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { type User } from "next-auth"
 import {
   Controller,
@@ -10,9 +11,9 @@ import {
   useForm,
   useWatch,
 } from "react-hook-form"
-import { toast } from "sonner"
 
 import ChoiceCards from "@/app/components/forms/ChoiceCards"
+import { FieldError } from "@/app/components/forms/FieldError"
 import FileDropzone from "@/app/components/forms/FileDropZone"
 import FormSection from "@/app/components/forms/FormSection"
 import NumberInput from "@/app/components/forms/NumberInput"
@@ -21,11 +22,14 @@ import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
 import Callout from "@/app/components/ui/Callout"
 import { PAPERS_MANAGEMENT_MESSAGES } from "@/app/lib/archive/archive-papers-management"
 import {
+  type DigitalArchive,
+  digitalArchiveSchema,
+} from "@/app/lib/archive/schema"
+import {
   getAcademicYearOptions,
   getCurrentAcademicYear,
 } from "@/app/lib/dates/academic-year"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
-import { type DigitalArchiveInputs } from "@/types/digitalArchiveInputs"
 
 interface RegisterProps {
   user: AppUser
@@ -67,102 +71,64 @@ function formatBytes(size: number) {
 export default function DigitalArchivingForm({ user }: RegisterProps) {
   const currentAcademicYear = getCurrentAcademicYear()
   const academicYears = getAcademicYearOptions("2024-2025", currentAcademicYear)
-  const { handleSubmit, control, register, reset } =
-    useForm<DigitalArchiveInputs>({
-      defaultValues: { academicYear: currentAcademicYear },
-    })
+  const {
+    handleSubmit,
+    control,
+    register,
+    reset,
+    formState: { errors },
+  } = useForm<DigitalArchive>({
+    resolver: zodResolver(digitalArchiveSchema),
+    defaultValues: { academicYear: currentAcademicYear },
+  })
   const selectedAcademicYear = useWatch({ control, name: "academicYear" })
   const academicYearId = useId()
 
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [result, setResult] = useState<ArchiveUploadResult | null>(null)
-  const [hasServerError, setHasServerError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const showError = (title: string, message: string) =>
-    toast.error(title, { description: message })
-
-  const onSubmit: SubmitHandler<DigitalArchiveInputs> = async (data) => {
+  const onSubmit: SubmitHandler<DigitalArchive> = async (data) => {
     setResult(null)
-    setHasServerError(false)
-
-    const courseCode = data.course?.exam.code
-    if (!courseCode) {
-      showError("Form error", "Select an exam.")
-      return
-    }
-
-    if (!data.numberCopies) {
-      showError(
-        "Form error",
-        "Specify a number of copies. It has to be the same number as the number of PDFs in the ZIP file.",
-      )
-      return
-    }
-
-    if (!selectedFile) {
-      showError("Form error", "Upload a ZIP file.")
-      return
-    }
-
-    if (!selectedFile.name.toLowerCase().endsWith(".zip")) {
-      showError("Form error", "The selected document has to be a .zip file.")
-      return
-    }
-
-    if (!data.papersManagement) {
-      showError("Form error", "Please choose a papers management method.")
-      return
-    }
-
+    setError(null)
     setIsUploading(true)
     try {
       const params = new URLSearchParams({
         numberCopies: String(data.numberCopies),
         academicYear: data.academicYear,
-        courseCode,
-        courseTitle: data.course?.exam.title ?? "",
+        courseCode: data.course.exam.code,
+        courseTitle: data.course.exam.title,
         papersManagement: data.papersManagement,
       })
       const response = await fetch(`/api/digital-archiving/unzip?${params}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/zip",
-          "X-Archive-Name": encodeURIComponent(selectedFile.name),
+          "X-Archive-Name": encodeURIComponent(data.file.name),
           "X-Requested-By": user.sciper,
         },
-        body: selectedFile,
+        body: data.file,
       })
       // The body may not be JSON (ex. proxy error page)
       const payload = await response.json().catch(() => null)
 
       if (response.status >= 500) {
-        setHasServerError(true)
+        setError(
+          "The archive could not be saved because of a server problem. Please contact CePro.",
+        )
         return
       }
       if (!response.ok) {
-        showError(
-          "Archiving Error",
-          payload?.error ?? "The archive could not be saved.",
-        )
+        setError(payload?.error ?? "The archive could not be saved.")
         return
       }
 
       const uploadResult = payload as ArchiveUploadResult
       setResult(uploadResult)
-      setSelectedFile(null)
-      if (uploadResult.warning) {
-        toast.warning("Archiving Successful", {
-          description: uploadResult.warning,
-          duration: 10000,
-        })
-      }
-
       reset()
     } catch {
       // HTTP errors are handled above: a network error lands here
-      showError(
-        "Archiving Error",
+      setError(
         "The archive could not be sent. Check your connection and try again.",
       )
     } finally {
@@ -174,7 +140,10 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
     <div className="flex flex-col items-center m-4 sm:m-24">
       <form
         className="flex flex-col gap-4 w-full max-w-3xl"
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(onSubmit, () => {
+          setResult(null)
+          setError("Please check the form for errors.")
+        })}
         onKeyDown={preventEnterSubmit}
         encType="multipart/form-data"
       >
@@ -192,8 +161,7 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
           <ul className="mt-2 list-disc pl-4 flex flex-col gap-2">
             <li>
               <span className="font-medium">General requirements:</span> exam
-              papers must be complete, legible, and available in digital
-              format.
+              papers must be complete, legible, and available in digital format.
             </li>
             <li>
               <span className="font-medium">File format:</span> a ZIP file,
@@ -201,8 +169,8 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
               ZIP).
             </li>
             <li>
-              <span className="font-medium">Scan quality:</span> PDFs must be
-              of sufficient quality to be readable and archivable.
+              <span className="font-medium">Scan quality:</span> PDFs must be of
+              sufficient quality to be readable and archivable.
             </li>
             <li>
               <span className="font-medium">PDF quality and compression:</span>{" "}
@@ -255,6 +223,7 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
             instanceId={1}
             academicYear={selectedAcademicYear}
           />
+          <FieldError message={errors.course?.message} />
         </FormSection>
 
         <FormSection number={2} title="Exam papers">
@@ -272,49 +241,58 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
               />
             )}
           />
+          <FieldError message={errors.numberCopies?.message} />
 
           <div className="flex flex-col gap-3">
             <h2>
               ZIP file <RedAsterisk />
             </h2>
-            {selectedFile ? (
-              <div className="flex items-center justify-between gap-3 rounded-md border border-slate-300 bg-white p-3 shadow-sm">
-                <div className="flex min-w-0 items-center gap-3">
-                  <DocumentTextIcon
-                    className="size-6 shrink-0 text-red-500"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0 text-sm">
-                    <div className="truncate font-medium">
-                      {selectedFile.name}
+            <Controller
+              name="file"
+              control={control}
+              render={({ field }) =>
+                field.value ? (
+                  <div className="flex items-center justify-between gap-3 rounded-md border border-slate-300 bg-white p-3 shadow-sm">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <DocumentTextIcon
+                        className="size-6 shrink-0 text-red-500"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 text-sm">
+                        <div className="truncate font-medium">
+                          {field.value.name}
+                        </div>
+                        <div className="text-slate-500">
+                          {formatBytes(field.value.size)}
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-slate-500">
-                      {formatBytes(selectedFile.size)}
-                    </div>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${field.value.name}`}
+                      className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      disabled={isUploading}
+                      onClick={() => field.onChange(null)}
+                    >
+                      <TrashIcon className="size-4" aria-hidden="true" />
+                      Remove
+                    </button>
                   </div>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`Remove ${selectedFile.name}`}
-                  className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
-                  disabled={isUploading}
-                  onClick={() => setSelectedFile(null)}
-                >
-                  <TrashIcon className="size-4" aria-hidden="true" />
-                  Remove
-                </button>
-              </div>
-            ) : (
-              <FileDropzone
-                multiple={false}
-                accept=".zip,application/zip,application/x-zip-compressed"
-                disabled={isUploading}
-                onFiles={(files) => {
-                  setResult(null)
-                  setSelectedFile(files[0] ?? null)
-                }}
-              />
-            )}
+                ) : (
+                  <FileDropzone
+                    multiple={false}
+                    accept=".zip,application/zip,application/x-zip-compressed"
+                    disabled={isUploading}
+                    onFiles={(files) => {
+                      setResult(null)
+                      setError(null)
+                      field.onChange(files[0] ?? null)
+                    }}
+                  />
+                )
+              }
+            />
+            <FieldError message={errors.file?.message} />
           </div>
         </FormSection>
 
@@ -334,6 +312,7 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
               />
             )}
           />
+          <FieldError message={errors.papersManagement?.message} />
 
           {result && (
             <Callout
@@ -358,10 +337,13 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
             </Callout>
           )}
 
-          {hasServerError && (
+          {result?.warning && (
+            <Callout type="warning">{result.warning}</Callout>
+          )}
+
+          {error && (
             <Callout type="error" title="Your exam has not been archived">
-              The archive could not be saved because of a server problem. Please
-              contact CePro.
+              {error}
             </Callout>
           )}
 
