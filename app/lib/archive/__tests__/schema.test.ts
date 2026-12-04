@@ -84,6 +84,25 @@ describe("digitalArchiveSchema", () => {
     )
   })
 
+  it.each(["2025/2026", "../2025-2026", "2025"])(
+    "rejects the academic year %s, used in the NAS path",
+    (academicYear) => {
+      expect(errorAt({ ...validInput, academicYear }, "academicYear")).toBe(
+        "Invalid academic year (ex. 2025-2026).",
+      )
+    },
+  )
+
+  // The route reads Number(param): 0 if missing, NaN if not a number
+  it.each([0, Number.NaN, 1.5, -3])(
+    "rejects %s copies",
+    (numberCopies) => {
+      expect(errorAt({ ...validInput, numberCopies }, "numberCopies")).toBe(
+        "Please enter the number of copies (ex. 300).",
+      )
+    },
+  )
+
   it("rejects an unknown papers management", () => {
     expect(
       errorAt({ ...validInput, papersManagement: "foo" }, "papersManagement"),
