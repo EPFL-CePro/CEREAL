@@ -1,6 +1,11 @@
 import { z } from "zod"
 
-import { isSafePathSegment } from "@/app/lib/archive/archive-folders"
+// A single folder name, that cannot escape its parent folder
+export function isSafePathSegment(segment: string): boolean {
+  return (
+    segment.length > 0 && !segment.startsWith(".") && !/[\\/\0]/.test(segment)
+  )
+}
 
 export const archiveUploadSchema = z.object({
   fileName: z
