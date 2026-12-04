@@ -25,7 +25,7 @@ import {
   listZipSymlinks,
   saveZip,
 } from "@/app/lib/archive/archive-zip"
-import { archiveUploadSchema } from "@/app/lib/archive/schema"
+import { digitalArchiveUploadSchema } from "@/app/lib/archive/schema"
 import { auth } from "@/auth"
 
 export const runtime = "nodejs"
@@ -61,24 +61,27 @@ export async function POST(req: NextRequest) {
   if (!req.body) return jsonError("Missing ZIP file", 400)
 
   // 2. Validate the form
-  const parsed = archiveUploadSchema.safeParse({
+  const params = req.nextUrl.searchParams
+  const parsed = digitalArchiveUploadSchema.safeParse({
+    academicYear: params.get("academicYear"),
+    course: {
+      exam: {
+        code: params.get("courseCode"),
+        title: params.get("courseTitle"),
+      },
+    },
+    numberCopies: Number(params.get("numberCopies")),
+    papersManagement: params.get("papersManagement"),
     fileName: decodeHeader(req.headers.get("x-archive-name")),
-    ...Object.fromEntries(req.nextUrl.searchParams),
   })
   if (!parsed.success)
     return invalidForm(z.flattenError(parsed.error).fieldErrors)
-  const {
-    fileName,
-    numberCopies,
-    academicYear,
-    courseCode,
-    courseTitle,
-    papersManagement,
-  } = parsed.data
+  const { fileName, numberCopies, academicYear, papersManagement } = parsed.data
+  const { code: courseCode, title: courseTitle } = parsed.data.course.exam
 
   const coursePath = courseArchivePath(academicYear, courseCode)
   if (!coursePath)
-    return invalidForm({ courseCode: ["This course cannot be archived."] })
+    return invalidForm({ course: ["This course cannot be archived."] })
 
   // 3. Prepare the paths
   const courseDir = path.join(archiveDir, coursePath)
