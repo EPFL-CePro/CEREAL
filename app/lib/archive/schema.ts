@@ -1,5 +1,10 @@
 import { z } from "zod"
 
+import {
+  PAPERS_MANAGEMENT_MESSAGES,
+  type PapersManagement,
+} from "@/app/lib/archive/archive-papers-management"
+
 // A folder name that cannot escape its parent
 export function isSafePathSegment(segment: string): boolean {
   return (
@@ -25,6 +30,17 @@ export const archiveUploadSchema = z.object({
   courseCode: z
     .string("Please select a course.")
     .refine(isSafePathSegment, "Invalid course code (ex. CS-433)."),
+  courseTitle: z
+    .string("Please select a course.")
+    .trim()
+    .min(1, "Please select a course."),
+  papersManagement: z.enum(
+    Object.keys(PAPERS_MANAGEMENT_MESSAGES) as [
+      PapersManagement,
+      ...PapersManagement[],
+    ],
+    "Please choose a papers management method.",
+  ),
 })
 
 export type ArchiveUpload = z.infer<typeof archiveUploadSchema>
