@@ -1,4 +1,5 @@
 import "server-only"
+import { mkdir, rmdir, rm } from "fs/promises"
 import path from "path"
 
 // Archive tree: CODE_PREFIX/ACADEMIC_YEAR/CODE_GROUP/COURSE_CODE (ex. CS/2025-2026/CS-4XX/CS-433)
@@ -17,13 +18,6 @@ export function courseArchivePath(
     academicYear,
     `${codePrefix}-${firstChar}XX`,
     courseCode,
-  )
-}
-
-// A single folder name, that cannot escape its parent folder
-export function isSafePathSegment(segment: string): boolean {
-  return (
-    segment.length > 0 && !segment.startsWith(".") && !/[\\/\0]/.test(segment)
   )
 }
 
@@ -56,4 +50,51 @@ export function describeArchiveError(err: unknown): string {
     return "The unzip command is not available"
   }
   return err instanceof Error ? err.message : String(err)
+}
+
+// Creates the missing folders of the course path and returns them, deepest first
+// (mkdir returns the first folder it had to create: the created folders are this one and its children)
+export async function createCourseDir(courseDir: string) {
+  const createdDirs: string[] = []
+  const firstCreatedDir = await mkdir(courseDir, { recursive: true })
+  if (firstCreatedDir) {
+    for (let dir = courseDir; ; dir = path.dirname(dir)) {
+      createdDirs.push(dir)
+      if (dir === firstCreatedDir) break
+    }
+  }
+  return createdDirs
+}
+
+// Returns null if the folder already exists: another upload of the same course in the same second.
+// Not recursive, so that two simultaneous uploads cannot extract into the same folder
+export async function createUploadDir(courseDir: string, date: Date) {
+  const uploadDir = path.join(courseDir, uploadFolderName(date))
+  try {
+    await mkdir(uploadDir)
+    return uploadDir
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") return null
+    throw err
+  }
+}
+
+// Removes a partially extracted archive and the empty parent folders created for it
+// (rmdir refuses a folder filled in the meantime by another upload: stop there)
+export async function removeFailedUpload(
+  uploadDir: string | null,
+  createdDirs: string[],
+) {
+  if (uploadDir) {
+    await rm(uploadDir, { recursive: true, force: true }).catch((err) =>
+      console.error(err),
+    )
+  }
+  for (const dir of createdDirs) {
+    const removed = await rmdir(dir).then(
+      () => true,
+      () => false,
+    )
+    if (!removed) break
+  }
 }
