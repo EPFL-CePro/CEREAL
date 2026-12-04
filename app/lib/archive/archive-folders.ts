@@ -2,9 +2,7 @@ import "server-only"
 import { mkdir, rmdir, rm } from "fs/promises"
 import path from "path"
 
-// Archive tree: CODE_PREFIX/ACADEMIC_YEAR/CODE_GROUP/COURSE_CODE (ex. CS/2025-2026/CS-4XX/CS-433)
-
-// CS-433 -> CS/2025-2026/CS-4XX/CS-433, CMS-ADM1 -> CMS/2025-2026/CMS-AXX/CMS-ADM1. Null if the course code has no "-".
+// CS-433 -> CS/2025-2026/CS-4XX/CS-433, null if no "-"
 export function courseArchivePath(
   academicYear: string,
   courseCode: string,
@@ -21,7 +19,7 @@ export function courseArchivePath(
   )
 }
 
-// Swiss time (the container runs in UTC), ex. 2026_10_15_115900
+// Swiss time, ex. 2026_10_15_115900
 export function uploadFolderName(date: Date) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-GB", {
@@ -40,7 +38,7 @@ export function uploadFolderName(date: Date) {
   return `${parts.year}_${parts.month}_${parts.day}_${parts.hour}${parts.minute}${parts.second}`
 }
 
-// Diagnosis of an archiving server error, for the logs (never sent to the user)
+// For the logs only, never sent to the user
 export function describeArchiveError(err: unknown): string {
   const code = (err as NodeJS.ErrnoException | null)?.code
 
@@ -52,8 +50,7 @@ export function describeArchiveError(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
 
-// Creates the missing folders of the course path and returns them, deepest first
-// (mkdir returns the first folder it had to create: the created folders are this one and its children)
+// Returns the created folders, deepest first
 export async function createCourseDir(courseDir: string) {
   const createdDirs: string[] = []
   const firstCreatedDir = await mkdir(courseDir, { recursive: true })
@@ -66,8 +63,7 @@ export async function createCourseDir(courseDir: string) {
   return createdDirs
 }
 
-// Returns null if the folder already exists: another upload of the same course in the same second.
-// Not recursive, so that two simultaneous uploads cannot extract into the same folder
+// Null if another upload of the course took the same second
 export async function createUploadDir(courseDir: string, date: Date) {
   const uploadDir = path.join(courseDir, uploadFolderName(date))
   try {
@@ -79,8 +75,7 @@ export async function createUploadDir(courseDir: string, date: Date) {
   }
 }
 
-// Removes a partially extracted archive and the empty parent folders created for it
-// (rmdir refuses a folder filled in the meantime by another upload: stop there)
+// Removes the upload and its parent folders while they are empty
 export async function removeFailedUpload(
   uploadDir: string | null,
   createdDirs: string[],
