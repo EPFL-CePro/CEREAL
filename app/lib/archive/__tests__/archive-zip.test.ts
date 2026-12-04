@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { checkZipEntries } from "@/app/lib/archive/archive-zip"
+import {
+  checkZipEntries,
+  symlinksFromZipInfo,
+} from "@/app/lib/archive/archive-zip"
 
 describe("checkZipEntries", () => {
   it("accepts a ZIP with one PDF per copy, ignoring folders, macOS metadata and other files", () => {
@@ -37,5 +40,21 @@ describe("checkZipEntries", () => {
     expect(checkZipEntries(["x/a.pdf", "y/a.pdf"], 2)).toBe(
       "Several PDFs are named a.pdf inside the ZIP",
     )
+  })
+})
+
+describe("symlinksFromZipInfo", () => {
+  it("returns the names of the links only", () => {
+    const zipInfo = [
+      "Archive:  t.zip",
+      "Zip file size: 617 bytes, number of entries: 4",
+      "drwxrwxr-x  3.0 unx        0 bx stor 20261204.092043 my dir/",
+      "-rw-rw-r--  3.0 unx        2 tx stor 20261204.092043 my dir/a b.pdf",
+      "lrwxrwxrwx  3.0 unx       11 bx stor 20261204.092043 my dir/link 1.pdf",
+      "-rw-a--     2.0 fat        2 tx defN 20261204.092043 windows.pdf",
+      "4 files, 15 bytes uncompressed, 15 bytes compressed:  0.0%",
+    ].join("\n")
+
+    expect(symlinksFromZipInfo(zipInfo)).toEqual(["my dir/link 1.pdf"])
   })
 })
