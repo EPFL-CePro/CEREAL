@@ -13,6 +13,7 @@ import {
   describeArchiveError,
   removeFailedUpload,
 } from "@/app/lib/archive/archive-folders"
+import { sendArchivingConfirmationEmail } from "@/app/lib/archive/archive-mail"
 import {
   giveToArchiveOwner,
   grantTeachersFullControl,
@@ -66,7 +67,14 @@ export async function POST(req: NextRequest) {
   })
   if (!parsed.success)
     return invalidForm(z.flattenError(parsed.error).fieldErrors)
-  const { fileName, numberCopies, academicYear, courseCode } = parsed.data
+  const {
+    fileName,
+    numberCopies,
+    academicYear,
+    courseCode,
+    courseTitle,
+    papersManagement,
+  } = parsed.data
 
   const coursePath = courseArchivePath(academicYear, courseCode)
   if (!coursePath)
@@ -117,9 +125,37 @@ export async function POST(req: NextRequest) {
       tempDir,
     )
 
-    // 8. Answer
+    // 8. Send the confirmation email (a failure is only a warning)
+    let warning: string | undefined
+    try {
+      await sendArchivingConfirmationEmail({
+        registrantEmail: session.user.email ?? "",
+        courseName: `${courseCode} - ${courseTitle}`,
+        academicYear,
+        pdfsNumber: numberCopies,
+        papersManagement,
+        nasPath: coursePath,
+      })
+    } catch (err) {
+      // The email is CePro's only copy of the papers management choice
+      console.error(
+        "Archiving confirmation email failed",
+        {
+          courseCode,
+          academicYear,
+          user: session.user.email,
+          papersManagement,
+        },
+        err,
+      )
+      warning =
+        "Your exam has been archived, but the confirmation email could not be sent."
+    }
+
+    // 9. Answer
     return NextResponse.json({
       success: true,
+      warning,
       fileName,
       destination: coursePath,
       // Checked equal by checkZipEntries

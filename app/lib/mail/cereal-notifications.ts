@@ -1,10 +1,6 @@
 "use server"
 
 import {
-  formatPapersManagement,
-  type PapersManagement,
-} from "@/app/lib/archive/archive-papers-management"
-import {
   requirePermission,
   requireUser,
 } from "@/app/lib/auth/require-permission"
@@ -18,29 +14,6 @@ import { prisma } from "@/app/lib/prisma"
 
 const isProdEnv =
   process.env.NODE_ENV !== "development" || process.env.MAIL_ENABLED === "true"
-
-// Sent after the upload: the recipient is always the logged-in user (+ CePro in cc)
-export async function sendEmailArchivingConfirmation(archive: {
-  courseName: string
-  academicYear: string
-  pdfsNumber: number
-  papersManagement: PapersManagement
-  nasPath: string
-}) {
-  const user = await requireUser()
-
-  if (!user.email) return
-  if (!isProdEnv) return
-
-  await sendTemplatedMail("archiving_confirmation", {
-    "registrant.email": user.email,
-    courseName: archive.courseName,
-    academicYear: archive.academicYear,
-    pdfsNumber: archive.pdfsNumber,
-    papersManagement: formatPapersManagement(archive.papersManagement),
-    nasPath: archive.nasPath,
-  })
-}
 
 function getAbsenceTreatedTemplateKey(
   isAbsenceAccepted: boolean,

@@ -25,7 +25,6 @@ import {
   getCurrentAcademicYear,
 } from "@/app/lib/dates/academic-year"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
-import { sendEmailArchivingConfirmation } from "@/app/lib/mail/cereal-notifications"
 import { type DigitalArchiveInputs } from "@/types/digitalArchiveInputs"
 
 interface RegisterProps {
@@ -44,6 +43,7 @@ interface ArchiveUploadResult {
   durationMs: number
   durationSeconds: number
   permissionsGranted: boolean
+  warning?: string
 }
 
 const papersManagementOptions = Object.entries(PAPERS_MANAGEMENT_MESSAGES).map(
@@ -121,6 +121,8 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
         numberCopies: String(data.numberCopies),
         academicYear: data.academicYear,
         courseCode,
+        courseTitle: data.course?.exam.title ?? "",
+        papersManagement: data.papersManagement,
       })
       const response = await fetch(`/api/digital-archiving/unzip?${params}`, {
         method: "POST",
@@ -149,19 +151,16 @@ export default function DigitalArchivingForm({ user }: RegisterProps) {
       const uploadResult = payload as ArchiveUploadResult
       setResult(uploadResult)
       setSelectedFile(null)
-
-      await sendEmailArchivingConfirmation({
-        courseName: `${data.course?.exam.code} - ${data.course?.exam.title}`,
-        academicYear: data.academicYear,
-        pdfsNumber: uploadResult.numberOfPdfs,
-        papersManagement: data.papersManagement,
-        nasPath: uploadResult.destination,
-      })
+      if (uploadResult.warning) {
+        toast.warning("Archiving Successful", {
+          description: uploadResult.warning,
+          duration: 10000,
+        })
+      }
 
       reset()
     } catch {
       // HTTP errors are handled above: a network error lands here
-      // TODO - The confirmation email action too, until the route sends the email itself
       showError(
         "Archiving Error",
         "The archive could not be sent. Check your connection and try again.",

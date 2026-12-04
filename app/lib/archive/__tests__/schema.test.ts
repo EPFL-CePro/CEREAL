@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { isSafePathSegment } from "@/app/lib/archive/schema"
+import {
+  archiveUploadSchema,
+  isSafePathSegment,
+} from "@/app/lib/archive/schema"
 
 describe("isSafePathSegment", () => {
   it("accepts a simple folder name", () => {
@@ -22,5 +25,28 @@ describe("isSafePathSegment", () => {
     expect(isSafePathSegment("a/b")).toBe(false)
     expect(isSafePathSegment("a\\b")).toBe(false)
     expect(isSafePathSegment("a\0b")).toBe(false)
+  })
+})
+
+describe("archiveUploadSchema", () => {
+  const valid = {
+    fileName: "exam.zip",
+    numberCopies: "300",
+    academicYear: "2025-2026",
+    courseCode: "CS-433",
+    courseTitle: "Machine learning",
+    papersManagement: "repro_destroy",
+  }
+
+  it("accepts a valid upload", () => {
+    expect(archiveUploadSchema.safeParse(valid).success).toBe(true)
+  })
+
+  it("rejects an unknown papers management", () => {
+    const result = archiveUploadSchema.safeParse({
+      ...valid,
+      papersManagement: "foo",
+    })
+    expect(result.success).toBe(false)
   })
 })
