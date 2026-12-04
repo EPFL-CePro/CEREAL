@@ -40,11 +40,12 @@ export function uploadFolderName(date: Date) {
 
 // For the logs only, never sent to the user
 export function describeArchiveError(err: unknown): string {
-  const code = (err as NodeJS.ErrnoException | null)?.code
+  const { code, syscall } = (err ?? {}) as NodeJS.ErrnoException
 
   if (code === "EROFS") return "The NAS folder is mounted read-only"
   if (code === "EACCES") return "The server cannot write inside the NAS folder"
-  if (err instanceof Error && err.message.includes("ENOENT")) {
+  // Not a missing folder: unzip itself cannot be launched
+  if (code === "ENOENT" && syscall?.startsWith("spawn")) {
     return "The unzip command is not available"
   }
   return err instanceof Error ? err.message : String(err)
