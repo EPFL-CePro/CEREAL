@@ -21,6 +21,7 @@ import {
   checkZipEntries,
   extractPdfs,
   listZipEntries,
+  listZipSymlinks,
   saveZip,
 } from "@/app/lib/archive/archive-zip"
 import { archiveUploadSchema } from "@/app/lib/archive/schema"
@@ -88,6 +89,9 @@ export async function POST(req: NextRequest) {
       numberCopies,
     )
     if (zipError) return jsonError(zipError, 400)
+
+    const [symlink] = await listZipSymlinks(tempZipPath)
+    if (symlink) return jsonError(`The ZIP contains a link: ${symlink}`, 400)
 
     // 5. Create the upload folder
     createdDirs = await createCourseDir(courseDir)

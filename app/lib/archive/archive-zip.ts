@@ -54,6 +54,22 @@ export async function listZipEntries(zipPath: string): Promise<string[]> {
   return stdout.split(/\r?\n/).filter(Boolean)
 }
 
+// Line of `unzip -Z -s -T` for a symlink, ex. "lrwxrwxrwx 3.0 unx 11 bx stor 20261204.092043 a.pdf"
+const SYMLINK_LINE = /^l\S*\s+\S+\s+\S+\s+\d+\s+\S+\s+\S+\s+\d{8}\.\d{6} (.+)$/
+
+export function symlinksFromZipInfo(zipInfo: string): string[] {
+  return zipInfo
+    .split(/\r?\n/)
+    .flatMap((line) => SYMLINK_LINE.exec(line)?.[1] ?? [])
+}
+
+export async function listZipSymlinks(zipPath: string): Promise<string[]> {
+  const { stdout } = await execFileAsync("unzip", ["-Z", "-s", "-T", zipPath], {
+    maxBuffer: UNZIP_MAX_BUFFER,
+  })
+  return symlinksFromZipInfo(stdout)
+}
+
 // Returns the error message, or null if the ZIP is valid
 export function checkZipEntries(
   entries: string[],
@@ -99,7 +115,7 @@ export async function extractPdfs(zipPath: string, destDir: string) {
     { maxBuffer: UNZIP_MAX_BUFFER },
   )
 
-  // Rejects symlinks: chown/chmod would follow them
+  // Safety net after listZipSymlinks: chown/chmod would follow a link
   const extracted = await readdir(destDir, { withFileTypes: true })
   const notAFile = extracted.find((entry) => !entry.isFile())
   if (notAFile)
