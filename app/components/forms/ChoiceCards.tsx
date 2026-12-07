@@ -1,5 +1,6 @@
 import { useId } from "react"
 
+import InfoTooltip from "@/app/components/forms/InfoTooltip"
 import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
 
 interface ChoiceOption {
@@ -11,6 +12,7 @@ interface ChoiceOption {
 
 interface ChoiceCardsProps {
   label: string
+  help?: React.ReactNode
   required?: boolean
   value: string
   options: ChoiceOption[]
@@ -21,6 +23,7 @@ interface ChoiceCardsProps {
 
 export default function ChoiceCards({
   label,
+  help,
   required,
   value,
   options,
@@ -32,8 +35,11 @@ export default function ChoiceCards({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2">
-        {label} {required && <RedAsterisk />}
+      <legend className="mb-2 flex items-center gap-1">
+        <span>
+          {label} {required && <RedAsterisk />}
+        </span>
+        {help && <InfoTooltip label={`Help: ${label}`}>{help}</InfoTooltip>}
       </legend>
       <div
         className={`grid grid-cols-1 gap-3 ${stacked ? "" : "sm:grid-cols-2"}`}

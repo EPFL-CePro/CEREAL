@@ -35,68 +35,6 @@ export default function FilesAndPrintSettings({
           <RedAsterisk />
         </h2>
         {!hideFiles && <FileDropzone onFiles={onFilesChange} accept=".pdf" />}
-        {/* Tooltips section */}
-        {(hideFiles || selectedFiles.length > 0) && (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600">
-            <div className="flex items-center gap-2">
-              <span>How do copies and pages work? </span>
-              <span className="group relative inline-flex h-5 w-5">
-                <button
-                  type="button"
-                  aria-label="Show copies and pages example"
-                  className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-400 text-xs font-semibold leading-none text-slate-700 hover:border-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                >
-                  ?
-                </button>
-                <div className="invisible fixed inset-x-4 top-24 z-20 select-text sm:absolute sm:inset-x-auto sm:top-auto sm:left-1/2 sm:bottom-5 sm:w-96 sm:-translate-x-1/2 rounded-md border border-slate-700 bg-white p-2 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                  <div className="flex flex-col gap-2">
-                    <div>
-                      PDF already containing 120 documents of 20 pages each
-                      (2400-page PDF):
-                      <ul className="pl-4 list-disc">
-                        <li>Requested copies: 120</li>
-                        <li>Pages per document: 20</li>
-                      </ul>
-                    </div>
-                    <div>
-                      PDF containing a single 20-page document:
-                      <ul className="pl-4 list-disc">
-                        <li>Requested copies: 120</li>
-                        <li>Pages per document: 20</li>
-                      </ul>
-                    </div>
-                    <div>
-                      Documents will be automatically separated and
-                      stapled/folded every specified number of pages per
-                      document.
-                    </div>
-                  </div>
-                </div>
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span>Bindings</span>
-              <span className="group relative inline-flex h-5 w-5">
-                <button
-                  type="button"
-                  aria-label="Show bindings example"
-                  className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-400 text-xs font-semibold leading-none text-slate-700 hover:border-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                >
-                  ?
-                </button>
-                <span className="invisible fixed inset-x-4 top-24 z-20 select-text sm:absolute sm:inset-x-auto sm:top-auto sm:left-1/2 sm:bottom-5 sm:w-96 sm:-translate-x-1/2 rounded-md border border-slate-700 bg-white p-2 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/bindings.png"
-                    alt="Bindings example"
-                    className="h-auto w-full rounded"
-                  />
-                </span>
-              </span>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* One card per file, with its own print settings */}
