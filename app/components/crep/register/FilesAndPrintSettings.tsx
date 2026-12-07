@@ -1,6 +1,7 @@
 import { DocumentTextIcon, TrashIcon } from "@heroicons/react/24/outline"
 
 import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
+import { type FileSpecsErrors } from "@/app/lib/crep/file-specs"
 import { type CrepFileSpecs } from "@/types/crepExam"
 
 import { FileSpecsFields } from "./FileSpecsFields"
@@ -10,7 +11,8 @@ interface FilesAndPrintSettingsProps {
   hideFiles: boolean
   selectedFiles: { file: File; specs: CrepFileSpecs }[]
   reservedSpecs: CrepFileSpecs
-  filesError: string | null
+  filesError: string | null // file-level errors only (e.g. no file attached)
+  specsErrors: FileSpecsErrors[] // one entry per file card (index 0 when reserved)
   onFilesChange: (files: File[]) => void
   onRemoveFile: (index: number) => void
   onFileSpecsChange: (index: number, specs: CrepFileSpecs) => void
@@ -22,6 +24,7 @@ export default function FilesAndPrintSettings({
   selectedFiles,
   reservedSpecs,
   filesError,
+  specsErrors,
   onFilesChange,
   onRemoveFile,
   onFileSpecsChange,
@@ -34,7 +37,13 @@ export default function FilesAndPrintSettings({
           {hideFiles ? "Print settings" : "Attach exam file(s) to print"}{" "}
           <RedAsterisk />
         </h2>
-        {!hideFiles && <FileDropzone onFiles={onFilesChange} accept=".pdf" />}
+        {!hideFiles && (
+          <FileDropzone
+            onFiles={onFilesChange}
+            accept=".pdf"
+            error={filesError}
+          />
+        )}
       </div>
 
       {/* One card per file, with its own print settings */}
@@ -78,6 +87,7 @@ export default function FilesAndPrintSettings({
               <FileSpecsFields
                 value={specs}
                 onChange={(nextSpecs) => onFileSpecsChange(index, nextSpecs)}
+                errors={specsErrors[index]}
               />
             </div>
           ))}
@@ -90,11 +100,17 @@ export default function FilesAndPrintSettings({
           <FileSpecsFields
             value={reservedSpecs}
             onChange={onReservedSpecsChange}
+            errors={specsErrors[0]}
           />
         </div>
       )}
 
-      {filesError && <span className="text-red-600">{filesError}</span>}
+      {/* No drop zone to attach it to when files are hidden */}
+      {hideFiles && filesError && (
+        <span role="alert" className="text-red-600">
+          {filesError}
+        </span>
+      )}
     </>
   )
 }

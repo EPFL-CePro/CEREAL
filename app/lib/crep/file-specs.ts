@@ -32,7 +32,8 @@ const isValidA3PageCount = (format: string, pages: number) =>
   format !== "A3" || pages % A3_PAGE_MULTIPLE === 0
 
 // Generic Validation
-const positiveInt = (message: string) => z.coerce.number<number>().int().min(1, message)
+const positiveInt = (message: string) =>
+  z.coerce.number<number>().int().min(1, message)
 
 export const fileSpecsSchema = z
   .object({
@@ -70,6 +71,8 @@ export function pickFileSpecs(file: CrepFileSpecs): CrepFileSpecs {
     need_scan: Boolean(file.need_scan),
   }
 }
+
+export type FileSpecsErrors = Partial<Record<keyof CrepFileSpecs, string>>
 
 export function validateFileSpecs(specs: CrepFileSpecs): string | null {
   const result = fileSpecsSchema.safeParse(specs)

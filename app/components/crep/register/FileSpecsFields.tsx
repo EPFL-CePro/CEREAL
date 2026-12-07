@@ -1,22 +1,26 @@
 "use client"
+
 // Print settings of one file of a print request (copies, pages, print side, bindings, color, scan)
+import Image from "next/image"
+
 import {
   BookOpenIcon,
   ArrowPathIcon,
   DocumentIcon,
   DocumentTextIcon,
-  ExclamationTriangleIcon,
   SwatchIcon,
 } from "@heroicons/react/24/outline"
 
 import NumberInput from "@/app/components/forms/NumberInput"
 import {
+  type FileSpecsErrors,
   paperColors,
   paperFormats,
   printSides,
 } from "@/app/lib/crep/file-specs"
 import { type CrepFileSpecs } from "@/types/crepExam"
 
+import bindings from "./bindings.png"
 import Checkbox from "../../forms/Checkbox"
 import ChoiceCards from "../../forms/ChoiceCards"
 
@@ -42,23 +46,25 @@ const bindingUi: Record<
 
 const copiesHelp = (
   <div className="space-y-2">
-    <p>How many exams to print, usually one per student.</p>
+    <p>How many copies of this document to print, e.g. one per student.</p>
     <p>
-      Enter the same number whether your PDF has one exam or all of them
-      already merged.
+      Enter the same number whether your PDF has one copy of the document or all
+      copies already merged.
     </p>
   </div>
 )
 
 const pagesHelp = (
   <div className="space-y-2">
-    <p>The pages in <strong>one</strong> exam, not the whole PDF.</p>
-    <p>Example: 120 exams of 20 pages each.</p>
+    <p>
+      The pages in <strong>one</strong> copy of the document, not the whole PDF.
+    </p>
+    <p>Example: 120 copies of a 20-page document.</p>
     <ul className="list-disc space-y-1 pl-4">
-      <li>PDF with one exam (20 pages) → 20</li>
-      <li>PDF with all exams merged (2,400 pages) → 20</li>
+      <li>PDF with one copy (20 pages) → 20</li>
+      <li>PDF with all copies merged (2,400 pages) → 20</li>
     </ul>
-    <p>We split the print at this page count and staple or fold each exam.</p>
+    <p>We split the print at this page count and staple or fold each copy.</p>
   </div>
 )
 
@@ -78,12 +84,14 @@ const paperColorUi: Record<
 interface FileSpecsFieldsProps {
   value: CrepFileSpecs
   onChange?: (specs: CrepFileSpecs) => void
+  errors?: FileSpecsErrors
   disabled?: boolean
 }
 
 export function FileSpecsFields({
   value,
   onChange,
+  errors = {},
   disabled = false,
 }: FileSpecsFieldsProps) {
   function update<K extends keyof CrepFileSpecs>(
@@ -93,49 +101,40 @@ export function FileSpecsFields({
     onChange?.({ ...value, [key]: fieldValue })
   }
 
-  const showPagesWarning =
-    Number(value.exam_pages) > PAGES_WARNING_THRESHOLD
+  const showPagesWarning = Number(value.exam_pages) > PAGES_WARNING_THRESHOLD
 
   return (
     <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 accent-red-500 p-4 bg-gray-50 rounded-xl border border-gray-200">
       <h3 className="col-span-full font-semibold">Print settings</h3>
+
       <NumberInput
         label="Number of copies"
+        error={errors.exam_students}
         help={copiesHelp}
         min={1}
         disabled={disabled}
         value={value.exam_students || ""}
         onChange={(copies) => update("exam_students", copies)}
       />
-      <div className="flex flex-col gap-2">
-        <NumberInput
-          label="Pages per document"
-          help={pagesHelp}
-          min={1}
-          disabled={disabled}
-          value={value.exam_pages || ""}
-          onChange={(pages) => update("exam_pages", pages)}
-        />
-        {showPagesWarning && (
-          <p
-            role="alert"
-            className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800"
-          >
-            <ExclamationTriangleIcon
-              className="size-4 shrink-0"
-              aria-hidden="true"
-            />
 
-          <span>
-            Enter the pages of one exam, not the whole file. If your exam really has{" "}
-            {value.exam_pages} pages, ignore this.
-          </span>
-          </p>
-        )}
-      </div>
+      <NumberInput
+        label="Pages per document"
+        error={errors.exam_pages}
+        help={pagesHelp}
+        warning={
+          showPagesWarning &&
+          `Enter the pages of one copy, not the whole file. If your document really has ${value.exam_pages} pages, ignore this.`
+        }
+        min={1}
+        disabled={disabled}
+        value={value.exam_pages || ""}
+        onChange={(pages) => update("exam_pages", pages)}
+      />
+
       <div className="col-span-full">
         <ChoiceCards
           label="Print"
+          error={errors.print}
           disabled={disabled}
           value={value.print}
           options={printSides.map((side) => ({
@@ -145,13 +144,15 @@ export function FileSpecsFields({
           onChange={(print) => update("print", print)}
         />
       </div>
+
       <div className="col-span-full">
         <ChoiceCards
           label="Bindings"
+          error={errors.paper_format}
           help={
-            <img
-              src="/bindings.png"
-              alt="Bindings example"
+            <Image
+              src={bindings}
+              alt="Bindings options"
               className="h-auto w-full rounded"
             />
           }
@@ -167,6 +168,7 @@ export function FileSpecsFields({
       <div className="col-span-full">
         <ChoiceCards
           label="Paper color"
+          error={errors.paper_color}
           disabled={disabled}
           value={value.paper_color}
           options={paperColors.map((color) => ({
@@ -182,6 +184,7 @@ export function FileSpecsFields({
           description="The CEPRO scans the papers after the exam and sends you the files."
           checked={value.need_scan}
           onChange={(checked) => update("need_scan", checked)}
+          disabled={disabled}
         />
       </div>
     </div>

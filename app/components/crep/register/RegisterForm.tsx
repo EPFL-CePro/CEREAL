@@ -10,11 +10,10 @@ import { toast } from "sonner"
 import FilesAndPrintSettings from "@/app/components/crep/register/FilesAndPrintSettings"
 import Checkbox from "@/app/components/forms/Checkbox"
 import DateInput from "@/app/components/forms/DateInput"
-import { FieldError } from "@/app/components/forms/FieldError"
 import Callout from "@/app/components/ui/Callout"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import { type RegisteredStatus } from "@/app/lib/crep/exam-status"
-import { defaultFileSpecs } from "@/app/lib/crep/file-specs"
+import { defaultFileSpecs, type FileSpecsErrors } from "@/app/lib/crep/file-specs"
 import { countPdfPages } from "@/app/lib/crep/pdf-pages"
 import { limitTextToLines } from "@/app/lib/crep/remark-lines"
 import {
@@ -32,6 +31,7 @@ import { type CrepFileSpecs } from "@/types/crepExam"
 import FormSection from "../../forms/FormSection"
 import ReactSelect from "../../forms/ReactSelect"
 import { RedAsterisk } from "../../forms/RedAsterisk"
+import TextInput from "../../forms/TextInput"
 
 interface RegisterProps {
   user: AppUser
@@ -123,7 +123,7 @@ export default function RegisterForm({ user }: RegisterProps) {
   }
 
   const handleFileSpecsChange = (index: number, specs: CrepFileSpecs) => {
-    clearErrors("files")
+    clearErrors(`files.${index}.specs`)
     setSelectedFiles((prev) =>
       prev.map((selected, i) =>
         i === index ? { ...selected, specs } : selected,
@@ -139,21 +139,20 @@ export default function RegisterForm({ user }: RegisterProps) {
     )
   }
 
-  // First print settings error of the files, prefixed by the file name
+  // Print settings errors of each file card, from the zod schema (same order as `files`)
   const fileErrors = Array.isArray(errors.files) ? errors.files : []
-  const fileErrorIndex = fileErrors.findIndex((error) => error?.specs)
-  const fileSpecsErrors = fileErrors[fileErrorIndex]?.specs
-  const fileSpecsError =
-    fileSpecsErrors?.exam_students?.message ??
-    fileSpecsErrors?.exam_pages?.message
-  // A reserved exam has no file yet: only the print settings error is shown
-  const fileSpecsErrorMessage =
-    fileSpecsError && !hideFiles && selectedFiles[fileErrorIndex]
-      ? `${selectedFiles[fileErrorIndex].file.name} : ${fileSpecsError}`
-      : fileSpecsError
-  const filesErrorMessage =
-    filesError ?? errors.files?.message ?? fileSpecsErrorMessage
-
+  const specsErrors: FileSpecsErrors[] = fileErrors.map((fileError) => {
+    const specs = fileError?.specs
+    return {
+      exam_students: specs?.exam_students?.message,
+      exam_pages: specs?.exam_pages?.message,
+      paper_format: specs?.paper_format?.message,
+      paper_color: specs?.paper_color?.message,
+      print: specs?.print?.message,
+    }
+  })
+  // File-level errors only (duplicate name, no file...); print settings errors are on their inputs
+  const filesErrorMessage = filesError ?? errors.files?.message ?? null
   const onSubmit: SubmitHandler<CrepSubscription> = async (data) => {
     if (isDeliveryTooSoon(data.desiredDeliveryDate)) {
       const confirmed = await confirm(
@@ -267,13 +266,13 @@ export default function RegisterForm({ user }: RegisterProps) {
             required
             control={control}
             label="Select your exam"
+            error={errors.course?.message}
             placeholder="Select course..."
             name={"course"}
             isMultiChoice={false}
             containCourses={true}
             instanceId={1}
           />
-          <FieldError message={errors.course?.message} />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <DateInput
               label="Exam Date"
@@ -315,42 +314,42 @@ export default function RegisterForm({ user }: RegisterProps) {
             hideFiles={hideFiles}
             selectedFiles={selectedFiles}
             reservedSpecs={reservedSpecs}
-            filesError={filesErrorMessage || null}
+            filesError={filesErrorMessage}
+            specsErrors={specsErrors}
             onFilesChange={handleFilesChange}
             onRemoveFile={handleRemoveFile}
             onFileSpecsChange={handleFileSpecsChange}
             onReservedSpecsChange={(specs) => {
               setReservedSpecs(specs)
-              clearErrors("files")
+              clearErrors("files.0.specs")
             }}
           />
         </FormSection>
         <FormSection number={3} title="Billing and pickup">
-          <label htmlFor="financial-center">
-            Financial Center <RedAsterisk />
-          </label>
           <Callout type="info">
             Contact your administration if you dont know your financial center.
           </Callout>
-          <input
-            id="financial-center"
-            className="mb-2 p-2 border rounded-md accent-red-500 border-slate-300"
-            type="text"
+
+          <TextInput
+            required
+            label="Financial Center"
+            error={errors.financialCenter?.message}
             placeholder="1234"
             maxLength={8}
-            {...register("financialCenter")}
+            registration={register("financialCenter")}
           />
-          <FieldError message={errors.financialCenter?.message} />
+
           <ReactSelect
             required
-            control={control}
             label="Contact"
+            error={errors.contact?.message}
+            control={control}
             placeholder="Select contact..."
             name={"contact"}
             isMultiChoice={false}
             instanceId={2}
           />
-          <FieldError message={errors.contact?.message} />
+          
           <Callout type="warning">
             Only the persons that will be selected here will be authorized to
             come pick up the exam at the Repro.
@@ -364,18 +363,16 @@ export default function RegisterForm({ user }: RegisterProps) {
           <ReactSelect
             control={control}
             label="Authorized persons"
-            placeholder="Select authorized persons..."
-            name={"authorizedPersons"}
-            isMultiChoice={true}
-            instanceId={3}
-          />
-          <FieldError
-            message={
+            error={
               errors.authorizedPersons?.message ??
               (Array.isArray(errors.authorizedPersons)
                 ? errors.authorizedPersons.find(Boolean)?.message
                 : undefined)
             }
+            placeholder="Select authorized persons..."
+            name={"authorizedPersons"}
+            isMultiChoice={true}
+            instanceId={3}
           />
           <label>Additional remarks</label>
           <textarea
