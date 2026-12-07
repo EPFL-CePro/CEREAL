@@ -1,14 +1,20 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useState } from "react"
 
 import { ArrowUpTrayIcon } from "@heroicons/react/24/outline"
 
-interface FileDropzoneProps {
+import FieldBase, {
+  type FieldProps,
+  type FieldStatus,
+  statusClasses,
+} from "@/app/components/forms/primitives/FieldBase"
+
+interface FileDropzoneProps extends Omit<FieldProps, "label"> {
+  label?: string // optional: the drop zone has its own visible text
   onFiles: (files: File[]) => void
   multiple?: boolean
   accept?: string // (ex: ".pdf,image/*")
-  disabled?: boolean
 }
 
 function isAccepted(file: File, accept?: string): boolean {
@@ -24,13 +30,25 @@ function isAccepted(file: File, accept?: string): boolean {
   })
 }
 
+function zoneClasses(
+  disabled: boolean,
+  isDragging: boolean,
+  status: FieldStatus,
+): string {
+  if (disabled)
+    return "cursor-not-allowed opacity-50 border-slate-300 bg-slate-50"
+  if (isDragging) return "cursor-pointer border-red-500 bg-red-50"
+  if (status !== "default") return `cursor-pointer ${statusClasses[status]}`
+  return "cursor-pointer border-slate-300 bg-white hover:bg-slate-50"
+}
+
 export default function FileDropzone({
   onFiles,
   multiple = true,
   accept,
   disabled = false,
+  ...fieldProps
 }: FileDropzoneProps) {
-  const id = useId()
   const [isDragging, setIsDragging] = useState(false)
 
   const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
@@ -52,36 +70,44 @@ export default function FileDropzone({
   }
 
   return (
-    <label
-      htmlFor={id}
-      className={`flex flex-col items-center gap-1 px-4 py-6 border-2 border-dashed rounded-md text-center transition has-focus-visible:ring-2 has-focus-visible:ring-red-500 ${disabled ? "cursor-not-allowed opacity-50 border-slate-300 bg-slate-50" : isDragging ? "cursor-pointer border-red-500 bg-red-50" : "cursor-pointer border-slate-300 bg-white hover:bg-slate-50"}`}
-      onDragOver={(e) => {
-        e.preventDefault()
-        if (!disabled) setIsDragging(true)
-      }}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-    >
-      <ArrowUpTrayIcon className="size-6 text-slate-500" aria-hidden="true" />
-      <span>
-        <span className="font-medium text-red-600">
-          Select file{multiple ? "s" : ""}
-        </span>{" "}
-        or drag and drop {multiple ? "them" : "it"} here
-      </span>
-      <input
-        id={id}
-        type="file"
-        className="sr-only"
-        multiple={multiple}
-        accept={accept}
-        disabled={disabled}
-        onChange={(e) => {
-          onFiles(Array.from(e.target.files ?? []))
-          // Allows to select the same file again after having removed it
-          e.target.value = ""
-        }}
-      />
-    </label>
+    <FieldBase {...fieldProps} disabled={disabled}>
+      {({ id, status, aria }) => (
+        <label
+          htmlFor={id}
+          className={`flex flex-col items-center gap-1 rounded-md border-2 border-dashed px-4 py-6 text-center transition has-focus-visible:ring-2 has-focus-visible:ring-red-500 ${zoneClasses(disabled, isDragging, status)}`}
+          onDragOver={(e) => {
+            e.preventDefault()
+            if (!disabled) setIsDragging(true)
+          }}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <ArrowUpTrayIcon
+            className="size-6 text-slate-500"
+            aria-hidden="true"
+          />
+          <span>
+            <span className="font-medium text-red-600">
+              Select file{multiple ? "s" : ""}
+            </span>{" "}
+            or drag and drop {multiple ? "them" : "it"} here
+          </span>
+          <input
+            id={id}
+            type="file"
+            className="sr-only"
+            multiple={multiple}
+            accept={accept}
+            disabled={disabled}
+            {...aria}
+            onChange={(e) => {
+              onFiles(Array.from(e.target.files ?? []))
+              // Allows to select the same file again after having removed it
+              e.target.value = ""
+            }}
+          />
+        </label>
+      )}
+    </FieldBase>
   )
 }
