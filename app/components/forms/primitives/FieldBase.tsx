@@ -105,6 +105,7 @@ export default function FieldBase({
       {label} {required && <RedAsterisk />}
     </>
   ) : null
+
   const helpTooltip = help ? (
     <InfoTooltip label={label ? `Help: ${label}` : undefined}>
       {help}
@@ -114,6 +115,7 @@ export default function FieldBase({
   // A fieldset is named with aria-labelledby rather than a <legend>, because a
   // legend must be the fieldset's first child and can't sit next to the tooltip
   const showHeader = labelPlacement === "top" && (labelContent || helpTooltip)
+  
   const header = showHeader ? (
     <div className="flex items-center gap-1">
       {labelContent && as === "fieldset" && (
@@ -134,6 +136,8 @@ export default function FieldBase({
     <Wrapper
       className="flex min-w-0 flex-col gap-1"
       aria-labelledby={as === "fieldset" && labelContent ? labelId : undefined}
+      // Lets focusFirstError find invalid groups (radios can't carry aria-invalid)
+      data-invalid={status === "error" || undefined}
     >
       {header}
 

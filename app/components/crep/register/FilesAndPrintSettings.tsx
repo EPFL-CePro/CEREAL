@@ -1,41 +1,82 @@
 import { DocumentTextIcon, TrashIcon } from "@heroicons/react/24/outline"
+import {
+  type Control,
+  Controller,
+  type FieldArrayWithId,
+  type FieldErrors,
+  useFormState,
+} from "react-hook-form"
 
-import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
 import { type FileSpecsErrors } from "@/app/lib/crep/file-specs"
-import { type CrepFileSpecs } from "@/types/crepExam"
+import { type CrepSubscription } from "@/app/lib/crep-subscription/schema"
 
 import { FileSpecsFields } from "./FileSpecsFields"
 import FileDropzone from "../../forms/FileDropZone"
 
 interface FilesAndPrintSettingsProps {
   hideFiles: boolean
-  selectedFiles: { file: File; specs: CrepFileSpecs }[]
-  reservedSpecs: CrepFileSpecs
+  control: Control<CrepSubscription>
+  // The form's `files`: one entry per file, or a single entry without file when reserved
+  fields: FieldArrayWithId<CrepSubscription, "files">[]
   filesError: string | null // file-level errors only (e.g. no file attached)
-  specsErrors: FileSpecsErrors[] // one entry per file card (index 0 when reserved)
   onFilesChange: (files: File[]) => void
   onRemoveFile: (index: number) => void
-  onFileSpecsChange: (index: number, specs: CrepFileSpecs) => void
-  onReservedSpecsChange: (specs: CrepFileSpecs) => void
+}
+
+// Print settings errors of one file, one message per field
+function getSpecsErrors(
+  errors: FieldErrors<CrepSubscription>,
+  index: number,
+): FileSpecsErrors {
+  const specs = Array.isArray(errors.files)
+    ? errors.files[index]?.specs
+    : undefined
+  return {
+    exam_students: specs?.exam_students?.message,
+    exam_pages: specs?.exam_pages?.message,
+    paper_format: specs?.paper_format?.message,
+    paper_color: specs?.paper_color?.message,
+    print: specs?.print?.message,
+  }
+}
+
+// FileSpecsFields edits the whole print settings object of the file at `index`
+function FileSpecsController({
+  control,
+  index,
+}: {
+  control: Control<CrepSubscription>
+  index: number
+}) {
+  const { errors } = useFormState({ control, name: "files" })
+  return (
+    <Controller
+      control={control}
+      name={`files.${index}.specs`}
+      render={({ field }) => (
+        <FileSpecsFields
+          value={field.value}
+          onChange={field.onChange}
+          errors={getSpecsErrors(errors, index)}
+        />
+      )}
+    />
+  )
 }
 
 export default function FilesAndPrintSettings({
   hideFiles,
-  selectedFiles,
-  reservedSpecs,
+  control,
+  fields,
   filesError,
-  specsErrors,
   onFilesChange,
   onRemoveFile,
-  onFileSpecsChange,
-  onReservedSpecsChange,
 }: FilesAndPrintSettingsProps) {
   return (
     <>
       <div className="flex flex-col gap-3">
         <h2>
           {hideFiles ? "Print settings" : "Attach exam file(s) to print"}{" "}
-          <RedAsterisk />
         </h2>
         {!hideFiles && (
           <FileDropzone
@@ -47,18 +88,18 @@ export default function FilesAndPrintSettings({
       </div>
 
       {/* One card per file, with its own print settings */}
-      {!hideFiles && selectedFiles.length > 0 && (
+      {!hideFiles && fields.length > 0 && (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h3 className="font-semibold">Files ({selectedFiles.length})</h3>
+            <h3 className="font-semibold">Files ({fields.length})</h3>
             <span className="text-sm text-slate-600">
               Each file has its own print settings.
             </span>
           </div>
 
-          {selectedFiles.map(({ file, specs }, index) => (
+          {fields.map(({ id, file }, index) => (
             <div
-              key={file.name}
+              key={id}
               className="flex flex-col gap-3 rounded-md border border-slate-300 bg-white p-3 shadow-sm"
             >
               <div className="flex items-center justify-between gap-3">
@@ -68,15 +109,17 @@ export default function FilesAndPrintSettings({
                     aria-hidden="true"
                   />
                   <div className="min-w-0 text-sm">
-                    <div className="truncate font-medium">{file.name}</div>
-                    <div className="text-slate-500">
-                      {(file.size / 1024).toFixed(1)} KB
-                    </div>
+                    <div className="truncate font-medium">{file?.name}</div>
+                    {file && (
+                      <div className="text-slate-500">
+                        {(file.size / 1024).toFixed(1)} KB
+                      </div>
+                    )}
                   </div>
                 </div>
                 <button
                   type="button"
-                  aria-label={`Remove ${file.name}`}
+                  aria-label={`Remove ${file?.name}`}
                   className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50"
                   onClick={() => onRemoveFile(index)}
                 >
@@ -84,24 +127,16 @@ export default function FilesAndPrintSettings({
                   Remove
                 </button>
               </div>
-              <FileSpecsFields
-                value={specs}
-                onChange={(nextSpecs) => onFileSpecsChange(index, nextSpecs)}
-                errors={specsErrors[index]}
-              />
+              <FileSpecsController control={control} index={index} />
             </div>
           ))}
         </div>
       )}
 
-      {hideFiles && (
+      {hideFiles && fields.length > 0 && (
         <div className="flex flex-col gap-3 rounded-md border border-slate-300 bg-white p-3">
           <span className="text-sm font-medium">File not uploaded yet</span>
-          <FileSpecsFields
-            value={reservedSpecs}
-            onChange={onReservedSpecsChange}
-            errors={specsErrors[0]}
-          />
+          <FileSpecsController control={control} index={0} />
         </div>
       )}
 
