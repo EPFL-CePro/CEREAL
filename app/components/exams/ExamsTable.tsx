@@ -41,12 +41,6 @@ import {
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import {
   deleteExam,
-  getAcademicYearsFromExams,
-  getAllExamStatus,
-  getAllExamTypes,
-  getAllServiceLevels,
-  getAllServices,
-  getExamsByAcademicYear,
   updateExamDate,
   updateExamPagesNumber,
   updateExamRemark,
@@ -59,10 +53,6 @@ import {
 } from "@/app/lib/database"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import {
-  fetchCeproAdminsIT,
-  fetchTeachersByCourseCode,
-} from "@/app/lib/epfl/epfl-api"
-import {
   formatContact,
   getContactSearchText,
   parseContact,
@@ -74,10 +64,6 @@ import { type GroupUser } from "@/types/groupUser"
 import { type Service } from "@/types/service"
 import { type ServiceLevel } from "@/types/serviceLevel"
 import { type Teacher } from "@/types/teacher"
-
-interface ExamsTableProps {
-  academicYear: string
-}
 
 const COLUMNS_STORAGE_KEY = "cereal.examsTable.columns"
 
@@ -133,6 +119,18 @@ type RemarkTextareaProps = {
   onUpdateState: (id: string, updates: Partial<Exam>) => void
 }
 
+interface ExamsTableProps {
+  academicYear: string
+  initialExams: Exam[]
+  serviceLevels: ServiceLevel[]
+  services: Service[]
+  examTypes: ExamType[]
+  examStatus: ExamStatus[]
+  academicYears: string[]
+  ceproAdminsIT: GroupUser[]
+  teachersByCourse: Record<string, Teacher[]>
+}
+
 const RemarkTextarea = React.memo(function RemarkTextarea({
   id,
   initialValue,
@@ -161,12 +159,24 @@ const RemarkTextarea = React.memo(function RemarkTextarea({
   )
 })
 
-export default function ExamsTable({ academicYear }: ExamsTableProps) {
+export default function ExamsTable({
+  academicYear,
+  initialExams,
+  serviceLevels: allServiceLevels,
+  services: allServices,
+  examTypes: allExamTypes,
+  examStatus: allExamStatus,
+  academicYears,
+  ceproAdminsIT: allCeproAdminsIT,
+  teachersByCourse,
+}: ExamsTableProps) {
   const router = useRouter()
+  const [isChangingYear, startTransition] = React.useTransition()
   const confirm = useConfirm()
   const [globalFilter, setGlobalFilter] = React.useState("") // Plain text searching, searching in the whole table
   const [sorting, setSorting] = React.useState<SortingState>([])
-  const [exams, setExams] = React.useState<Exam[]>([])
+  const [exams, setExams] = React.useState<Exam[]>(initialExams)
+  const [selectedExam, setSelectedExam] = React.useState<Exam | null>(null)
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     [],
   )
@@ -174,26 +184,10 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     React.useState<VisibilityState>({})
   const [isColumnVisibilityLoaded, setIsColumnVisibilityLoaded] =
     React.useState(false)
-  const [academicYears, setAcademicYears] = React.useState<string[]>([])
   const [pagination, setPagination] = React.useState({
     pageIndex: 0,
     pageSize: 10,
   })
-  const [allServiceLevels, setAllServiceLevels] = React.useState<
-    ServiceLevel[]
-  >([])
-  const [allServices, setAllServices] = React.useState<Service[]>([])
-  const [allExamTypes, setAllExamTypes] = React.useState<ExamType[]>([])
-  const [allExamStatus, setAllExamStatus] = React.useState<ExamStatus[]>([])
-  const [selectedExam, setSelectedExam] = React.useState<Exam | null>(null)
-  const [isLoadingTable, setIsLoadingTable] = React.useState(true)
-  const [allCeproAdminsIT, setAllCeproAdminsIT] = React.useState<GroupUser[]>(
-    [],
-  )
-  const [teachersByCourse, setTeachersByCourse] = React.useState<
-    Record<string, Teacher[]>
-  >({})
-
   const updateExamInState = React.useCallback(
     (examId: string, updates: Partial<Exam>) => {
       setExams((currentExams) =>
@@ -235,58 +229,6 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     }
     setIsColumnVisibilityLoaded(true)
   }, [])
-
-  React.useEffect(() => {
-    let isActive = true
-    setIsLoadingTable(true)
-
-    ;(async function () {
-      try {
-        const [
-          allExamsForAcademicYear,
-          serviceLevels,
-          services,
-          examTypes,
-          examStatus,
-          allAcademicYears,
-          ceproAdminsIT,
-          teachers,
-        ] = await Promise.all([
-          getExamsByAcademicYear(academicYear) as Promise<Exam[]>,
-          getAllServiceLevels(),
-          getAllServices(),
-          getAllExamTypes(),
-          getAllExamStatus(),
-          getAcademicYearsFromExams(),
-          fetchCeproAdminsIT() as Promise<GroupUser[]>,
-          // The table can still render even if Oasis is down
-          fetchTeachersByCourseCode(academicYear).catch((error) => {
-            console.error("Failed to fetch teachers from Oasis", error)
-            return {} as Record<string, Teacher[]>
-          }),
-        ])
-
-        if (!isActive) return
-
-        setExams(allExamsForAcademicYear)
-        setAllServiceLevels(serviceLevels)
-        setAllServices(services)
-        setAllExamTypes(examTypes)
-        setAllExamStatus(examStatus)
-        setAcademicYears(allAcademicYears.reverse()) // Reversing so that the most recent academic year is at the top of the select
-        setAllCeproAdminsIT(ceproAdminsIT)
-        setTeachersByCourse(teachers)
-      } finally {
-        if (isActive) {
-          setIsLoadingTable(false)
-        }
-      }
-    })()
-
-    return () => {
-      isActive = false
-    }
-  }, [academicYear])
 
   // The label of each lookup, defined once for the cells, filters, sorting, search and export
   const lookups = React.useMemo(
@@ -853,12 +795,12 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                     <div className="flex items-center gap-2">
                       <select
                         value={academicYear}
-                        disabled={isLoadingTable}
-                        aria-busy={isLoadingTable}
+                        disabled={isChangingYear}
+                        aria-busy={isChangingYear}
                         className="w-full border-none bg-transparent text-sm font-medium text-slate-700 outline-none disabled:cursor-wait disabled:text-slate-400 md:text-base"
                         onChange={(e) => {
-                          setIsLoadingTable(true)
-                          router.push(`/exams/${e.target.value}`)
+                          const year = e.target.value
+                          startTransition(() => router.push(`/exams/${year}`))
                         }}
                       >
                         {academicYears.map((academicYear) => (
@@ -868,7 +810,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
                         ))}
                       </select>
 
-                      {isLoadingTable && (
+                      {isChangingYear && (
                         <span
                           className="inline-flex h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-red-500"
                           aria-label="Loading academic year data"
@@ -958,7 +900,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
         </div>
 
         <div className="relative overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.35)]">
-          {isLoadingTable && (
+          {isChangingYear && (
             <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/70 backdrop-blur-[1px]">
               <div className="inline-flex items-center gap-3 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm">
                 <span

@@ -1,7 +1,20 @@
 import { redirect } from "next/navigation"
 
-import { getAcademicYearsFromExams } from "@/app/lib/database"
+import {
+  getAcademicYearsFromExams,
+  getAllExamStatus,
+  getAllExamTypes,
+  getAllServiceLevels,
+  getAllServices,
+  getExamsByAcademicYear,
+} from "@/app/lib/database"
+import {
+  fetchCeproAdminsIT,
+  fetchTeachersByCourseCode,
+} from "@/app/lib/epfl/epfl-api"
 import { auth } from "@/auth"
+import { type GroupUser } from "@/types/groupUser"
+import { type Teacher } from "@/types/teacher"
 
 import ExamsTable from "../../components/exams/ExamsTable"
 
@@ -27,9 +40,47 @@ export default async function Page({
     redirect(`/exams/${allAcademicYears[allAcademicYears.length - 1]}`)
   }
 
+  const [
+    exams,
+    serviceLevels,
+    services,
+    examTypes,
+    examStatus,
+    ceproAdminsIT,
+    teachersByCourse,
+  ] = await Promise.all([
+    getExamsByAcademicYear(selectedAcademicYear),
+    getAllServiceLevels(),
+    getAllServices(),
+    getAllExamTypes(),
+    getAllExamStatus(),
+    // The table can still render even if the EPFL APIs are down
+    fetchCeproAdminsIT().catch((error) => {
+      console.error("Failed to fetch the CePro IT admins", error)
+      return [] as GroupUser[]
+    }),
+    fetchTeachersByCourseCode(selectedAcademicYear).catch((error) => {
+      console.error("Failed to fetch teachers from Oasis", error)
+      return {} as Record<string, Teacher[]>
+    }),
+  ])
+
   return (
     <main>
-      <ExamsTable academicYear={selectedAcademicYear} />
+      <ExamsTable
+        // New year: new table, with its own exams
+        key={selectedAcademicYear}
+        academicYear={selectedAcademicYear}
+        initialExams={exams}
+        serviceLevels={serviceLevels}
+        services={services}
+        examTypes={examTypes}
+        examStatus={examStatus}
+        // Most recent year at the top of the select
+        academicYears={allAcademicYears.toReversed()}
+        ceproAdminsIT={ceproAdminsIT}
+        teachersByCourse={teachersByCourse}
+      />
     </main>
   )
 }
