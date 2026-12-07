@@ -162,16 +162,15 @@ const RemarkTextarea = React.memo(function RemarkTextarea({
 export default function ExamsTable({
   academicYear,
   initialExams,
-  serviceLevels: allServiceLevels,
-  services: allServices,
-  examTypes: allExamTypes,
-  examStatus: allExamStatus,
+  serviceLevels,
+  services,
+  examTypes,
+  examStatus,
   academicYears,
-  ceproAdminsIT: allCeproAdminsIT,
+  ceproAdminsIT,
   teachersByCourse,
 }: ExamsTableProps) {
   const router = useRouter()
-  const [isChangingYear, startTransition] = React.useTransition()
   const confirm = useConfirm()
   const [globalFilter, setGlobalFilter] = React.useState("") // Plain text searching, searching in the whole table
   const [sorting, setSorting] = React.useState<SortingState>([])
@@ -233,22 +232,16 @@ export default function ExamsTable({
   // The label of each lookup, defined once for the cells, filters, sorting, search and export
   const lookups = React.useMemo(
     () => ({
-      serviceLevel: allServiceLevels.map((s) => ({ id: s.id, label: s.name })),
-      service: allServices.map((s) => ({ id: s.id, label: s.code })),
-      examType: allExamTypes.map((t) => ({ id: t.id, label: t.code })),
-      examStatus: allExamStatus.map((s) => ({ id: s.id, label: s.code })),
-      responsible: allCeproAdminsIT.map((a) => ({
+      serviceLevel: serviceLevels.map((s) => ({ id: s.id, label: s.name })),
+      service: services.map((s) => ({ id: s.id, label: s.code })),
+      examType: examTypes.map((t) => ({ id: t.id, label: t.code })),
+      examStatus: examStatus.map((s) => ({ id: s.id, label: s.code })),
+      responsible: ceproAdminsIT.map((a) => ({
         id: Number(a.id),
         label: a.display,
       })),
     }),
-    [
-      allServiceLevels,
-      allServices,
-      allExamTypes,
-      allExamStatus,
-      allCeproAdminsIT,
-    ],
+    [serviceLevels, services, examTypes, examStatus, ceproAdminsIT],
   )
 
   const getTeacherNames = React.useCallback(
@@ -278,7 +271,7 @@ export default function ExamsTable({
               <span
                 className="mr-2 h-2 w-2 shrink-0 rounded-full"
                 style={{
-                  backgroundColor: allExamStatus.find(
+                  backgroundColor: examStatus.find(
                     (element: ExamStatus) =>
                       element.id === row.original.exam_status_id,
                   )?.color,
@@ -597,7 +590,7 @@ export default function ExamsTable({
       lookups,
       teachersByCourse,
       getTeacherNames,
-      allExamStatus,
+      examStatus,
       updateExamInState,
       confirm,
     ],
@@ -792,31 +785,17 @@ export default function ExamsTable({
                     <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Academic year
                     </div>
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={academicYear}
-                        disabled={isChangingYear}
-                        aria-busy={isChangingYear}
-                        className="w-full border-none bg-transparent text-sm font-medium text-slate-700 outline-none disabled:cursor-wait disabled:text-slate-400 md:text-base"
-                        onChange={(e) => {
-                          const year = e.target.value
-                          startTransition(() => router.push(`/exams/${year}`))
-                        }}
-                      >
-                        {academicYears.map((academicYear) => (
-                          <option key={academicYear} value={academicYear}>
-                            {academicYear}
-                          </option>
-                        ))}
-                      </select>
-
-                      {isChangingYear && (
-                        <span
-                          className="inline-flex h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-red-500"
-                          aria-label="Loading academic year data"
-                        />
-                      )}
-                    </div>
+                    <select
+                      value={academicYear}
+                      className="w-full border-none bg-transparent text-sm font-medium text-slate-700 outline-none md:text-base"
+                      onChange={(e) => router.push(`/exams/${e.target.value}`)}
+                    >
+                      {academicYears.map((academicYear) => (
+                        <option key={academicYear} value={academicYear}>
+                          {academicYear}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </label>
               </div>
@@ -900,17 +879,6 @@ export default function ExamsTable({
         </div>
 
         <div className="relative overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.35)]">
-          {isChangingYear && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/70 backdrop-blur-[1px]">
-              <div className="inline-flex items-center gap-3 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm">
-                <span
-                  className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-red-500"
-                  aria-hidden="true"
-                />
-                Loading exams...
-              </div>
-            </div>
-          )}
           <div className="overflow-x-auto">
             <table className="min-w-full border-separate border-spacing-0">
               <thead className="bg-slate-50/80">
@@ -1100,10 +1068,10 @@ export default function ExamsTable({
         {selectedExam && (
           <ExamDetailsModal
             exam={selectedExam}
-            serviceLevels={allServiceLevels}
-            services={allServices}
-            examTypes={allExamTypes}
-            examStatus={allExamStatus}
+            serviceLevels={serviceLevels}
+            services={services}
+            examTypes={examTypes}
+            examStatus={examStatus}
             onClose={() => setSelectedExam(null)}
           />
         )}
