@@ -35,7 +35,12 @@ async function fetchOasisTeacherCourses(
     headers.set("Authorization", `Bearer ${bearerToken}`)
   }
 
-  const res = await fetch(url, { method: "GET", headers })
+  const res = await fetch(url, {
+    method: "GET",
+    headers,
+    next: { revalidate: 60 * 60 * 8 }, // Cached 8 hours
+  })
+
   if (!res.ok) return []
   const rows = (await res.json()) as OasisTeacherCourse[]
   return rows.filter(

@@ -144,7 +144,7 @@ export async function fetchMultiplePersonsBySciper(
 
 export async function fetchCeproAdminsIT(): Promise<GroupUser[]> {
   const url = `${EPFL_API_BASE}/groups/CePro_admin_IT/members`
-  const res = await epflFetch(url)
+  const res = await epflFetch(url, 60 * 60 * 24) // Cached 1 day
   if (!res.ok) throw new Error(`EPFL API error (${res.status})`)
   const data = await res.json()
   return data.members
