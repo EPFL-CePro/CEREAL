@@ -33,6 +33,11 @@ import {
   NONE,
   numberEqualsFilter,
 } from "@/app/components/exams/table/ColumnFilter"
+import { exportExamsToCSV } from "@/app/components/exams/table/csv-export"
+import {
+  formatTeacherName,
+  labelOf,
+} from "@/app/components/exams/table/exam-labels"
 import ExamDetailsModal from "@/app/components/exams/table/ExamDetailsModal"
 import {
   type LookupOption,
@@ -52,11 +57,7 @@ import {
   updateExamType,
 } from "@/app/lib/database"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import {
-  formatContact,
-  getContactSearchText,
-  parseContact,
-} from "@/app/lib/exams/contact"
+import { formatContact, getContactSearchText } from "@/app/lib/exams/contact"
 import { type Exam } from "@/types/exam"
 import { type ExamStatus } from "@/types/examStatus"
 import { type ExamType } from "@/types/examType"
@@ -103,15 +104,8 @@ const sortByLabel =
       getLabel(rowB.getValue(columnId))?.toLowerCase() ?? "",
     )
 
-// Number(): the ids of the admins may be strings
-const labelOf = (options: LookupOption[], id: unknown) =>
-  options.find((option) => option.id === Number(id))?.label
-
 const toFilterOptions = (options: LookupOption[]) =>
   options.map((option) => ({ value: String(option.id), label: option.label }))
-
-const formatTeacherName = (teacher: Teacher) =>
-  `${teacher.firstname} ${teacher.name}`
 
 type RemarkTextareaProps = {
   id: string
@@ -140,7 +134,7 @@ const RemarkTextarea = React.memo(function RemarkTextarea({
 
   return (
     <textarea
-      className="min-h-[4.5rem] w-[13rem] rounded-xl border border-slate-200 bg-slate-50 p-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300"
+      className="min-h-18 w-52 rounded-xl border border-slate-200 bg-slate-50 p-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300"
       defaultValue={initialValue || ""}
       rows={2}
       onChange={(e) => {
@@ -291,13 +285,11 @@ export default function ExamsTable({
           const teachers = teachersByCourse[row.original.code] ?? []
           if (!teachers.length) {
             return (
-              <div className="min-w-0 max-w-[14rem] text-sm text-slate-700">
-                —
-              </div>
+              <div className="min-w-0 max-w-56 text-sm text-slate-700">—</div>
             )
           }
           return (
-            <div className="min-w-0 max-w-[14rem] text-sm text-slate-700">
+            <div className="min-w-0 max-w-56 text-sm text-slate-700">
               {/* Two teachers can have the same name: keyed by sciper, or by position when it's missing */}
               {teachers.map((teacher, index) => (
                 <div key={teacher.sciper ?? index}>
@@ -418,7 +410,7 @@ export default function ExamsTable({
             <input
               type="date"
               defaultValue={formatDateOnlyValue(row.original.exam_date)}
-              className={`${COMPACT_INPUT_CLASS} w-[8.5rem]`}
+              className={`${COMPACT_INPUT_CLASS} w-34`}
               onChange={async (e) => {
                 await updateExamDate(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -469,7 +461,7 @@ export default function ExamsTable({
               defaultValue={
                 row.original.nb_students ? row.original.nb_students : ""
               }
-              className={`${COMPACT_INPUT_CLASS} w-[5.5rem]`}
+              className={`${COMPACT_INPUT_CLASS} w-22`}
               onChange={async (e) => {
                 await updateExamStudentsNumber(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -489,7 +481,7 @@ export default function ExamsTable({
             <input
               type="number"
               defaultValue={row.original.nb_pages ? row.original.nb_pages : ""}
-              className={`${COMPACT_INPUT_CLASS} w-[5.5rem]`}
+              className={`${COMPACT_INPUT_CLASS} w-22`}
               onChange={async (e) => {
                 await updateExamPagesNumber(row.original.id, e.target.value)
                 updateExamInState(row.original.id, {
@@ -520,7 +512,7 @@ export default function ExamsTable({
             value={row.original.responsible_id}
             options={lookups.responsible}
             emptyLabel="None"
-            className="h-9 max-w-[11rem] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
+            className="h-9 max-w-44 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
             onSave={async (value) => {
               const responsibleId = value ? Number(value) : null
               await updateExamResponsible(row.original.id, responsibleId)
@@ -679,74 +671,10 @@ export default function ExamsTable({
   const activeFiltersCount =
     columnFilters.length + (globalFilter.trim() ? 1 : 0)
 
-  function exportToCSV(exams: Exam[]) {
-    // Avoiding weird things in the cell (commas, lists, ...) (mainly for the remark)
-    const csvCell = (value: unknown) => {
-      const text =
-        value === null || value === undefined || value === ""
-          ? "None"
-          : String(value)
-      return `"${text.replaceAll('"', '""')}"`
-    }
-
-    const headers = [
-      "ID",
-      "Code",
-      "Nom",
-      "Enseignants",
-      "Contact",
-      "Date examen",
-      "Type",
-      "Niveau service",
-      "Service",
-      "Status",
-      "Semestre",
-      "Nombre étudiants",
-      "Nombre pages",
-      "Remarque",
-      "Responsable",
-    ]
-
-    const rows = exams.map((exam) => [
-      exam.id,
-      exam.code,
-      exam.name,
-      // An empty list (course found without teachers) gives "" and so "None", as before
-      teachersByCourse[exam.code]
-        ? getTeacherNames(exam.code).join(" | ")
-        : "No teacher",
-      parseContact(exam.contact)?.email,
-      exam.exam_date
-        ? new Date(exam.exam_date).toLocaleDateString("fr-FR")
-        : "None",
-      labelOf(lookups.examType, exam.exam_type_id),
-      labelOf(lookups.serviceLevel, exam.service_level_id),
-      labelOf(lookups.service, exam.service_id),
-      labelOf(lookups.examStatus, exam.exam_status_id),
-      exam.exam_semester,
-      exam.nb_students,
-      exam.nb_pages,
-      exam.remark,
-      exam.responsible_id,
-    ])
-
-    const checkedExamsCSV = [headers, ...rows]
-      .map((row) => row.map(csvCell).join(","))
-      .join("\r\n")
-
-    const blob = new Blob([checkedExamsCSV], { type: "text/csv;charset=utf-8" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = `exported_exams_${new Date().toISOString().split("T")[0]}.csv`
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
-
   return (
     <div className="min-h-screen px-4 py-8 md:px-8 md:py-10 lg:px-14">
       <div className="mx-auto">
-        <div className="relative z-40 mb-6 rounded-[2rem] backdrop-blur">
+        <div className="relative z-40 mb-6 rounded-4xl backdrop-blur">
           <div className="flex flex-col gap-4 px-6 py-5 md:px-8 xl:flex-row xl:items-center">
             <div className="w-full min-w-0 xl:flex-1">
               <div className="flex w-full flex-col gap-4 lg:flex-row">
@@ -865,10 +793,11 @@ export default function ExamsTable({
               <button
                 className="btn btn-primary text-nowrap"
                 onClick={() =>
-                  exportToCSV(
+                  exportExamsToCSV(
                     table
                       .getPrePaginationRowModel()
                       .rows.map((row) => row.original),
+                    { lookups, teachersByCourse },
                   )
                 }
               >
@@ -878,7 +807,7 @@ export default function ExamsTable({
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.35)]">
+        <div className="relative overflow-hidden rounded-4xl border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.35)]">
           <div className="overflow-x-auto">
             <table className="min-w-full border-separate border-spacing-0">
               <thead className="bg-slate-50/80">
