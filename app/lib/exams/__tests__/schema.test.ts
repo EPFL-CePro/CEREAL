@@ -25,12 +25,14 @@ describe("examChangesSchema", () => {
   })
 
   it.each([
-    { nb_students: -1 },
-    { nb_pages: 1.5 },
-    { nb_students: Number.NaN },
-    { exam_date: "18.12.2026" },
-    { service_id: 0 },
-  ])("refuses the invalid value %o", (changes) => {
-    expect(examChangesSchema.safeParse(changes).success).toBe(false)
+    [{ nb_students: -1 }, "The number of students can't be negative."],
+    [{ nb_pages: 1.5 }, "The number of pages must be a whole number."],
+    [{ nb_students: Number.NaN }, "The number of students must be a number."],
+    [{ exam_date: "18.12.2026" }, "Please enter a valid exam date."],
+    [{ service_id: 0 }, "Please choose a valid service."],
+  ])("refuses %o with a message for the admin", (changes, message) => {
+    expect(examChangesSchema.safeParse(changes).error?.issues[0].message).toBe(
+      message,
+    )
   })
 })

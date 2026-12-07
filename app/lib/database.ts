@@ -12,6 +12,7 @@ import { type ExamChanges, examChangesSchema } from "@/app/lib/exams/schema"
 import { getBOFileOrdinaryExamDates } from "@/app/lib/files/deferred-exams-files"
 import { EMAIL_TEMPLATES } from "@/app/lib/mail/email-templates"
 import { prisma } from "@/app/lib/prisma"
+import { type ActionResult } from "@/types/actionResult"
 import { type Comment } from "@/types/comment"
 import {
   type DeferredSession,
@@ -187,9 +188,17 @@ export async function getAllExamStatus(): Promise<ExamStatus[]> {
 
 /* ----- UPDATES DB FROM EXAM TABLE ----- */
 // Saves the fields changed in the exams table
-export async function updateExam(examId: string, changes: ExamChanges) {
+export async function updateExam(
+  examId: string,
+  changes: ExamChanges,
+): Promise<ActionResult> {
   await requirePermission(Permission.ADMIN)
-  const { exam_date, ...fields } = examChangesSchema.parse(changes)
+  const parsed = examChangesSchema.safeParse(changes)
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0].message }
+  }
+
+  const { exam_date, ...fields } = parsed.data
   await prisma.exam.update({
     where: { id: Number(examId) },
     data: {
@@ -199,6 +208,7 @@ export async function updateExam(examId: string, changes: ExamChanges) {
       }),
     },
   })
+  return { success: true }
 }
 
 export async function deleteExam(examId: string) {
