@@ -9,7 +9,6 @@ import {
   SwatchIcon,
 } from "@heroicons/react/24/outline"
 
-import InfoTooltip from "@/app/components/forms/InfoTooltip"
 import NumberInput from "@/app/components/forms/NumberInput"
 import {
   paperColors,
