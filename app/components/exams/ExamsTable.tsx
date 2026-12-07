@@ -25,9 +25,10 @@ import ExamsGrid from "@/app/components/exams/table/ExamsGrid"
 import ExamsPagination from "@/app/components/exams/table/ExamsPagination"
 import ExamsToolbar from "@/app/components/exams/table/ExamsToolbar"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
-import { deleteExam } from "@/app/lib/database"
+import { deleteExam, updateExam } from "@/app/lib/database"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { getContactSearchText } from "@/app/lib/exams/contact"
+import { type ExamChanges } from "@/app/lib/exams/schema"
 import { type Exam } from "@/types/exam"
 import { type ExamStatus } from "@/types/examStatus"
 import { type ExamType } from "@/types/examType"
@@ -83,16 +84,18 @@ export default function ExamsTable({
     pageIndex: 0,
     pageSize: 10,
   })
-  const updateExamInState = React.useCallback(
-    (examId: string, updates: Partial<Exam>) => {
+  // Saves the changes in the DB, then in the table (sorting, filters, export, modal)
+  const saveExam = React.useCallback(
+    async (examId: string, changes: ExamChanges) => {
+      await updateExam(examId, changes)
       setExams((currentExams) =>
         currentExams.map((exam) =>
-          exam.id === examId ? { ...exam, ...updates } : exam,
+          exam.id === examId ? { ...exam, ...changes } : exam,
         ),
       )
       setSelectedExam((currentExam) =>
         currentExam?.id === examId
-          ? { ...currentExam, ...updates }
+          ? { ...currentExam, ...changes }
           : currentExam,
       )
     },
@@ -164,11 +167,11 @@ export default function ExamsTable({
         lookups,
         teachersByCourse,
         examStatus,
-        updateExamInState,
+        saveExam,
         onOpenDetails: setSelectedExam,
         onDelete: handleDelete,
       }),
-    [lookups, teachersByCourse, examStatus, updateExamInState, handleDelete],
+    [lookups, teachersByCourse, examStatus, saveExam, handleDelete],
   )
 
   // TanStack Table can't be memoized by the React Compiler, which is not enabled in this project

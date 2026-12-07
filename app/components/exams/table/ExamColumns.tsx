@@ -20,19 +20,9 @@ import {
   type LookupOption,
   LookupSelect,
 } from "@/app/components/exams/table/LookupSelect"
-import {
-  updateExamDate,
-  updateExamPagesNumber,
-  updateExamRemark,
-  updateExamResponsible,
-  updateExamService,
-  updateExamServiceLevel,
-  updateExamStatus,
-  updateExamStudentsNumber,
-  updateExamType,
-} from "@/app/lib/database"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { formatContact, getContactSearchText } from "@/app/lib/exams/contact"
+import { type ExamChanges } from "@/app/lib/exams/schema"
 import { type Exam } from "@/types/exam"
 import { type ExamStatus } from "@/types/examStatus"
 import { type Teacher } from "@/types/teacher"
@@ -51,16 +41,21 @@ const sortByLabel =
 const toFilterOptions = (options: LookupOption[]) =>
   options.map((option) => ({ value: String(option.id), label: option.label }))
 
+// "" when the input is emptied
+const toNumberOrNull = (value: string) => (value === "" ? null : Number(value))
+
+type SaveExam = (id: string, changes: ExamChanges) => Promise<void>
+
 type RemarkTextareaProps = {
   id: string
   initialValue?: string
-  onUpdateState: (id: string, updates: Partial<Exam>) => void
+  onSave: SaveExam
 }
 
 const RemarkTextarea = React.memo(function RemarkTextarea({
   id,
   initialValue,
-  onUpdateState,
+  onSave,
 }: RemarkTextareaProps) {
   const debounceRef = React.useRef<NodeJS.Timeout | null>(null)
 
@@ -76,10 +71,10 @@ const RemarkTextarea = React.memo(function RemarkTextarea({
           clearTimeout(debounceRef.current)
         }
 
-        debounceRef.current = setTimeout(async () => {
-          await updateExamRemark(id, value)
-          onUpdateState(id, { remark: value })
-        }, 700)
+        debounceRef.current = setTimeout(
+          () => onSave(id, { remark: value }),
+          700,
+        )
       }}
     />
   )
@@ -91,7 +86,7 @@ type ExamColumnsOptions = {
   teachersByCourse: Record<string, Teacher[]>
   examStatus: ExamStatus[]
   // Actions of the cells, handled by ExamsTable
-  updateExamInState: (id: string, updates: Partial<Exam>) => void
+  saveExam: SaveExam
   onOpenDetails: (exam: Exam) => void
   onDelete: (exam: Exam) => void
 }
@@ -101,7 +96,7 @@ export function getExamColumns({
   lookups,
   teachersByCourse,
   examStatus,
-  updateExamInState,
+  saveExam,
   onOpenDetails,
   onDelete,
 }: ExamColumnsOptions): ColumnDef<Exam>[] {
@@ -182,12 +177,9 @@ export function getExamColumns({
         <LookupSelect
           value={row.original.service_level_id}
           options={lookups.serviceLevel}
-          onSave={async (value) => {
-            await updateExamServiceLevel(row.original.id, value)
-            updateExamInState(row.original.id, {
-              service_level_id: Number(value),
-            })
-          }}
+          onSave={(value) =>
+            saveExam(row.original.id, { service_level_id: Number(value) })
+          }
         />
       ),
       filterFn: idEqualsFilter,
@@ -204,10 +196,9 @@ export function getExamColumns({
         <LookupSelect
           value={row.original.service_id}
           options={lookups.service}
-          onSave={async (value) => {
-            await updateExamService(row.original.id, value)
-            updateExamInState(row.original.id, { service_id: Number(value) })
-          }}
+          onSave={(value) =>
+            saveExam(row.original.id, { service_id: Number(value) })
+          }
         />
       ),
       filterFn: idEqualsFilter,
@@ -224,12 +215,9 @@ export function getExamColumns({
         <LookupSelect
           value={row.original.exam_type_id}
           options={lookups.examType}
-          onSave={async (value) => {
-            await updateExamType(row.original.id, value)
-            updateExamInState(row.original.id, {
-              exam_type_id: Number(value),
-            })
-          }}
+          onSave={(value) =>
+            saveExam(row.original.id, { exam_type_id: Number(value) })
+          }
         />
       ),
       filterFn: idEqualsFilter,
@@ -246,12 +234,9 @@ export function getExamColumns({
         <LookupSelect
           value={row.original.exam_status_id}
           options={lookups.examStatus}
-          onSave={async (value) => {
-            await updateExamStatus(row.original.id, value)
-            updateExamInState(row.original.id, {
-              exam_status_id: Number(value),
-            })
-          }}
+          onSave={(value) =>
+            saveExam(row.original.id, { exam_status_id: Number(value) })
+          }
         />
       ),
       filterFn: idEqualsFilter,
@@ -270,12 +255,9 @@ export function getExamColumns({
             type="date"
             defaultValue={formatDateOnlyValue(row.original.exam_date)}
             className={`${COMPACT_INPUT_CLASS} w-34`}
-            onChange={async (e) => {
-              await updateExamDate(row.original.id, e.target.value)
-              updateExamInState(row.original.id, {
-                exam_date: e.target.value || null,
-              })
-            }}
+            onChange={(e) =>
+              saveExam(row.original.id, { exam_date: e.target.value || null })
+            }
           />
         </div>
       ),
@@ -321,12 +303,11 @@ export function getExamColumns({
               row.original.nb_students ? row.original.nb_students : ""
             }
             className={`${COMPACT_INPUT_CLASS} w-22`}
-            onChange={async (e) => {
-              await updateExamStudentsNumber(row.original.id, e.target.value)
-              updateExamInState(row.original.id, {
-                nb_students: e.target.value ? Number(e.target.value) : null,
+            onChange={(e) =>
+              saveExam(row.original.id, {
+                nb_students: toNumberOrNull(e.target.value),
               })
-            }}
+            }
           />
         </div>
       ),
@@ -341,12 +322,11 @@ export function getExamColumns({
             type="number"
             defaultValue={row.original.nb_pages ? row.original.nb_pages : ""}
             className={`${COMPACT_INPUT_CLASS} w-22`}
-            onChange={async (e) => {
-              await updateExamPagesNumber(row.original.id, e.target.value)
-              updateExamInState(row.original.id, {
-                nb_pages: e.target.value ? Number(e.target.value) : null,
+            onChange={(e) =>
+              saveExam(row.original.id, {
+                nb_pages: toNumberOrNull(e.target.value),
               })
-            }}
+            }
           />
         </div>
       ),
@@ -359,7 +339,7 @@ export function getExamColumns({
         <RemarkTextarea
           id={row.original.id}
           initialValue={row.original.remark ? row.original.remark : ""}
-          onUpdateState={updateExamInState}
+          onSave={saveExam}
         />
       ),
     },
@@ -372,13 +352,9 @@ export function getExamColumns({
           options={lookups.responsible}
           emptyLabel="None"
           className="h-9 max-w-44 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
-          onSave={async (value) => {
-            const responsibleId = value ? Number(value) : null
-            await updateExamResponsible(row.original.id, responsibleId)
-            updateExamInState(row.original.id, {
-              responsible_id: responsibleId,
-            })
-          }}
+          onSave={(value) =>
+            saveExam(row.original.id, { responsible_id: toNumberOrNull(value) })
+          }
         />
       ),
       filterFn: idEqualsFilter,
