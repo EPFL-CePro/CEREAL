@@ -46,39 +46,44 @@ const toNumberOrNull = (value: string) => (value === "" ? null : Number(value))
 
 type SaveExam = (id: string, changes: ExamChanges) => Promise<void>
 
-type RemarkTextareaProps = {
-  id: string
-  initialValue?: string
-  onSave: SaveExam
+// Calls save 700 ms after the last keystroke, instead of on each one
+function useDebouncedSave(save: (value: string) => void) {
+  const debounceRef = React.useRef<NodeJS.Timeout | null>(null)
+  return (value: string) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(() => save(value), 700)
+  }
 }
 
-const RemarkTextarea = React.memo(function RemarkTextarea({
-  id,
-  initialValue,
-  onSave,
-}: RemarkTextareaProps) {
-  const debounceRef = React.useRef<NodeJS.Timeout | null>(null)
+type DebouncedInputProps = {
+  type: "date" | "number"
+  defaultValue: string | number
+  className: string
+  onSave: (value: string) => void
+}
+
+function DebouncedInput({ onSave, ...props }: DebouncedInputProps) {
+  const debouncedSave = useDebouncedSave(onSave)
+  return <input {...props} onChange={(e) => debouncedSave(e.target.value)} />
+}
+
+type RemarkTextareaProps = {
+  defaultValue: string
+  onSave: (value: string) => void
+}
+
+function RemarkTextarea({ defaultValue, onSave }: RemarkTextareaProps) {
+  const debouncedSave = useDebouncedSave(onSave)
 
   return (
     <textarea
       className="min-h-18 w-52 rounded-xl border border-slate-200 bg-slate-50 p-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300"
-      defaultValue={initialValue || ""}
+      defaultValue={defaultValue}
       rows={2}
-      onChange={(e) => {
-        const value = e.target.value
-
-        if (debounceRef.current) {
-          clearTimeout(debounceRef.current)
-        }
-
-        debounceRef.current = setTimeout(
-          () => onSave(id, { remark: value }),
-          700,
-        )
-      }}
+      onChange={(e) => debouncedSave(e.target.value)}
     />
   )
-})
+}
 
 type ExamColumnsOptions = {
   // Data shown in the cells
@@ -251,12 +256,12 @@ export function getExamColumns({
       header: "Exam date",
       cell: ({ row }) => (
         <div>
-          <input
+          <DebouncedInput
             type="date"
             defaultValue={formatDateOnlyValue(row.original.exam_date)}
             className={`${COMPACT_INPUT_CLASS} w-34`}
-            onChange={(e) =>
-              saveExam(row.original.id, { exam_date: e.target.value || null })
+            onSave={(value) =>
+              saveExam(row.original.id, { exam_date: value || null })
             }
           />
         </div>
@@ -297,15 +302,15 @@ export function getExamColumns({
       header: "NB Students",
       cell: ({ row }) => (
         <div>
-          <input
+          <DebouncedInput
             type="number"
             defaultValue={
               row.original.nb_students ? row.original.nb_students : ""
             }
             className={`${COMPACT_INPUT_CLASS} w-22`}
-            onChange={(e) =>
+            onSave={(value) =>
               saveExam(row.original.id, {
-                nb_students: toNumberOrNull(e.target.value),
+                nb_students: toNumberOrNull(value),
               })
             }
           />
@@ -318,13 +323,13 @@ export function getExamColumns({
       header: "NB Pages",
       cell: ({ row }) => (
         <div>
-          <input
+          <DebouncedInput
             type="number"
             defaultValue={row.original.nb_pages ? row.original.nb_pages : ""}
             className={`${COMPACT_INPUT_CLASS} w-22`}
-            onChange={(e) =>
+            onSave={(value) =>
               saveExam(row.original.id, {
-                nb_pages: toNumberOrNull(e.target.value),
+                nb_pages: toNumberOrNull(value),
               })
             }
           />
@@ -337,9 +342,8 @@ export function getExamColumns({
       header: "Remark",
       cell: ({ row }) => (
         <RemarkTextarea
-          id={row.original.id}
-          initialValue={row.original.remark ? row.original.remark : ""}
-          onSave={saveExam}
+          defaultValue={row.original.remark ?? ""}
+          onSave={(remark) => saveExam(row.original.id, { remark })}
         />
       ),
     },
