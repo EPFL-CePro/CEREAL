@@ -24,10 +24,16 @@ interface OasisTeacherCourse {
   coursSeanceCode?: string
 }
 
+// "2026-2027", also blocks other Oasis paths in the URL
+const ACADEMIC_YEAR_REGEX = /^\d{4}-\d{4}$/
+
 // One row per teacher-course relation, teaching roles only
 async function fetchOasisTeacherCourses(
   academicYear: string,
 ): Promise<OasisTeacherCourse[]> {
+  if (!ACADEMIC_YEAR_REGEX.test(academicYear)) {
+    throw new Error("Invalid academic year")
+  }
   const url = `${getOasisBaseUrl()}/enseignant-cours/${academicYear}?type=Enseignement`
   const headers = new Headers()
   const bearerToken = process.env.OASIS_BEARER
