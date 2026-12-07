@@ -8,6 +8,7 @@ import { Permission } from "@/app/lib/auth/route-access"
 import { isDeferredExamRegistrationOpen } from "@/app/lib/dates/business-days"
 import { groupRegistrationsBySession } from "@/app/lib/deferred-session/group-registrations"
 import { getTeacherEmailsByExam } from "@/app/lib/deferred-session/teacher-email-queries"
+import { type ExamChanges, examChangesSchema } from "@/app/lib/exams/schema"
 import { getBOFileOrdinaryExamDates } from "@/app/lib/files/deferred-exams-files"
 import { EMAIL_TEMPLATES } from "@/app/lib/mail/email-templates"
 import { prisma } from "@/app/lib/prisma"
@@ -185,84 +186,18 @@ export async function getAllExamStatus(): Promise<ExamStatus[]> {
 }
 
 /* ----- UPDATES DB FROM EXAM TABLE ----- */
-export async function updateExamServiceLevel(
-  examId: string,
-  serviceLevelId: string,
-) {
+// Saves the fields changed in the exams table
+export async function updateExam(examId: string, changes: ExamChanges) {
   await requirePermission(Permission.ADMIN)
+  const { exam_date, ...fields } = examChangesSchema.parse(changes)
   await prisma.exam.update({
     where: { id: Number(examId) },
-    data: { service_level_id: Number(serviceLevelId) },
-  })
-}
-
-export async function updateExamService(examId: string, serviceId: string) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam.update({
-    where: { id: Number(examId) },
-    data: { service_id: Number(serviceId) },
-  })
-}
-
-export async function updateExamType(examId: string, examTypeId: string) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam.update({
-    where: { id: Number(examId) },
-    data: { exam_type_id: Number(examTypeId) },
-  })
-}
-
-export async function updateExamStatus(examId: string, examStatusId: string) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam.update({
-    where: { id: Number(examId) },
-    data: { exam_status_id: Number(examStatusId) },
-  })
-}
-
-export async function updateExamDate(examId: string, examDate: string) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam.update({
-    where: { id: Number(examId) },
-    data: { exam_date: examDate ? new Date(examDate) : null },
-  })
-}
-
-export async function updateExamStudentsNumber(
-  examId: string,
-  nbStudents: string,
-) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam.update({
-    where: { id: Number(examId) },
-    data: { nb_students: nbStudents === "" ? null : Number(nbStudents) },
-  })
-}
-
-export async function updateExamPagesNumber(examId: string, nbPages: string) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam.update({
-    where: { id: Number(examId) },
-    data: { nb_pages: nbPages === "" ? null : Number(nbPages) },
-  })
-}
-
-export async function updateExamRemark(examId: string, remark: string) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam.update({
-    where: { id: Number(examId) },
-    data: { remark },
-  })
-}
-
-export async function updateExamResponsible(
-  examId: string,
-  responsibleId: number | null,
-) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam.update({
-    where: { id: Number(examId) },
-    data: { responsible_id: responsibleId },
+    data: {
+      ...fields,
+      ...(exam_date !== undefined && {
+        exam_date: exam_date ? new Date(exam_date) : null,
+      }),
+    },
   })
 }
 
