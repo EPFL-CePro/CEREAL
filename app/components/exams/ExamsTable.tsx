@@ -13,6 +13,7 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table"
+import { toast } from "sonner"
 
 import { exportExamsToCSV } from "@/app/components/exams/table/csv-export"
 import {
@@ -29,6 +30,7 @@ import { deleteExam, updateExam } from "@/app/lib/database"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { getContactSearchText } from "@/app/lib/exams/contact"
 import { type ExamChanges } from "@/app/lib/exams/schema"
+import { type ActionResult } from "@/types/actionResult"
 import { type Exam } from "@/types/exam"
 import { type ExamStatus } from "@/types/examStatus"
 import { type ExamType } from "@/types/examType"
@@ -84,10 +86,33 @@ export default function ExamsTable({
     pageIndex: 0,
     pageSize: 10,
   })
+  // Read by saveExam without recreating it on each change (the remark would lose its focus)
+  const examsRef = React.useRef(exams)
+  React.useEffect(() => {
+    examsRef.current = exams
+  }, [exams])
+
   // Saves the changes in the DB, then in the table (sorting, filters, export, modal)
   const saveExam = React.useCallback(
     async (examId: string, changes: ExamChanges) => {
-      await updateExam(examId, changes)
+      const code = examsRef.current.find((exam) => exam.id === examId)?.code
+
+      let result: ActionResult
+      try {
+        result = await updateExam(examId, changes)
+      } catch (error) {
+        console.error("Unable to save the exam", { examId, changes }, error)
+        result = {
+          success: false,
+          error: "The change could not be saved, please try again.",
+        }
+      }
+      if (!result.success) {
+        toast.error(`${code}: change not saved`, { description: result.error })
+        return
+      }
+
+      toast.success(`${code}: change saved`)
       setExams((currentExams) =>
         currentExams.map((exam) =>
           exam.id === examId ? { ...exam, ...changes } : exam,
