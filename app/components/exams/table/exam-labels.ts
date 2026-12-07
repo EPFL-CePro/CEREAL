@@ -13,3 +13,9 @@ export const labelOf = (options: LookupOption[], id: unknown) =>
 
 export const formatTeacherName = (teacher: Teacher) =>
   `${teacher.firstname} ${teacher.name}`
+
+// Empty if the course has no teacher in Oasis
+export const teacherNamesOf = (
+  teachersByCourse: Record<string, Teacher[]>,
+  courseCode: string,
+) => (teachersByCourse[courseCode] ?? []).map(formatTeacherName)
