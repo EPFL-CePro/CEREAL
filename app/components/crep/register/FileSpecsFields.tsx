@@ -108,6 +108,7 @@ export function FileSpecsFields({
       <h3 className="col-span-full font-semibold">Print settings</h3>
 
       <NumberInput
+        required
         label="Number of copies"
         error={errors.exam_students}
         help={copiesHelp}
@@ -118,6 +119,7 @@ export function FileSpecsFields({
       />
 
       <NumberInput
+        required
         label="Pages per document"
         error={errors.exam_pages}
         help={pagesHelp}
@@ -153,7 +155,7 @@ export function FileSpecsFields({
             <Image
               src={bindings}
               alt="Bindings options"
-              className="h-auto w-full rounded"
+              className="block h-auto w-80 rounded"
             />
           }
           disabled={disabled}
