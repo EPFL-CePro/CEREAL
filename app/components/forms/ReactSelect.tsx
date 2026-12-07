@@ -22,12 +22,12 @@ import { toast } from "sonner"
 
 import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
 import {
-  fetchCourses,
   fetchGroupPersons,
   fetchGroups,
   fetchPersonBySciper,
   fetchPersons,
 } from "@/app/lib/epfl/epfl-api"
+import { fetchCourses } from "@/app/lib/epfl/oasis-api"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type Inputs } from "@/types/inputs"
 import { type SelectOption } from "@/types/selectOption"
