@@ -8,10 +8,8 @@ import {
   getAllServices,
   getExamsByAcademicYear,
 } from "@/app/lib/database"
-import {
-  fetchCeproAdminsIT,
-  fetchTeachersByCourseCode,
-} from "@/app/lib/epfl/epfl-api"
+import { fetchCeproAdminsIT } from "@/app/lib/epfl/epfl-api"
+import { fetchTeachersByCourseCode } from "@/app/lib/epfl/oasis-api"
 import { auth } from "@/auth"
 import { type GroupUser } from "@/types/groupUser"
 import { type Teacher } from "@/types/teacher"

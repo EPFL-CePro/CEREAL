@@ -3,10 +3,8 @@ import { chmod, chown, readdir, stat, writeFile } from "fs/promises"
 import path from "path"
 import { promisify } from "util"
 
-import {
-  fetchMultiplePersonsBySciper,
-  fetchTeachersByCourseCode,
-} from "@/app/lib/epfl/epfl-api"
+import { fetchMultiplePersonsBySciper } from "@/app/lib/epfl/epfl-api"
+import { fetchTeachersByCourseCode } from "@/app/lib/epfl/oasis-api"
 
 const execFileAsync = promisify(execFile)
 

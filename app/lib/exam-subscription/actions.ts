@@ -4,10 +4,8 @@ import { z } from "zod"
 
 import { requireUser } from "@/app/lib/auth/require-permission"
 import { getCurrentAcademicYear } from "@/app/lib/dates/academic-year"
-import {
-  fetchCourseTeacherEmails,
-  fetchPersonBySciper,
-} from "@/app/lib/epfl/epfl-api"
+import { fetchPersonBySciper } from "@/app/lib/epfl/epfl-api"
+import { fetchCourseTeacherEmails } from "@/app/lib/epfl/oasis-api"
 import { sendExamsSubscriptionConfirmationEmail } from "@/app/lib/exam-subscription/mail"
 import {
   createSubscribedExams,
