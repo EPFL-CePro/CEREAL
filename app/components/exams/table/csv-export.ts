@@ -1,7 +1,7 @@
 import {
   type ExamLookups,
-  formatTeacherName,
   labelOf,
+  teacherNamesOf,
 } from "@/app/components/exams/table/exam-labels"
 import { parseContact } from "@/app/lib/exams/contact"
 import { type Exam } from "@/types/exam"
@@ -27,7 +27,7 @@ const CSV_COLUMNS: CsvColumn[] = [
     // An empty list (course found without teachers) gives "" and so "None"
     value: (exam, { teachersByCourse }) =>
       teachersByCourse[exam.code]
-        ? teachersByCourse[exam.code].map(formatTeacherName).join(" | ")
+        ? teacherNamesOf(teachersByCourse, exam.code).join(" | ")
         : "No teacher",
   },
   { header: "Contact", value: (exam) => parseContact(exam.contact)?.email },
