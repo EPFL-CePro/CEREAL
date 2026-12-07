@@ -173,6 +173,27 @@ const eslintConfig = [
       "import/newline-after-import": "warn",
     },
   },
+
+  // Form primitives (FieldBase, etc.) are only for building the form inputs
+  {
+    files: ["**/*.{js,jsx,ts,tsx}"],
+    ignores: ["app/components/forms/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/forms/primitives", "**/forms/primitives/**"],
+              message:
+                "Form primitives are building blocks for the form inputs. Use NumberInput, ChoiceCards, etc.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   eslintConfigPrettier,
 ]
 
