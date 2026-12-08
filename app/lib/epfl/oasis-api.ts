@@ -27,9 +27,10 @@ interface OasisTeacherCourse {
 // "2026-2027", also blocks other Oasis paths in the URL
 const ACADEMIC_YEAR_REGEX = /^\d{4}-\d{4}$/
 
-// One row per teacher-course relation, teaching roles only
+// One row per teacher-course relation, teaching roles only. Not cached unless revalidate (seconds) is given
 async function fetchOasisTeacherCourses(
   academicYear: string,
+  revalidate?: number,
 ): Promise<OasisTeacherCourse[]> {
   if (!ACADEMIC_YEAR_REGEX.test(academicYear)) {
     throw new Error("Invalid academic year")
@@ -44,7 +45,7 @@ async function fetchOasisTeacherCourses(
   const res = await fetch(url, {
     method: "GET",
     headers,
-    next: { revalidate: 60 * 60 * 8 }, // Cached 8 hours
+    ...(revalidate && { next: { revalidate } }),
   })
 
   if (!res.ok) return []
@@ -112,8 +113,9 @@ export async function fetchCourses(
 // Fetch all courses, group teachers for each course
 export async function fetchTeachersByCourseCode(
   academicYear: string,
+  revalidate?: number,
 ): Promise<Record<string, Teacher[]>> {
-  const rows = await fetchOasisTeacherCourses(academicYear)
+  const rows = await fetchOasisTeacherCourses(academicYear, revalidate)
 
   const teachersByCourse: Record<string, Teacher[]> = {}
   for (const row of rows) {
