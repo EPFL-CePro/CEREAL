@@ -1,6 +1,10 @@
 import { useId } from "react"
 
-import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
+import FieldBase, {
+  type FieldProps,
+  type FieldStatus,
+  statusClasses,
+} from "@/app/components/forms/primitives/FieldBase"
 
 interface ChoiceOption {
   value: string
@@ -9,74 +13,77 @@ interface ChoiceOption {
   icon?: React.ReactNode
 }
 
-interface ChoiceCardsProps {
-  label: string
-  required?: boolean
+interface ChoiceCardsProps extends FieldProps {
   value: string
   options: ChoiceOption[]
   onChange: (value: string) => void
-  disabled?: boolean
   stacked?: boolean // one option per line
 }
 
+function cardClasses(selected: boolean, status: FieldStatus): string {
+  if (selected) return "border-red-500 bg-red-50 ring-1 ring-red-500"
+  if (status !== "default") return statusClasses[status]
+  return "border-slate-300 bg-white"
+}
+
 export default function ChoiceCards({
-  label,
-  required,
   value,
   options,
   onChange,
-  disabled,
   stacked,
+  ...fieldProps
 }: ChoiceCardsProps) {
   const name = useId()
 
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2">
-        {label} {required && <RedAsterisk />}
-      </legend>
-      <div
-        className={`grid grid-cols-1 gap-3 ${stacked ? "" : "sm:grid-cols-2"}`}
-      >
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={`flex items-center gap-3 p-3 border rounded-md transition has-focus-visible:ring-2 has-focus-visible:ring-red-500 ${option.value === value ? "border-red-500 bg-red-50 ring-1 ring-red-500" : "border-slate-300 bg-white"} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-slate-50"}`}
-          >
-            <input
-              type="radio"
-              className="sr-only"
-              name={name}
-              value={option.value}
-              checked={option.value === value}
-              disabled={disabled}
-              onChange={() => onChange(option.value)}
-            />
-            <span
-              aria-hidden="true"
-              className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 bg-white ${option.value === value ? "border-red-500" : "border-slate-400"}`}
-            >
-              {option.value === value && (
-                <span className="size-2.5 rounded-full bg-red-500" />
-              )}
-            </span>
-            {option.icon && (
-              <span className="mt-0.5 shrink-0 text-red-500">
-                {option.icon}
-              </span>
-            )}
-
-            <span className="flex flex-col">
-              <span>{option.label}</span>
-              {option.description && (
-                <span className="text-xs text-slate-600">
-                  {option.description}
+    <FieldBase as="fieldset" {...fieldProps}>
+      {({ status, disabled, aria }) => (
+        <div
+          className={`mt-1 grid grid-cols-1 gap-3 ${stacked ? "" : "sm:grid-cols-2"}`}
+        >
+          {options.map((option) => {
+            const selected = option.value === value
+            return (
+              <label
+                key={option.value}
+                className={`flex items-center gap-3 rounded-md border p-3 transition has-focus-visible:ring-2 has-focus-visible:ring-red-500 ${cardClasses(selected, status)} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-slate-50"}`}
+              >
+                <input
+                  type="radio"
+                  className="sr-only"
+                  name={name}
+                  value={option.value}
+                  checked={selected}
+                  disabled={disabled}
+                  aria-describedby={aria["aria-describedby"]}
+                  onChange={() => onChange(option.value)}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 bg-white ${selected ? "border-red-500" : "border-slate-400"}`}
+                >
+                  {selected && (
+                    <span className="size-2.5 rounded-full bg-red-500" />
+                  )}
                 </span>
-              )}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+                {option.icon && (
+                  <span className="mt-0.5 shrink-0 text-red-500">
+                    {option.icon}
+                  </span>
+                )}
+                <span className="flex flex-col">
+                  <span>{option.label}</span>
+                  {option.description && (
+                    <span className="text-xs text-slate-600">
+                      {option.description}
+                    </span>
+                  )}
+                </span>
+              </label>
+            )
+          })}
+        </div>
+      )}
+    </FieldBase>
   )
 }

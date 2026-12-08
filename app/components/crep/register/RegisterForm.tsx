@@ -4,13 +4,12 @@ import { useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { type User } from "next-auth"
-import { useForm, type SubmitHandler } from "react-hook-form"
+import { useFieldArray, useForm, type SubmitHandler } from "react-hook-form"
 import { toast } from "sonner"
 
 import FilesAndPrintSettings from "@/app/components/crep/register/FilesAndPrintSettings"
 import Checkbox from "@/app/components/forms/Checkbox"
 import DateInput from "@/app/components/forms/DateInput"
-import { FieldError } from "@/app/components/forms/FieldError"
 import Callout from "@/app/components/ui/Callout"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import { type RegisteredStatus } from "@/app/lib/crep/exam-status"
@@ -26,12 +25,13 @@ import {
   isDeliveryTooSoon,
   MIN_BUSINESS_DAYS_BEFORE_DELIVERY,
 } from "@/app/lib/dates/business-days"
+import { focusFirstError } from "@/app/lib/forms/focus-first-error"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
-import { type CrepFileSpecs } from "@/types/crepExam"
 
 import FormSection from "../../forms/FormSection"
 import ReactSelect from "../../forms/ReactSelect"
 import { RedAsterisk } from "../../forms/RedAsterisk"
+import TextInput from "../../forms/TextInput"
 
 interface RegisterProps {
   user: AppUser
@@ -47,13 +47,16 @@ export default function RegisterForm({ user }: RegisterProps) {
     control,
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitted },
     setError,
     clearErrors,
     reset,
     setValue,
+    getValues,
   } = useForm<CrepSubscription>({
     resolver: zodResolver(crepSubscriptionSchema),
+    // focusFirstError focuses the first invalid field in page order instead
+    shouldFocusError: false,
     defaultValues: {
       contact: user.sciper,
       authorizedPersons: [],
@@ -62,13 +65,12 @@ export default function RegisterForm({ user }: RegisterProps) {
       files: [],
     },
   })
-  // One card per file, each file having its own print settings
-  const [selectedFiles, setSelectedFiles] = useState<
-    { file: File; specs: CrepFileSpecs }[]
-  >([])
-  // Print settings of a reserved exam, whose files are not uploaded yet
-  const [reservedSpecs, setReservedSpecs] =
-    useState<CrepFileSpecs>(defaultFileSpecs)
+  // One card per file, each file having its own print settings.
+  // A reserved exam has a single entry without file (files are uploaded later).
+  const { fields, append, remove, replace } = useFieldArray({
+    control,
+    name: "files",
+  })
   const [filesError, setFilesError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [hideFiles, setHideFiles] = useState(false)
@@ -77,33 +79,35 @@ export default function RegisterForm({ user }: RegisterProps) {
 
   const handleFilesChange = (newFiles: File[]) => {
     if (newFiles.length === 0) return
-    clearErrors("files")
+    const current = getValues("files")
 
     // Two files of the same exam can not have the same name (they are stored in the same folder)
-    const duplicates = newFiles.filter((file) =>
-      selectedFiles.some((selected) => selected.file.name === file.name),
-    )
-    const merged = [...selectedFiles]
+    const isTaken = (name: string, files: { file: File | null }[]) =>
+      files.some((selected) => selected.file?.name === name)
+    const duplicates = newFiles.filter((file) => isTaken(file.name, current))
+    const added: File[] = []
     newFiles.forEach((file) => {
-      if (merged.some((selected) => selected.file.name === file.name)) return
-      // Print settings are pre-filled with the ones of the previous file
-      const previousSpecs =
-        merged.length > 0 ? merged[merged.length - 1].specs : defaultFileSpecs
-      merged.push({ file, specs: { ...previousSpecs } })
+      if (
+        isTaken(file.name, current) ||
+        added.some((a) => a.name === file.name)
+      )
+        return
+      added.push(file)
     })
-    setSelectedFiles(merged)
+
+    // Print settings are pre-filled with the ones of the previous file
+    const previousSpecs = current.at(-1)?.specs ?? defaultFileSpecs
+    append(added.map((file) => ({ file, specs: { ...previousSpecs } })))
 
     // The page count read from the PDF takes precedence over the inherited one
-    newFiles.forEach(async (file) => {
+    added.forEach(async (file) => {
       const pages = await countPdfPages(file)
       if (pages === null) return
-      setSelectedFiles((prev) =>
-        prev.map((selected) =>
-          selected.file === file
-            ? { ...selected, specs: { ...selected.specs, exam_pages: pages } }
-            : selected,
-        ),
-      )
+      const index = getValues("files").findIndex((f) => f.file === file)
+      if (index < 0) return
+      setValue(`files.${index}.specs.exam_pages`, pages, {
+        shouldValidate: isSubmitted,
+      })
     })
 
     setFilesError(
@@ -114,46 +118,16 @@ export default function RegisterForm({ user }: RegisterProps) {
   }
 
   const handleRemoveFile = (index: number) => {
-    const updated = selectedFiles.filter((_, i) => i !== index)
-    setSelectedFiles(updated)
-    clearErrors("files")
+    remove(index)
     setFilesError(
-      updated.length === 0 ? "Please upload at least one file" : null,
+      fields.length === 1 ? "Please upload at least one file" : null,
     )
   }
 
-  const handleFileSpecsChange = (index: number, specs: CrepFileSpecs) => {
-    clearErrors("files")
-    setSelectedFiles((prev) =>
-      prev.map((selected, i) =>
-        i === index ? { ...selected, specs } : selected,
-      ),
-    )
-  }
-  // The files are still kept in local state: they are copied into the form just before the validation
-  const syncFilesToForm = () => {
-    setValue("isReserved", hideFiles)
-    setValue(
-      "files",
-      hideFiles ? [{ file: null, specs: reservedSpecs }] : selectedFiles,
-    )
-  }
-
-  // First print settings error of the files, prefixed by the file name
-  const fileErrors = Array.isArray(errors.files) ? errors.files : []
-  const fileErrorIndex = fileErrors.findIndex((error) => error?.specs)
-  const fileSpecsErrors = fileErrors[fileErrorIndex]?.specs
-  const fileSpecsError =
-    fileSpecsErrors?.exam_students?.message ??
-    fileSpecsErrors?.exam_pages?.message
-  // A reserved exam has no file yet: only the print settings error is shown
-  const fileSpecsErrorMessage =
-    fileSpecsError && !hideFiles && selectedFiles[fileErrorIndex]
-      ? `${selectedFiles[fileErrorIndex].file.name} : ${fileSpecsError}`
-      : fileSpecsError
+  // File-level errors only (duplicate name, no file...); print settings errors
+  // are shown by their own inputs. Errors of the whole array are in `root`.
   const filesErrorMessage =
-    filesError ?? errors.files?.message ?? fileSpecsErrorMessage
-
+    filesError ?? errors.files?.root?.message ?? errors.files?.message ?? null
   const onSubmit: SubmitHandler<CrepSubscription> = async (data) => {
     if (isDeliveryTooSoon(data.desiredDeliveryDate)) {
       const confirmed = await confirm(
@@ -220,8 +194,6 @@ export default function RegisterForm({ user }: RegisterProps) {
         })
       }
       reset()
-      setSelectedFiles([])
-      setReservedSpecs(defaultFileSpecs)
       setFilesError(null)
       clearErrors()
     } catch (err) {
@@ -240,14 +212,12 @@ export default function RegisterForm({ user }: RegisterProps) {
     <div className="flex flex-col items-center m-4 sm:m-24">
       <form
         className="flex flex-col gap-4 w-full max-w-3xl"
-        onSubmit={(e) => {
-          syncFilesToForm()
-          return handleSubmit(onSubmit, () => {
-            toast.error("Form error", {
-              description: "Please check the form for errors.",
-            })
-          })(e)
-        }}
+        onSubmit={handleSubmit(onSubmit, () => {
+          focusFirstError()
+          toast.error("Form error", {
+            description: "Please check the form for errors.",
+          })
+        })}
         onKeyDown={preventEnterSubmit}
         encType="multipart/form-data"
       >
@@ -256,7 +226,7 @@ export default function RegisterForm({ user }: RegisterProps) {
           <h1 className="text-2xl font-semibold text-center sm:text-3xl">
             CePro - Exam Printing Order
           </h1>
-          <p>
+          <p className="text-center">
             Order printed copies of an exam for your class. All fields marked
             with <RedAsterisk /> are required.
           </p>
@@ -267,13 +237,13 @@ export default function RegisterForm({ user }: RegisterProps) {
             required
             control={control}
             label="Select your exam"
+            error={errors.course?.message}
             placeholder="Select course..."
             name={"course"}
             isMultiChoice={false}
             containCourses={true}
             instanceId={1}
           />
-          <FieldError message={errors.course?.message} />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <DateInput
               label="Exam Date"
@@ -300,12 +270,16 @@ export default function RegisterForm({ user }: RegisterProps) {
         <FormSection number={2} title="Files and Print settings">
           {user.isAdmin && (
             <Checkbox
-              label="Reserved, no files yet"
-              description="The exam is booked, the files can be added later."
+              label="Book now, add file(s) later"
               checked={hideFiles}
               onChange={(checked) => {
                 setHideFiles(checked)
+                setValue("isReserved", checked)
                 setFilesError(null)
+                // A reserved exam has one set of print settings and no file yet
+                replace(
+                  checked ? [{ file: null, specs: defaultFileSpecs }] : [],
+                )
                 // The errors were for the other mode
                 clearErrors("files")
               }}
@@ -313,44 +287,38 @@ export default function RegisterForm({ user }: RegisterProps) {
           )}
           <FilesAndPrintSettings
             hideFiles={hideFiles}
-            selectedFiles={selectedFiles}
-            reservedSpecs={reservedSpecs}
-            filesError={filesErrorMessage || null}
+            control={control}
+            fields={fields}
+            filesError={filesErrorMessage}
             onFilesChange={handleFilesChange}
             onRemoveFile={handleRemoveFile}
-            onFileSpecsChange={handleFileSpecsChange}
-            onReservedSpecsChange={(specs) => {
-              setReservedSpecs(specs)
-              clearErrors("files")
-            }}
           />
         </FormSection>
         <FormSection number={3} title="Billing and pickup">
-          <label htmlFor="financial-center">
-            Financial Center <RedAsterisk />
-          </label>
           <Callout type="info">
             Contact your administration if you dont know your financial center.
           </Callout>
-          <input
-            id="financial-center"
-            className="mb-2 p-2 border rounded-md accent-red-500 border-slate-300"
-            type="text"
+
+          <TextInput
+            required
+            label="Financial Center"
+            error={errors.financialCenter?.message}
             placeholder="1234"
             maxLength={8}
-            {...register("financialCenter")}
+            registration={register("financialCenter")}
           />
-          <FieldError message={errors.financialCenter?.message} />
+
           <ReactSelect
             required
-            control={control}
             label="Contact"
+            error={errors.contact?.message}
+            control={control}
             placeholder="Select contact..."
             name={"contact"}
             isMultiChoice={false}
             instanceId={2}
           />
-          <FieldError message={errors.contact?.message} />
+
           <Callout type="warning">
             Only the persons that will be selected here will be authorized to
             come pick up the exam at the Repro.
@@ -364,18 +332,16 @@ export default function RegisterForm({ user }: RegisterProps) {
           <ReactSelect
             control={control}
             label="Authorized persons"
-            placeholder="Select authorized persons..."
-            name={"authorizedPersons"}
-            isMultiChoice={true}
-            instanceId={3}
-          />
-          <FieldError
-            message={
+            error={
               errors.authorizedPersons?.message ??
               (Array.isArray(errors.authorizedPersons)
                 ? errors.authorizedPersons.find(Boolean)?.message
                 : undefined)
             }
+            placeholder="Select authorized persons..."
+            name={"authorizedPersons"}
+            isMultiChoice={true}
+            instanceId={3}
           />
           <label>Additional remarks</label>
           <textarea

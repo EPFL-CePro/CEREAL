@@ -1,44 +1,57 @@
-import { useId } from "react"
+import FieldBase, {
+  type FieldProps,
+  type FieldStatus,
+  statusClasses,
+} from "@/app/components/forms/primitives/FieldBase"
 
-import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
-
-interface CheckboxProps {
-  label: string
-  required?: boolean
+interface CheckboxProps extends FieldProps {
   description?: string
   checked: boolean
   onChange: (checked: boolean) => void
 }
 
+function cardClasses(checked: boolean, status: FieldStatus): string {
+  if (status !== "default") return statusClasses[status]
+  if (checked) return "border-red-500 bg-red-50"
+  return "border-slate-300 bg-white hover:bg-slate-50"
+}
+
 export default function Checkbox({
-  label,
-  required,
   description,
   checked,
   onChange,
+  ...fieldProps
 }: CheckboxProps) {
-  const id = useId()
-
   return (
-    <label
-      htmlFor={id}
-      className={`flex items-start gap-3 px-3 py-2 border rounded-md cursor-pointer transition hover:bg-slate-50 has-focus-visible:ring-2 has-focus-visible:ring-red-500 ${checked ? "border-red-500 bg-red-50 hover:bg-red-50" : "border-slate-300"}`}
-    >
-      <input
-        id={id}
-        type="checkbox"
-        className="mt-0.5 size-5 shrink-0 cursor-pointer accent-red-500"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      <span className="flex flex-col">
-        <span>
-          {label} {required && <RedAsterisk />}
-        </span>
-        {description && (
-          <span className="text-sm text-slate-600">{description}</span>
-        )}
-      </span>
-    </label>
+    <FieldBase labelPlacement="control" {...fieldProps}>
+      {({ id, status, disabled, aria, label, help }) => (
+        <div
+          className={`relative flex items-start gap-3 rounded-md border px-3 py-2 transition has-focus-visible:ring-2 has-focus-visible:ring-red-500 ${cardClasses(checked, status)} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+        >
+          <input
+            id={id}
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0 cursor-[inherit] accent-red-500"
+            checked={checked}
+            disabled={disabled}
+            {...aria}
+            onChange={(e) => onChange(e.target.checked)}
+          />
+          <span className="flex flex-col">
+            <span className="flex items-center gap-1">
+              {/* The ::after covers the whole card, so clicking anywhere on it toggles the checkbox */}
+              <label htmlFor={id} className="after:absolute after:inset-0">
+                {label}
+              </label>
+              {/* Above the ::after, so the tooltip stays hoverable and doesn't toggle the checkbox */}
+              {help && <span className="relative z-10">{help}</span>}
+            </span>
+            {description && (
+              <span className="text-sm text-slate-600">{description}</span>
+            )}
+          </span>
+        </div>
+      )}
+    </FieldBase>
   )
 }

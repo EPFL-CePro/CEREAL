@@ -2,7 +2,6 @@
 import React, {
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -20,7 +19,10 @@ import Select from "react-select"
 import AsyncSelect from "react-select/async"
 import { toast } from "sonner"
 
-import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
+import FieldBase, {
+  type FieldProps,
+  type FieldStatus,
+} from "@/app/components/forms/primitives/FieldBase"
 import {
   fetchGroupPersons,
   fetchGroups,
@@ -48,17 +50,25 @@ function isSelectOption(value: unknown): value is SelectOption {
   )
 }
 
-export interface SelectProps<T extends FieldValues = Inputs> {
+export interface SelectProps<T extends FieldValues = Inputs> extends Omit<
+  FieldProps,
+  "label"
+> {
   control: Control<T>
   label?: string
   placeholder: string
-  required?: boolean
   name: Path<T>
   isMultiChoice: boolean
   containCourses?: boolean
   instanceId?: string | number
-  disabled?: boolean
   academicYear?: string
+}
+
+// react-select is styled in JS, so the status border colors are set here (Tailwind orange-500 / red-500)
+const statusBorderColors: Record<FieldStatus, string | undefined> = {
+  default: undefined,
+  warning: "#f97316",
+  error: "#ef4444",
 }
 
 async function fetchOasisCourses(
@@ -81,6 +91,8 @@ type SelectFieldProps<T extends FieldValues> = {
   instanceId?: string | number
   disabled?: boolean
   academicYear?: string
+  status: FieldStatus
+  invalid?: true
 }
 
 function SelectField<T extends FieldValues>({
@@ -93,6 +105,8 @@ function SelectField<T extends FieldValues>({
   instanceId,
   disabled,
   academicYear,
+  status,
+  invalid,
 }: SelectFieldProps<T>) {
   const timeoutRef = useRef<NodeJS.Timeout | number>(0)
   const PAGE_SIZE = 10
@@ -157,6 +171,7 @@ function SelectField<T extends FieldValues>({
       control: (styles) => ({
         ...styles,
         backgroundColor: "white",
+        borderColor: statusBorderColors[status] ?? styles.borderColor,
         ":focus-within": {
           borderColor: "red",
           boxShadow: "0 0 0 1px red",
@@ -172,7 +187,7 @@ function SelectField<T extends FieldValues>({
         fontWeight: isSelected ? "600" : "normal",
       }),
     }),
-    [],
+    [status],
   )
 
   // Load options (people / courses)
@@ -390,6 +405,7 @@ function SelectField<T extends FieldValues>({
         filterOption={null}
         instanceId={instanceId ?? `${name}-course-select`}
         isDisabled={disabled}
+        aria-invalid={invalid}
       />
     )
   }
@@ -468,6 +484,7 @@ function SelectField<T extends FieldValues>({
       }}
       instanceId={instanceId ?? `${name}-async-select`}
       isDisabled={disabled}
+      aria-invalid={invalid}
     />
   )
 }
@@ -475,42 +492,37 @@ function SelectField<T extends FieldValues>({
 // Select wrapper
 export default function SelectController<T extends FieldValues = Inputs>({
   control,
-  label,
   placeholder,
-  required,
   name,
   isMultiChoice,
   containCourses,
   instanceId,
-  disabled,
   academicYear,
+  ...fieldProps
 }: SelectProps<T>) {
-  const inputId = useId()
-
   return (
-    <div className="flex flex-col gap-2">
-      {label && (
-        <label htmlFor={inputId}>
-          {label} {required && <RedAsterisk />}
-        </label>
+    <FieldBase {...fieldProps}>
+      {({ id, status, disabled, aria }) => (
+        <Controller
+          name={name}
+          control={control}
+          render={({ field }) => (
+            <SelectField
+              field={field}
+              placeholder={placeholder}
+              inputId={id}
+              name={name}
+              isMultiChoice={isMultiChoice}
+              containCourses={containCourses}
+              instanceId={instanceId}
+              disabled={disabled}
+              academicYear={academicYear}
+              status={status}
+              invalid={aria["aria-invalid"]}
+            />
+          )}
+        />
       )}
-      <Controller
-        name={name}
-        control={control}
-        render={({ field }) => (
-          <SelectField
-            field={field}
-            placeholder={placeholder}
-            inputId={inputId}
-            name={name}
-            isMultiChoice={isMultiChoice}
-            containCourses={containCourses}
-            instanceId={instanceId}
-            disabled={disabled}
-            academicYear={academicYear}
-          />
-        )}
-      />
-    </div>
+    </FieldBase>
   )
 }
