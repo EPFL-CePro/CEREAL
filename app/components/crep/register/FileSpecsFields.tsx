@@ -98,6 +98,7 @@ export function FileSpecsFields({
   onChange,
   errors = {},
   disabled = false,
+  showPrintPreview = false,
 }: FileSpecsFieldsProps) {
   function update<K extends keyof CrepFileSpecs>(
     key: K,
@@ -147,12 +148,15 @@ export function FileSpecsFields({
         onChange={(pages) => update("exam_pages", pages)}
       />
 
-      <div className="col-span-full">
-        <PrintPreview
-          copies={Number(value.exam_students)}
-          pages={Number(value.exam_pages)}
-        />
-      </div>
+      {
+        showPrintPreview ?
+          <div className="col-span-full">
+            <PrintPreview
+              copies={Number(value.exam_students)}
+              pages={Number(value.exam_pages)}
+            />
+          </div> : null
+      }
 
       <div className="col-span-full">
         <ChoiceCards
