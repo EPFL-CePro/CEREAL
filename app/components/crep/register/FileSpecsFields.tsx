@@ -91,6 +91,7 @@ interface FileSpecsFieldsProps {
   onChange?: (specs: CrepFileSpecs) => void
   errors?: FileSpecsErrors
   disabled?: boolean
+  showPrintPreview?: boolean
 }
 
 export function FileSpecsFields({
