@@ -28,6 +28,7 @@ import {
 } from "@/app/lib/database"
 import { exportAbsences, type ExportMode } from "@/app/lib/sac/export-absences"
 import { formatExamSchedule } from "@/app/lib/sac/format-exam-schedule"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type Absence } from "@/types/absence"
 
 import AccommodationsModal from "./AccommodationsModal"
@@ -78,6 +79,7 @@ export function SacAbsencesTable({
       const ids = await getAbsenceIdsToReview()
       setIdsToReview(new Set(ids.map(String)))
     } catch (error) {
+      if (reloadIfOutdatedAction(error)) return
       console.error(error)
       toast.error("Unable to load the accommodations to review.")
     }

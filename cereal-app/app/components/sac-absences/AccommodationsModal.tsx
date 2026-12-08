@@ -19,6 +19,7 @@ import {
   THIRD_TIME_INPUT,
 } from "@/app/lib/accommodations/sae-form"
 import { parseDateOnly } from "@/app/lib/dates/date-time"
+import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type Absence } from "@/types/absence"
 
 type Props = {
@@ -158,6 +159,7 @@ export default function AccommodationsModal({
         setForm(getInitialSaeForm(loaded))
       })
       .catch((error) => {
+        if (reloadIfOutdatedAction(error)) return
         console.error(error)
         setLoadError(true)
       })
@@ -190,6 +192,7 @@ export default function AccommodationsModal({
       toast.success("The accommodations have been saved.")
       await onSaved()
     } catch (error) {
+      if (reloadIfOutdatedAction(error)) return
       console.error(error)
       toast.error("Unable to save the accommodations.")
     } finally {
