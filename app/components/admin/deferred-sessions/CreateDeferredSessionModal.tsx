@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react"
 
 import { toast } from "sonner"
 
-import { fetchCourses } from "@/app/lib/epfl/epfl-api"
+import { fetchCourses } from "@/app/lib/epfl/oasis-api"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import {
   type DeferredExamSlot,

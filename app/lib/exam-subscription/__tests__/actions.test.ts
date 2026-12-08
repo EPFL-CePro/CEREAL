@@ -1,10 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { requireUser } from "@/app/lib/auth/require-permission"
-import {
-  fetchCourseTeacherEmails,
-  fetchPersonBySciper,
-} from "@/app/lib/epfl/epfl-api"
+import { fetchPersonBySciper } from "@/app/lib/epfl/epfl-api"
+import { fetchCourseTeacherEmails } from "@/app/lib/epfl/oasis-api"
 import { subscribeExams } from "@/app/lib/exam-subscription/actions"
 import { sendExamsSubscriptionConfirmationEmail } from "@/app/lib/exam-subscription/mail"
 import { createSubscribedExams } from "@/app/lib/exam-subscription/queries"
@@ -13,6 +11,8 @@ import { createSubscribedExams } from "@/app/lib/exam-subscription/queries"
 vi.mock("@/app/lib/auth/require-permission", () => ({ requireUser: vi.fn() }))
 vi.mock("@/app/lib/epfl/epfl-api", () => ({
   fetchPersonBySciper: vi.fn(),
+}))
+vi.mock("@/app/lib/epfl/oasis-api", () => ({
   fetchCourseTeacherEmails: vi.fn(),
 }))
 vi.mock("@/app/lib/exam-subscription/queries", () => ({

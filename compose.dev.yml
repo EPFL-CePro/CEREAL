@@ -5,7 +5,7 @@ services:
       service: cereal-app-db
     image: mysql
     environment:
-      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-secret}"
       MYSQL_DATABASE: "${MYSQL_DATABASE}"
       MYSQL_USER: "${MYSQL_USER}"
       MYSQL_PASSWORD: "${MYSQL_PASSWORD}"
@@ -19,7 +19,8 @@ services:
     extends:
       file: compose.base.yml
       service: cereal-app
-    image: node:24
+    image: node:26
+    working_dir: /app
     ports:
       - "3000:3000"
     volumes:
@@ -32,7 +33,7 @@ services:
       - pnpm-store:/pnpm-store
     stdin_open: true
     tty: true
-    command: /bin/sh -c "cd /app && corepack enable && pnpm install --store-dir /pnpm-store && pnpm dev"
+    command: /bin/sh -c "npm install -g corepack && corepack enable && pnpm install --store-dir /pnpm-store && pnpm dev"
     depends_on:
       cereal-app-db:
         condition: service_healthy
