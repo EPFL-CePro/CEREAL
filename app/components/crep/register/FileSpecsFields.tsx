@@ -21,6 +21,7 @@ import {
 import { type CrepFileSpecs } from "@/types/crepExam"
 
 import bindings from "./bindings.png"
+import PrintPreview from "./PrintPreview"
 import Checkbox from "../../forms/Checkbox"
 import ChoiceCards from "../../forms/ChoiceCards"
 
@@ -46,25 +47,29 @@ const bindingUi: Record<
 
 const copiesHelp = (
   <div className="space-y-2">
-    <p>How many copies of this document to print, e.g. one per student.</p>
     <p>
-      Enter the same number whether your PDF has one copy of the document or all
-      copies already merged.
+      How many <strong>complete sets</strong> of the document to print. For an
+      exam, this is usually one per student.
     </p>
+    <p>Example: 120 sets of a 20-page document.</p>
+    <ul className="list-disc space-y-1 pl-4">
+      <li>PDF with one set (20 pages) → 120</li>
+      <li>PDF with all sets merged (2,400 pages) → 120</li>
+    </ul>
   </div>
 )
 
 const pagesHelp = (
   <div className="space-y-2">
     <p>
-      The pages in <strong>one</strong> copy of the document, not the whole PDF.
+      The pages in <strong>one</strong> complete set, not the whole PDF.
     </p>
-    <p>Example: 120 copies of a 20-page document.</p>
+    <p>Example: 120 sets of a 20-page document.</p>
     <ul className="list-disc space-y-1 pl-4">
-      <li>PDF with one copy (20 pages) → 20</li>
-      <li>PDF with all copies merged (2,400 pages) → 20</li>
+      <li>PDF with one set (20 pages) → 20</li>
+      <li>PDF with all sets merged (2,400 pages) → 20</li>
     </ul>
-    <p>We split the print at this page count and staple or fold each copy.</p>
+    <p>We split the print at this page count and staple or fold each set.</p>
   </div>
 )
 
@@ -101,7 +106,19 @@ export function FileSpecsFields({
     onChange?.({ ...value, [key]: fieldValue })
   }
 
-  const showPagesWarning = Number(value.exam_pages) > PAGES_WARNING_THRESHOLD
+  const pages = Number(value.exam_pages)
+  const needsMultipleOfFour = value.paper_format === "A3"
+
+  const pagesWarnings = [
+    pages > PAGES_WARNING_THRESHOLD &&
+      `Enter the pages of one set, not the whole file. If your document really has ${pages} pages, ignore this.`,
+    // Skip if the submit error for this field is already showing
+    !errors.exam_pages &&
+      needsMultipleOfFour &&
+      pages > 0 &&
+      pages % 4 !== 0 &&
+      `For A3 booklets, the page count must be a multiple of 4. Add blank pages to reach ${Math.ceil(pages / 4) * 4}.`,
+  ].filter(Boolean)
 
   return (
     <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 accent-red-500 p-4 bg-gray-50 rounded-xl border border-gray-200">
@@ -123,15 +140,19 @@ export function FileSpecsFields({
         label="Pages per document"
         error={errors.exam_pages}
         help={pagesHelp}
-        warning={
-          showPagesWarning &&
-          `Enter the pages of one copy, not the whole file. If your document really has ${value.exam_pages} pages, ignore this.`
-        }
+        warning={pagesWarnings.length > 0 && pagesWarnings.join(" ")}
         min={1}
         disabled={disabled}
         value={value.exam_pages || ""}
         onChange={(pages) => update("exam_pages", pages)}
       />
+
+      <div className="col-span-full">
+        <PrintPreview
+          copies={Number(value.exam_students)}
+          pages={Number(value.exam_pages)}
+        />
+      </div>
 
       <div className="col-span-full">
         <ChoiceCards
