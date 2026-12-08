@@ -17,7 +17,7 @@ import {
   getAllExamsByStatus,
 } from "@/app/lib/crep/database"
 import { getAllowedExamStatus } from "@/app/lib/crep/exam-status"
-import { fetchCourses } from "@/app/lib/epfl/epfl-api"
+import { fetchCourses } from "@/app/lib/epfl/oasis-api"
 import { type CrepExam } from "@/types/crepExam"
 
 interface AppUser extends User {
