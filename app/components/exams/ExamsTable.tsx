@@ -2,71 +2,35 @@
 
 import * as React from "react"
 
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-
-import {
-  ChevronDownIcon,
-  FunnelIcon,
-  MagnifyingGlassIcon,
-  ViewColumnsIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline"
 import {
   type ColumnDef,
   type ColumnFiltersState,
-  flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  type SortingFn,
   type SortingState,
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table"
+import { toast } from "sonner"
 
+import { exportExamsToCSV } from "@/app/components/exams/table/csv-export"
 import {
-  ColumnFilter,
-  dateRangeFilter,
-  idEqualsFilter,
-  NONE,
-  numberEqualsFilter,
-} from "@/app/components/exams/table/ColumnFilter"
+  labelOf,
+  teacherNamesOf,
+} from "@/app/components/exams/table/exam-labels"
+import { getExamColumns } from "@/app/components/exams/table/ExamColumns"
 import ExamDetailsModal from "@/app/components/exams/table/ExamDetailsModal"
-import {
-  type LookupOption,
-  LookupSelect,
-} from "@/app/components/exams/table/LookupSelect"
+import ExamsGrid from "@/app/components/exams/table/ExamsGrid"
+import ExamsPagination from "@/app/components/exams/table/ExamsPagination"
+import ExamsToolbar from "@/app/components/exams/table/ExamsToolbar"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
-import {
-  deleteExam,
-  getAcademicYearsFromExams,
-  getAllExamStatus,
-  getAllExamTypes,
-  getAllServiceLevels,
-  getAllServices,
-  getExamsByAcademicYear,
-  updateExamDate,
-  updateExamPagesNumber,
-  updateExamRemark,
-  updateExamResponsible,
-  updateExamService,
-  updateExamServiceLevel,
-  updateExamStatus,
-  updateExamStudentsNumber,
-  updateExamType,
-} from "@/app/lib/database"
+import { deleteExam, updateExam } from "@/app/lib/database"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import {
-  fetchCeproAdminsIT,
-  fetchTeachersByCourseCode,
-} from "@/app/lib/epfl/epfl-api"
-import {
-  formatContact,
-  getContactSearchText,
-  parseContact,
-} from "@/app/lib/exams/contact"
+import { getContactSearchText } from "@/app/lib/exams/contact"
+import { type ExamChanges } from "@/app/lib/exams/schema"
+import { type ActionResult } from "@/types/actionResult"
 import { type Exam } from "@/types/exam"
 import { type ExamStatus } from "@/types/examStatus"
 import { type ExamType } from "@/types/examType"
@@ -75,33 +39,7 @@ import { type Service } from "@/types/service"
 import { type ServiceLevel } from "@/types/serviceLevel"
 import { type Teacher } from "@/types/teacher"
 
-interface ExamsTableProps {
-  academicYear: string
-}
-
 const COLUMNS_STORAGE_KEY = "cereal.examsTable.columns"
-
-const COMPACT_INPUT_CLASS =
-  "h-9 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
-
-// Names shown in the column visibility menu
-const COLUMN_LABELS: Record<string, string> = {
-  code: "Code",
-  name: "Courses",
-  teachers: "Teachers",
-  contact: "Contact",
-  service_level_id: "Service Level",
-  service_id: "Service",
-  exam_type_id: "Exam Type",
-  exam_status_id: "Exam status",
-  exam_date: "Exam date",
-  exam_semester: "Semester",
-  nb_students: "NB Students",
-  nb_pages: "NB Pages",
-  remark: "Remark",
-  responsible_id: "Responsible",
-  actions: "Actions",
-}
 
 // Other column settings (size, ...) can be added here later
 type ColumnPreference = {
@@ -109,64 +47,34 @@ type ColumnPreference = {
   visible: boolean
 }
 
-// Sorts an id column by the label of each id (case-insensitive), not by the id itself
-const sortByLabel =
-  (getLabel: (id: unknown) => string | undefined): SortingFn<Exam> =>
-  (rowA, rowB, columnId) =>
-    (getLabel(rowA.getValue(columnId))?.toLowerCase() ?? "").localeCompare(
-      getLabel(rowB.getValue(columnId))?.toLowerCase() ?? "",
-    )
-
-// Number(): the ids of the admins may be strings
-const labelOf = (options: LookupOption[], id: unknown) =>
-  options.find((option) => option.id === Number(id))?.label
-
-const toFilterOptions = (options: LookupOption[]) =>
-  options.map((option) => ({ value: String(option.id), label: option.label }))
-
-const formatTeacherName = (teacher: Teacher) =>
-  `${teacher.firstname} ${teacher.name}`
-
-type RemarkTextareaProps = {
-  id: string
-  initialValue?: string
-  onUpdateState: (id: string, updates: Partial<Exam>) => void
+interface ExamsTableProps {
+  academicYear: string
+  initialExams: Exam[]
+  serviceLevels: ServiceLevel[]
+  services: Service[]
+  examTypes: ExamType[]
+  examStatus: ExamStatus[]
+  academicYears: string[]
+  ceproAdminsIT: GroupUser[]
+  teachersByCourse: Record<string, Teacher[]>
 }
 
-const RemarkTextarea = React.memo(function RemarkTextarea({
-  id,
-  initialValue,
-  onUpdateState,
-}: RemarkTextareaProps) {
-  const debounceRef = React.useRef<NodeJS.Timeout | null>(null)
-
-  return (
-    <textarea
-      className="min-h-[4.5rem] w-[13rem] rounded-xl border border-slate-200 bg-slate-50 p-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300"
-      defaultValue={initialValue || ""}
-      rows={2}
-      onChange={(e) => {
-        const value = e.target.value
-
-        if (debounceRef.current) {
-          clearTimeout(debounceRef.current)
-        }
-
-        debounceRef.current = setTimeout(async () => {
-          await updateExamRemark(id, value)
-          onUpdateState(id, { remark: value })
-        }, 700)
-      }}
-    />
-  )
-})
-
-export default function ExamsTable({ academicYear }: ExamsTableProps) {
-  const router = useRouter()
+export default function ExamsTable({
+  academicYear,
+  initialExams,
+  serviceLevels,
+  services,
+  examTypes,
+  examStatus,
+  academicYears,
+  ceproAdminsIT,
+  teachersByCourse,
+}: ExamsTableProps) {
   const confirm = useConfirm()
   const [globalFilter, setGlobalFilter] = React.useState("") // Plain text searching, searching in the whole table
   const [sorting, setSorting] = React.useState<SortingState>([])
-  const [exams, setExams] = React.useState<Exam[]>([])
+  const [exams, setExams] = React.useState<Exam[]>(initialExams)
+  const [selectedExam, setSelectedExam] = React.useState<Exam | null>(null)
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     [],
   )
@@ -174,40 +82,66 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     React.useState<VisibilityState>({})
   const [isColumnVisibilityLoaded, setIsColumnVisibilityLoaded] =
     React.useState(false)
-  const [academicYears, setAcademicYears] = React.useState<string[]>([])
   const [pagination, setPagination] = React.useState({
     pageIndex: 0,
     pageSize: 10,
   })
-  const [allServiceLevels, setAllServiceLevels] = React.useState<
-    ServiceLevel[]
-  >([])
-  const [allServices, setAllServices] = React.useState<Service[]>([])
-  const [allExamTypes, setAllExamTypes] = React.useState<ExamType[]>([])
-  const [allExamStatus, setAllExamStatus] = React.useState<ExamStatus[]>([])
-  const [selectedExam, setSelectedExam] = React.useState<Exam | null>(null)
-  const [isLoadingTable, setIsLoadingTable] = React.useState(true)
-  const [allCeproAdminsIT, setAllCeproAdminsIT] = React.useState<GroupUser[]>(
-    [],
-  )
-  const [teachersByCourse, setTeachersByCourse] = React.useState<
-    Record<string, Teacher[]>
-  >({})
+  // Read by saveExam without recreating it on each change (the remark would lose its focus)
+  const examsRef = React.useRef(exams)
+  React.useEffect(() => {
+    examsRef.current = exams
+  }, [exams])
 
-  const updateExamInState = React.useCallback(
-    (examId: string, updates: Partial<Exam>) => {
+  // Saves the changes in the DB, then in the table (sorting, filters, export, modal)
+  const saveExam = React.useCallback(
+    async (examId: string, changes: ExamChanges) => {
+      const code = examsRef.current.find((exam) => exam.id === examId)?.code
+
+      let result: ActionResult
+      try {
+        result = await updateExam(examId, changes)
+      } catch (error) {
+        console.error("Unable to save the exam", { examId, changes }, error)
+        result = {
+          success: false,
+          error: "The change could not be saved, please try again.",
+        }
+      }
+      if (!result.success) {
+        toast.error(`${code}: change not saved`, { description: result.error })
+        return
+      }
+
+      toast.success(`${code}: change saved`)
       setExams((currentExams) =>
         currentExams.map((exam) =>
-          exam.id === examId ? { ...exam, ...updates } : exam,
+          exam.id === examId ? { ...exam, ...changes } : exam,
         ),
       )
       setSelectedExam((currentExam) =>
         currentExam?.id === examId
-          ? { ...currentExam, ...updates }
+          ? { ...currentExam, ...changes }
           : currentExam,
       )
     },
     [],
+  )
+  const handleDelete = React.useCallback(
+    async (examToDelete: Exam) => {
+      const confirmed = await confirm(
+        "Are you sure that you want to delete this exam ? This action is irreversible.",
+      )
+      if (!confirmed) return
+
+      await deleteExam(examToDelete.id)
+      setExams((currentExams) =>
+        currentExams.filter((exam) => exam.id !== examToDelete.id),
+      )
+      setSelectedExam((currentExam) =>
+        currentExam?.id === examToDelete.id ? null : currentExam,
+      )
+    },
+    [confirm],
   )
 
   // Restoring the column props chosen by the user
@@ -236,434 +170,41 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     setIsColumnVisibilityLoaded(true)
   }, [])
 
-  React.useEffect(() => {
-    let isActive = true
-    setIsLoadingTable(true)
-
-    ;(async function () {
-      try {
-        const [
-          allExamsForAcademicYear,
-          serviceLevels,
-          services,
-          examTypes,
-          examStatus,
-          allAcademicYears,
-          ceproAdminsIT,
-          teachers,
-        ] = await Promise.all([
-          getExamsByAcademicYear(academicYear) as Promise<Exam[]>,
-          getAllServiceLevels(),
-          getAllServices(),
-          getAllExamTypes(),
-          getAllExamStatus(),
-          getAcademicYearsFromExams(),
-          fetchCeproAdminsIT() as Promise<GroupUser[]>,
-          // The table can still render even if Oasis is down
-          fetchTeachersByCourseCode(academicYear).catch((error) => {
-            console.error("Failed to fetch teachers from Oasis", error)
-            return {} as Record<string, Teacher[]>
-          }),
-        ])
-
-        if (!isActive) return
-
-        setExams(allExamsForAcademicYear)
-        setAllServiceLevels(serviceLevels)
-        setAllServices(services)
-        setAllExamTypes(examTypes)
-        setAllExamStatus(examStatus)
-        setAcademicYears(allAcademicYears.reverse()) // Reversing so that the most recent academic year is at the top of the select
-        setAllCeproAdminsIT(ceproAdminsIT)
-        setTeachersByCourse(teachers)
-      } finally {
-        if (isActive) {
-          setIsLoadingTable(false)
-        }
-      }
-    })()
-
-    return () => {
-      isActive = false
-    }
-  }, [academicYear])
-
   // The label of each lookup, defined once for the cells, filters, sorting, search and export
   const lookups = React.useMemo(
     () => ({
-      serviceLevel: allServiceLevels.map((s) => ({ id: s.id, label: s.name })),
-      service: allServices.map((s) => ({ id: s.id, label: s.code })),
-      examType: allExamTypes.map((t) => ({ id: t.id, label: t.code })),
-      examStatus: allExamStatus.map((s) => ({ id: s.id, label: s.code })),
-      responsible: allCeproAdminsIT.map((a) => ({
+      serviceLevel: serviceLevels.map((s) => ({ id: s.id, label: s.name })),
+      service: services.map((s) => ({ id: s.id, label: s.code })),
+      examType: examTypes.map((t) => ({ id: t.id, label: t.code })),
+      examStatus: examStatus.map((s) => ({ id: s.id, label: s.code })),
+      responsible: ceproAdminsIT.map((a) => ({
         id: Number(a.id),
         label: a.display,
       })),
     }),
-    [
-      allServiceLevels,
-      allServices,
-      allExamTypes,
-      allExamStatus,
-      allCeproAdminsIT,
-    ],
-  )
-
-  const getTeacherNames = React.useCallback(
-    (courseCode: string) =>
-      (teachersByCourse[courseCode] ?? []).map(formatTeacherName),
-    [teachersByCourse],
+    [serviceLevels, services, examTypes, examStatus, ceproAdminsIT],
   )
 
   // UseMemo to prevent render to destroy and recreate all the cells (and make the focus of the remark textarea lost).
   const columns = React.useMemo<ColumnDef<Exam>[]>(
-    () => [
-      {
-        accessorKey: "code",
-        header: "Code",
-        cell: ({ row }) => (
-          <span className="inline-flex rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-mono font-semibold tracking-[0.14em] text-red-700">
-            {row.original.code}
-          </span>
-        ),
-      },
-      {
-        accessorKey: "name",
-        header: "Course",
-        cell: ({ row }) => (
-          <div className="min-w-0 max-w-[18rem]">
-            <div className="flex items-center text-sm font-semibold text-slate-950 md:text-base">
-              <span
-                className="mr-2 h-2 w-2 shrink-0 rounded-full"
-                style={{
-                  backgroundColor: allExamStatus.find(
-                    (element: ExamStatus) =>
-                      element.id === row.original.exam_status_id,
-                  )?.color,
-                }}
-              />
-              <span className="truncate">{row.original.name}</span>
-            </div>
-          </div>
-        ),
-      },
-      {
-        id: "teachers",
-        header: "Teachers",
-        // Joined string so that the default text filtering and sorting apply
-        accessorFn: (row) => getTeacherNames(row.code).join(","),
-        cell: ({ row }) => {
-          const teachers = teachersByCourse[row.original.code] ?? []
-          if (!teachers.length) {
-            return (
-              <div className="min-w-0 max-w-[14rem] text-sm text-slate-700">
-                —
-              </div>
-            )
-          }
-          return (
-            <div className="min-w-0 max-w-[14rem] text-sm text-slate-700">
-              {/* Two teachers can have the same name: keyed by sciper, or by position when it's missing */}
-              {teachers.map((teacher, index) => (
-                <div key={teacher.sciper ?? index}>
-                  {formatTeacherName(teacher)}
-                </div>
-              ))}
-            </div>
-          )
-        },
-      },
-      {
-        id: "contact",
-        header: "Contact",
-        accessorFn: (row) => getContactSearchText(row.contact),
-        cell: ({ row }) => (
-          <div className="min-w-0 max-w-[16rem] text-sm text-slate-700">
-            <span className="line-clamp-2">
-              {formatContact(row.original.contact)}
-            </span>
-          </div>
-        ),
-        sortingFn: (firstRow, secondRow) =>
-          getContactSearchText(firstRow.original.contact).localeCompare(
-            getContactSearchText(secondRow.original.contact),
-          ),
-      },
-      {
-        accessorKey: "service_level_id",
-        header: "Service level",
-        cell: ({ row }) => (
-          <LookupSelect
-            value={row.original.service_level_id}
-            options={lookups.serviceLevel}
-            onSave={async (value) => {
-              await updateExamServiceLevel(row.original.id, value)
-              updateExamInState(row.original.id, {
-                service_level_id: Number(value),
-              })
-            }}
-          />
-        ),
-        filterFn: idEqualsFilter,
-        meta: {
-          filterVariant: "select",
-          filterOptions: toFilterOptions(lookups.serviceLevel),
-        },
-        sortingFn: sortByLabel((id) => labelOf(lookups.serviceLevel, id)),
-      },
-      {
-        accessorKey: "service_id",
-        header: "Service",
-        cell: ({ row }) => (
-          <LookupSelect
-            value={row.original.service_id}
-            options={lookups.service}
-            onSave={async (value) => {
-              await updateExamService(row.original.id, value)
-              updateExamInState(row.original.id, { service_id: Number(value) })
-            }}
-          />
-        ),
-        filterFn: idEqualsFilter,
-        meta: {
-          filterVariant: "select",
-          filterOptions: toFilterOptions(lookups.service),
-        },
-        sortingFn: sortByLabel((id) => labelOf(lookups.service, id)),
-      },
-      {
-        accessorKey: "exam_type_id",
-        header: "Exam type",
-        cell: ({ row }) => (
-          <LookupSelect
-            value={row.original.exam_type_id}
-            options={lookups.examType}
-            onSave={async (value) => {
-              await updateExamType(row.original.id, value)
-              updateExamInState(row.original.id, {
-                exam_type_id: Number(value),
-              })
-            }}
-          />
-        ),
-        filterFn: idEqualsFilter,
-        meta: {
-          filterVariant: "select",
-          filterOptions: toFilterOptions(lookups.examType),
-        },
-        sortingFn: sortByLabel((id) => labelOf(lookups.examType, id)),
-      },
-      {
-        accessorKey: "exam_status_id",
-        header: "Exam status",
-        cell: ({ row }) => (
-          <LookupSelect
-            value={row.original.exam_status_id}
-            options={lookups.examStatus}
-            onSave={async (value) => {
-              await updateExamStatus(row.original.id, value)
-              updateExamInState(row.original.id, {
-                exam_status_id: Number(value),
-              })
-            }}
-          />
-        ),
-        filterFn: idEqualsFilter,
-        meta: {
-          filterVariant: "select",
-          filterOptions: toFilterOptions(lookups.examStatus),
-        },
-        sortingFn: sortByLabel((id) => labelOf(lookups.examStatus, id)),
-      },
-      {
-        accessorKey: "exam_date",
-        header: "Exam date",
-        cell: ({ row }) => (
-          <div>
-            <input
-              type="date"
-              defaultValue={formatDateOnlyValue(row.original.exam_date)}
-              className={`${COMPACT_INPUT_CLASS} w-[8.5rem]`}
-              onChange={async (e) => {
-                await updateExamDate(row.original.id, e.target.value)
-                updateExamInState(row.original.id, {
-                  exam_date: e.target.value || null,
-                })
-              }}
-            />
-          </div>
-        ),
-        meta: { filterVariant: "dateRange" },
-        filterFn: dateRangeFilter,
-        sortingFn: (firstRow, secondRow, columnId) => {
-          const examDateA = firstRow.getValue(columnId)
-          const examDateB = secondRow.getValue(columnId)
-
-          if (!examDateA && !examDateB) return 0
-          if (!examDateA) return 1
-          if (!examDateB) return -1
-
-          return (
-            new Date(examDateA as string | Date).getTime() -
-            new Date(examDateB as string | Date).getTime()
-          )
-        },
-      },
-      {
-        accessorKey: "exam_semester",
-        header: "Semester",
-        cell: ({ row }) => (
-          <div className="min-w-0">{row.original.exam_semester}</div>
-        ),
-        filterFn: idEqualsFilter,
-        meta: {
-          filterVariant: "select",
-          filterOptions: [
-            { value: "1", label: "1" },
-            { value: "2", label: "2" },
-          ],
-        },
-      },
-      {
-        accessorKey: "nb_students",
-        header: "NB Students",
-        cell: ({ row }) => (
-          <div>
-            <input
-              type="number"
-              defaultValue={
-                row.original.nb_students ? row.original.nb_students : ""
-              }
-              className={`${COMPACT_INPUT_CLASS} w-[5.5rem]`}
-              onChange={async (e) => {
-                await updateExamStudentsNumber(row.original.id, e.target.value)
-                updateExamInState(row.original.id, {
-                  nb_students: e.target.value ? Number(e.target.value) : null,
-                })
-              }}
-            />
-          </div>
-        ),
-        filterFn: numberEqualsFilter,
-      },
-      {
-        accessorKey: "nb_pages",
-        header: "NB Pages",
-        cell: ({ row }) => (
-          <div>
-            <input
-              type="number"
-              defaultValue={row.original.nb_pages ? row.original.nb_pages : ""}
-              className={`${COMPACT_INPUT_CLASS} w-[5.5rem]`}
-              onChange={async (e) => {
-                await updateExamPagesNumber(row.original.id, e.target.value)
-                updateExamInState(row.original.id, {
-                  nb_pages: e.target.value ? Number(e.target.value) : null,
-                })
-              }}
-            />
-          </div>
-        ),
-        filterFn: numberEqualsFilter,
-      },
-      {
-        accessorKey: "remark",
-        header: "Remark",
-        cell: ({ row }) => (
-          <RemarkTextarea
-            id={row.original.id}
-            initialValue={row.original.remark ? row.original.remark : ""}
-            onUpdateState={updateExamInState}
-          />
-        ),
-      },
-      {
-        accessorKey: "responsible_id",
-        header: "Responsible",
-        cell: ({ row }) => (
-          <LookupSelect
-            value={row.original.responsible_id}
-            options={lookups.responsible}
-            emptyLabel="None"
-            className="h-9 max-w-[11rem] rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-600"
-            onSave={async (value) => {
-              const responsibleId = value ? Number(value) : null
-              await updateExamResponsible(row.original.id, responsibleId)
-              updateExamInState(row.original.id, {
-                responsible_id: responsibleId,
-              })
-            }}
-          />
-        ),
-        filterFn: idEqualsFilter,
-        meta: {
-          filterVariant: "select",
-          // "None" finds the exams without a responsible
-          filterOptions: [
-            { value: NONE, label: "None" },
-            ...toFilterOptions(lookups.responsible),
-          ],
-        },
-        sortingFn: sortByLabel((id) => labelOf(lookups.responsible, id)),
-      },
-      {
-        accessorKey: "actions",
-        header: "Actions",
-        cell: ({ row }) => (
-          <div className="flex gap-2">
-            <button
-              className="rounded-lg border-2 border-blue-500 px-3 py-2 text-sm text-blue-700 transition ease-in-out hover:cursor-pointer hover:border-blue-800 hover:bg-blue-800 hover:text-white"
-              onClick={() => setSelectedExam(row.original)}
-            >
-              More
-            </button>
-            <button
-              className="rounded-lg border-2 border-red-500 px-3 py-2 text-sm text-red-700 transition ease-in-out hover:cursor-pointer hover:border-red-800 hover:bg-red-800 hover:text-white"
-              onClick={async () => {
-                if (
-                  await confirm(
-                    "Are you sure that you want to delete this exam ? This action is irreversible.",
-                  )
-                ) {
-                  await deleteExam(row.original.id)
-                  setExams((currentExams) =>
-                    currentExams.filter((exam) => exam.id !== row.original.id),
-                  )
-                  setSelectedExam((currentExam) =>
-                    currentExam?.id === row.original.id ? null : currentExam,
-                  )
-                }
-              }}
-            >
-              Delete
-            </button>
-            <Link
-              href={`/exams/comments/${row.original.id}`}
-              target="_blank"
-              className="rounded-lg border-2 border-green-500 px-3 py-2 text-green-700 transition ease-in-out hover:border-green-800 hover:bg-green-800 hover:text-white"
-            >
-              Comments
-            </Link>
-          </div>
-        ),
-        enableSorting: false,
-        enableColumnFilter: false,
-        enableHiding: false,
-      },
-    ],
-    [
-      lookups,
-      teachersByCourse,
-      getTeacherNames,
-      allExamStatus,
-      updateExamInState,
-      confirm,
-    ],
+    () =>
+      getExamColumns({
+        lookups,
+        teachersByCourse,
+        examStatus,
+        saveExam,
+        onOpenDetails: setSelectedExam,
+        onDelete: handleDelete,
+      }),
+    [lookups, teachersByCourse, examStatus, saveExam, handleDelete],
   )
+  const goToFirstPage = () =>
+    setPagination((current) => ({ ...current, pageIndex: 0 }))
 
   // TanStack Table can't be memoized by the React Compiler, which is not enabled in this project
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
+    autoResetPageIndex: false,
     data: exams,
     columns,
     // Rows are identified by the exam, not by their position (cells keep their own state)
@@ -676,9 +217,18 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
       columnVisibility,
     },
     onColumnVisibilityChange: setColumnVisibility,
-    onGlobalFilterChange: setGlobalFilter,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    onGlobalFilterChange: (updater) => {
+      setGlobalFilter(updater)
+      goToFirstPage()
+    },
+    onColumnFiltersChange: (updater) => {
+      setColumnFilters(updater)
+      goToFirstPage()
+    },
+    onSortingChange: (updater) => {
+      setSorting(updater)
+      goToFirstPage()
+    },
     onPaginationChange: setPagination,
     globalFilterFn: (row, _columnId, filterValue) => {
       const search = String(filterValue ?? "")
@@ -691,7 +241,7 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
       const texts = [
         exam.name,
         exam.code,
-        getTeacherNames(exam.code).join(", "),
+        teacherNamesOf(teachersByCourse, exam.code).join(", "),
         getContactSearchText(exam.contact),
         labelOf(lookups.serviceLevel, exam.service_level_id),
         labelOf(lookups.service, exam.service_id),
@@ -730,438 +280,31 @@ export default function ExamsTable({ academicYear }: ExamsTableProps) {
     }
   }, [columnVisibility, isColumnVisibilityLoaded, table])
 
-  const rowCount = table.getRowModel().rows.length
-  const totalRows = table.getRowCount()
-  const currentPage = table.getState().pagination.pageIndex + 1
-  const totalPages = table.getPageCount()
-  const startRow =
-    rowCount === 0
-      ? 0
-      : table.getState().pagination.pageIndex *
-          table.getState().pagination.pageSize +
-        1
-  const endRow = rowCount === 0 ? 0 : startRow + rowCount - 1
-  const activeFiltersCount =
-    columnFilters.length + (globalFilter.trim() ? 1 : 0)
-
-  function exportToCSV(exams: Exam[]) {
-    // Avoiding weird things in the cell (commas, lists, ...) (mainly for the remark)
-    const csvCell = (value: unknown) => {
-      const text =
-        value === null || value === undefined || value === ""
-          ? "None"
-          : String(value)
-      return `"${text.replaceAll('"', '""')}"`
-    }
-
-    const headers = [
-      "ID",
-      "Code",
-      "Nom",
-      "Enseignants",
-      "Contact",
-      "Date examen",
-      "Type",
-      "Niveau service",
-      "Service",
-      "Status",
-      "Semestre",
-      "Nombre étudiants",
-      "Nombre pages",
-      "Remarque",
-      "Responsable",
-    ]
-
-    const rows = exams.map((exam) => [
-      exam.id,
-      exam.code,
-      exam.name,
-      // An empty list (course found without teachers) gives "" and so "None", as before
-      teachersByCourse[exam.code]
-        ? getTeacherNames(exam.code).join(" | ")
-        : "No teacher",
-      parseContact(exam.contact)?.email,
-      exam.exam_date
-        ? new Date(exam.exam_date).toLocaleDateString("fr-FR")
-        : "None",
-      labelOf(lookups.examType, exam.exam_type_id),
-      labelOf(lookups.serviceLevel, exam.service_level_id),
-      labelOf(lookups.service, exam.service_id),
-      labelOf(lookups.examStatus, exam.exam_status_id),
-      exam.exam_semester,
-      exam.nb_students,
-      exam.nb_pages,
-      exam.remark,
-      exam.responsible_id,
-    ])
-
-    const checkedExamsCSV = [headers, ...rows]
-      .map((row) => row.map(csvCell).join(","))
-      .join("\r\n")
-
-    const blob = new Blob([checkedExamsCSV], { type: "text/csv;charset=utf-8" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = `exported_exams_${new Date().toISOString().split("T")[0]}.csv`
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
-
   return (
     <div className="min-h-screen px-4 py-8 md:px-8 md:py-10 lg:px-14">
       <div className="mx-auto">
-        <div className="relative z-40 mb-6 rounded-[2rem] backdrop-blur">
-          <div className="flex flex-col gap-4 px-6 py-5 md:px-8 xl:flex-row xl:items-center">
-            <div className="w-full min-w-0 xl:flex-1">
-              <div className="flex w-full flex-col gap-4 lg:flex-row">
-                <label className="group flex h-14 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-red-300 focus-within:ring-4 focus-within:ring-red-100 lg:max-w-xl">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600 transition group-focus-within:bg-red-100">
-                    <MagnifyingGlassIcon
-                      className="size-5"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  </div>
+        <ExamsToolbar
+          table={table}
+          academicYear={academicYear}
+          academicYears={academicYears}
+          onExport={() =>
+            exportExamsToCSV(
+              table.getPrePaginationRowModel().rows.map((row) => row.original),
+              { lookups, teachersByCourse },
+            )
+          }
+        />
 
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Search
-                    </div>
-                    <input
-                      value={globalFilter}
-                      onChange={(e) => setGlobalFilter(e.target.value)}
-                      placeholder="Search an exam..."
-                      className="w-full border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 md:text-base"
-                    />
-                  </div>
-                </label>
-
-                <label className="flex h-14 min-w-[16rem] items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm xl:ml-auto">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-                    <FunnelIcon
-                      className="size-5"
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      Academic year
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={academicYear}
-                        disabled={isLoadingTable}
-                        aria-busy={isLoadingTable}
-                        className="w-full border-none bg-transparent text-sm font-medium text-slate-700 outline-none disabled:cursor-wait disabled:text-slate-400 md:text-base"
-                        onChange={(e) => {
-                          setIsLoadingTable(true)
-                          router.push(`/exams/${e.target.value}`)
-                        }}
-                      >
-                        {academicYears.map((academicYear) => (
-                          <option key={academicYear} value={academicYear}>
-                            {academicYear}
-                          </option>
-                        ))}
-                      </select>
-
-                      {isLoadingTable && (
-                        <span
-                          className="inline-flex h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-red-500"
-                          aria-label="Loading academic year data"
-                        />
-                      )}
-                    </div>
-                  </div>
-                </label>
-              </div>
-            </div>
-            {/* Toolbar */}
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-4">
-              <button
-                type="button"
-                className="btn btn-secondary text-nowrap disabled:cursor-default disabled:opacity-50"
-                disabled={activeFiltersCount === 0}
-                onClick={() => {
-                  table.resetColumnFilters(true)
-                  setGlobalFilter("")
-                }}
-              >
-                <XMarkIcon className="size-5 shrink-0" aria-hidden="true" />
-                Clear filters
-                {activeFiltersCount > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white">
-                    {activeFiltersCount}
-                  </span>
-                )}
-              </button>
-              <details className="group relative">
-                <summary
-                  className="btn btn-secondary cursor-pointer list-none text-nowrap [&::-webkit-details-marker]:hidden"
-                  title="Show or hide columns"
-                  aria-label="Show or hide columns"
-                >
-                  <ViewColumnsIcon
-                    className="size-5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  Columns
-                  <ChevronDownIcon
-                    className="size-4 shrink-0 transition-transform group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="absolute right-0 z-9999 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
-                  <button
-                    type="button"
-                    className="mb-2 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-default disabled:text-slate-400 disabled:hover:bg-transparent"
-                    disabled={table.getIsAllColumnsVisible()}
-                    onClick={() => table.toggleAllColumnsVisible(true)}
-                  >
-                    Show all columns
-                  </button>
-                  {table
-                    .getAllColumns()
-                    .filter((x) => x.getCanHide())
-                    .map((column) => (
-                      <label
-                        key={column.id}
-                        className="flex items-center gap-2 py-1 text-sm"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={column.getIsVisible()}
-                          onChange={column.getToggleVisibilityHandler()}
-                        />
-                        {COLUMN_LABELS[column.id] ?? column.id}
-                      </label>
-                    ))}
-                </div>
-              </details>
-              <button
-                className="btn btn-primary text-nowrap"
-                onClick={() =>
-                  exportToCSV(
-                    table
-                      .getPrePaginationRowModel()
-                      .rows.map((row) => row.original),
-                  )
-                }
-              >
-                Export (with table filters)
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.35)]">
-          {isLoadingTable && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/70 backdrop-blur-[1px]">
-              <div className="inline-flex items-center gap-3 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm">
-                <span
-                  className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-red-500"
-                  aria-hidden="true"
-                />
-                Loading exams...
-              </div>
-            </div>
-          )}
-          <div className="overflow-x-auto">
-            <table className="min-w-full border-separate border-spacing-0">
-              <thead className="bg-slate-50/80">
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id} className="align-top">
-                    {headerGroup.headers.map((header) => {
-                      const isSorted = header.column.getIsSorted()
-                      const canSort = header.column.getCanSort()
-                      const canFilter = header.column.getCanFilter()
-
-                      return (
-                        <th
-                          key={header.id}
-                          className={`border-b border-slate-200 px-4 py-4 text-left align-top first:pl-5 last:pr-5 ${
-                            header.column.id === "actions"
-                              ? "sticky right-0 z-20 bg-slate-50/95 min-[3150px]:static min-[3150px]:bg-transparent"
-                              : ""
-                          }`}
-                        >
-                          {header.isPlaceholder ? null : canSort ? (
-                            <div className="flex flex-col gap-2.5">
-                              <button
-                                type="button"
-                                onClick={header.column.getToggleSortingHandler()}
-                                className="inline-flex items-center gap-2 text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 transition hover:text-slate-900"
-                              >
-                                {flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext(),
-                                )}
-
-                                <span
-                                  aria-hidden="true"
-                                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full border px-1 text-[0.65rem] ${
-                                    isSorted
-                                      ? "border-red-200 bg-red-50 text-red-600"
-                                      : "border-slate-200 bg-white text-slate-400"
-                                  }`}
-                                >
-                                  {isSorted === "asc" && "▲"}
-                                  {isSorted === "desc" && "▼"}
-                                  {!isSorted && "•"}
-                                </span>
-                              </button>
-
-                              {canFilter && (
-                                <ColumnFilter column={header.column} />
-                              )}
-                            </div>
-                          ) : (
-                            <div className="text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                              {flexRender(
-                                header.column.columnDef.header,
-                                header.getContext(),
-                              )}
-                            </div>
-                          )}
-                        </th>
-                      )
-                    })}
-                  </tr>
-                ))}
-              </thead>
-
-              <tbody>
-                {rowCount === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={table.getVisibleLeafColumns().length}
-                      className="px-8 py-16"
-                    >
-                      <div className="flex flex-col items-center justify-center rounded-[1.75rem] border border-dashed border-slate-200 bg-slate-50/80 px-6 py-12 text-center">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
-                          <MagnifyingGlassIcon
-                            className="size-8 text-slate-300"
-                            strokeWidth={1.8}
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <h3 className="mt-5 text-xl font-semibold text-slate-900">
-                          No exams match these filters
-                        </h3>
-                        <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
-                          Try broadening your search or clearing a column filter
-                          to bring the hidden rows back into view.
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  table.getRowModel().rows.map((row, index) => (
-                    <tr
-                      key={row.id}
-                      className="group transition hover:bg-red-50/50"
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <td
-                          key={cell.id}
-                          className={`border-b border-slate-100 px-4 py-3.5 align-middle text-slate-900 first:pl-5 last:pr-5 ${
-                            index === table.getRowModel().rows.length - 1
-                              ? "border-b-0"
-                              : ""
-                          } ${
-                            cell.column.id === "actions"
-                              ? "sticky right-0 z-10 bg-white min-[3150px]:static min-[3150px]:bg-transparent"
-                              : ""
-                          }`}
-                        >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div className="max-w-4xl ml-auto mr-auto mt-5 flex flex-col gap-4 rounded-[1.75rem] border border-slate-200/80 bg-white px-5 py-4 shadow-[0_18px_50px_-36px_rgba(15,23,42,0.35)] md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="text-sm text-slate-500">
-              Showing{" "}
-              <span className="font-semibold text-slate-800">{startRow}</span> -{" "}
-              <span className="font-semibold text-slate-800">{endRow}</span>{" "}
-              from{" "}
-              <span className="font-semibold text-slate-800">{totalRows}</span>{" "}
-              exams
-            </div>
-            <label className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
-              <span className="font-medium text-slate-500">Rows</span>
-              <select
-                value={table.getState().pagination.pageSize}
-                onChange={(e) => {
-                  table.setPageSize(Number(e.target.value))
-                }}
-                className="border-none bg-transparent font-semibold text-slate-800 outline-none"
-              >
-                {[10, 20, 30, 40, 50].map((pageSize) => (
-                  <option key={pageSize} value={pageSize}>
-                    {pageSize} per page
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <div className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-600">
-              Page <span className="text-slate-900">{currentPage}</span> of{" "}
-              <span className="text-slate-900">{Math.max(totalPages, 1)}</span>
-            </div>
-
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1 shadow-sm">
-              <button
-                type="button"
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-lg font-semibold transition ${
-                  !table.getCanPreviousPage()
-                    ? "cursor-not-allowed text-slate-300"
-                    : "text-slate-700 hover:bg-slate-100 cursor-pointer"
-                }`}
-                onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
-                aria-label="Previous page"
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-lg font-semibold transition ${
-                  !table.getCanNextPage()
-                    ? "cursor-not-allowed text-slate-300"
-                    : "bg-red-500 text-white hover:bg-red-600 cursor-pointer"
-                }`}
-                onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
-                aria-label="Next page"
-              >
-                ›
-              </button>
-            </div>
-          </div>
-        </div>
+        <ExamsGrid table={table} />
+        <ExamsPagination table={table} />
 
         {selectedExam && (
           <ExamDetailsModal
             exam={selectedExam}
-            serviceLevels={allServiceLevels}
-            services={allServices}
-            examTypes={allExamTypes}
-            examStatus={allExamStatus}
+            serviceLevels={serviceLevels}
+            services={services}
+            examTypes={examTypes}
+            examStatus={examStatus}
             onClose={() => setSelectedExam(null)}
           />
         )}
