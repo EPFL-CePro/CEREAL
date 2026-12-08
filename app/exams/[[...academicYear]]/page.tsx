@@ -57,10 +57,13 @@ export default async function Page({
       console.error("Failed to fetch the CePro IT admins", error)
       return [] as GroupUser[]
     }),
-    fetchTeachersByCourseCode(selectedAcademicYear).catch((error) => {
-      console.error("Failed to fetch teachers from Oasis", error)
-      return {} as Record<string, Teacher[]>
-    }),
+    // Cached 8 hours
+    fetchTeachersByCourseCode(selectedAcademicYear, 60 * 60 * 8).catch(
+      (error) => {
+        console.error("Failed to fetch teachers from Oasis", error)
+        return {} as Record<string, Teacher[]>
+      },
+    ),
   ])
 
   return (
