@@ -21,6 +21,7 @@ interface FilesAndPrintSettingsProps {
   filesError: string | null // file-level errors only (e.g. no file attached)
   onFilesChange: (files: File[]) => void
   onRemoveFile: (index: number) => void
+  showPrintPreview: boolean
 }
 
 // Print settings errors of one file, one message per field
@@ -44,9 +45,11 @@ function getSpecsErrors(
 function FileSpecsController({
   control,
   index,
+  showPrintPreview = false
 }: {
   control: Control<CrepSubscription>
   index: number
+  showPrintPreview: boolean
 }) {
   const { errors } = useFormState({ control, name: "files" })
   return (
@@ -58,6 +61,7 @@ function FileSpecsController({
           value={field.value}
           onChange={field.onChange}
           errors={getSpecsErrors(errors, index)}
+          showPrintPreview={showPrintPreview}
         />
       )}
     />
@@ -71,6 +75,7 @@ export default function FilesAndPrintSettings({
   filesError,
   onFilesChange,
   onRemoveFile,
+  showPrintPreview = false,
 }: FilesAndPrintSettingsProps) {
   return (
     <>
@@ -127,7 +132,7 @@ export default function FilesAndPrintSettings({
                   Remove
                 </button>
               </div>
-              <FileSpecsController control={control} index={index} />
+              <FileSpecsController control={control} index={index} showPrintPreview={showPrintPreview} />
             </div>
           ))}
         </div>
@@ -136,7 +141,7 @@ export default function FilesAndPrintSettings({
       {hideFiles && fields.length > 0 && (
         <div className="flex flex-col gap-3 rounded-md border border-slate-300 bg-white p-3">
           <span className="text-sm font-medium">File not uploaded yet</span>
-          <FileSpecsController control={control} index={0} />
+          <FileSpecsController control={control} index={0} showPrintPreview={showPrintPreview} />
         </div>
       )}
 

@@ -292,6 +292,7 @@ export default function RegisterForm({ user }: RegisterProps) {
             filesError={filesErrorMessage}
             onFilesChange={handleFilesChange}
             onRemoveFile={handleRemoveFile}
+            showPrintPreview={true}
           />
         </FormSection>
         <FormSection number={3} title="Billing and pickup">
