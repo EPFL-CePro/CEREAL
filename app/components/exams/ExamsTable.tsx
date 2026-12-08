@@ -198,10 +198,13 @@ export default function ExamsTable({
       }),
     [lookups, teachersByCourse, examStatus, saveExam, handleDelete],
   )
+  const goToFirstPage = () =>
+    setPagination((current) => ({ ...current, pageIndex: 0 }))
 
   // TanStack Table can't be memoized by the React Compiler, which is not enabled in this project
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
+    autoResetPageIndex: false,
     data: exams,
     columns,
     // Rows are identified by the exam, not by their position (cells keep their own state)
@@ -214,9 +217,18 @@ export default function ExamsTable({
       columnVisibility,
     },
     onColumnVisibilityChange: setColumnVisibility,
-    onGlobalFilterChange: setGlobalFilter,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    onGlobalFilterChange: (updater) => {
+      setGlobalFilter(updater)
+      goToFirstPage()
+    },
+    onColumnFiltersChange: (updater) => {
+      setColumnFilters(updater)
+      goToFirstPage()
+    },
+    onSortingChange: (updater) => {
+      setSorting(updater)
+      goToFirstPage()
+    },
     onPaginationChange: setPagination,
     globalFilterFn: (row, _columnId, filterValue) => {
       const search = String(filterValue ?? "")
