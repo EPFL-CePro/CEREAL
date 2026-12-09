@@ -98,7 +98,7 @@ export function SacAbsencesTable() {
 
     return (
       <textarea
-        className="w-72"
+        className="w-full min-w-48"
         defaultValue={defaultValue}
         onChange={(e) => {
           const value = e.currentTarget.value
@@ -215,8 +215,8 @@ export function SacAbsencesTable() {
   })
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-      <div className="sticky left-0 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-4 py-3">
+    <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-4 py-3">
         <label htmlFor="absence-search" className="sr-only">
           Search an absence
         </label>
@@ -255,162 +255,168 @@ export function SacAbsencesTable() {
           </button>
         </div>
       </div>
-      <table className="min-w-full border-collapse text-sm">
-        <thead className="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                const isSorted = header.column.getIsSorted()
+      <div className="max-h-[calc(100dvh-10rem)] overflow-auto rounded-b-lg">
+        <table className="min-w-full border-collapse text-sm">
+          <thead className="sticky top-0 z-20 bg-gray-50 shadow-[0_1px_0_var(--color-gray-200)] text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  const isSorted = header.column.getIsSorted()
 
-                return (
-                  <th
-                    key={header.id}
-                    aria-sort={
-                      isSorted === "asc"
-                        ? "ascending"
-                        : isSorted === "desc"
-                          ? "descending"
-                          : "none"
-                    }
-                    className={`px-4 py-3 ${header.column.id === "sac_status" ? "text-center" : ""}`}
-                  >
-                    <button
-                      type="button"
-                      onClick={header.column.getToggleSortingHandler()}
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap hover:text-gray-900"
-                    >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                      <span
-                        aria-hidden="true"
-                        className="w-3 text-center text-gray-400"
-                      >
-                        {isSorted === "asc"
-                          ? "↑"
+                  return (
+                    <th
+                      key={header.id}
+                      aria-sort={
+                        isSorted === "asc"
+                          ? "ascending"
                           : isSorted === "desc"
-                            ? "↓"
-                            : "↕"}
-                      </span>
-                    </button>
-                  </th>
-                )
-              })}
-            </tr>
-          ))}
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {table.getRowModel().rows.map(({ original: absence }) => (
-            <tr className="align-top hover:bg-gray-50" key={absence.id}>
-              <td className="px-4 py-3 text-gray-900">
-                {String(absence.sciper)}
-              </td>
-              <td className="px-4 py-3 font-medium text-gray-900">
-                {absence.first_name}
-              </td>
-              <td className="px-4 py-3 font-medium text-gray-900">
-                {absence.last_name}
-              </td>
-              <td className="whitespace-nowrap px-4 py-3 text-gray-700">
-                {dateToString(absence.certificate_date_from)}
-              </td>
-              <td className="whitespace-nowrap px-4 py-3 text-gray-700">
-                {dateToString(absence.certificate_date_to)}
-              </td>
-              <td className="whitespace-nowrap px-4 py-3 text-gray-700">
-                <a
-                  href={`/api/cereal/diff-exams/absence-certificate/${encodeURIComponent(absence.id)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-blue-600 underline-offset-2 hover:underline"
-                >
-                  Open
-                </a>
-              </td>
-              <td className="px-4 py-3 text-gray-700">
-                <TextareaRemarks
-                  defaultValue={absence.comment}
-                  id={absence.id}
-                  onChange={updateAbsenceComment}
-                />
-              </td>
-              <td className="px-4 py-3 text-center">
-                {absence.sac_status === "not_treated" ||
-                absence.sac_status === "on_hold" ? (
-                  <div className="flex flex-col items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setTreatingAbsence(absence)}
-                      className="whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:cursor-pointer hover:bg-blue-700"
+                            ? "descending"
+                            : "none"
+                      }
+                      className={`px-4 py-3 ${header.column.id === "sac_status" ? "text-center" : ""} ${header.column.id === "sciper" ? "sticky left-0 z-30 bg-gray-50 shadow-[1px_0_0_var(--color-gray-200)]" : ""}`}
                     >
-                      Treat now
-                    </button>
-                    {absence.sac_status === "on_hold" && (
-                      <SacStatusBadge status={absence.sac_status} />
-                    )}
-                  </div>
-                ) : (
-                  <SacStatusBadge status={absence.sac_status} />
-                )}
-              </td>
-              <td className="whitespace-nowrap px-4 py-3 text-gray-700">
-                {dateToString(absence.created_at)}
-              </td>
-              <td className="min-w-[36rem] px-4 py-3">
-                {absence.deferred_exam_registrations.length > 0 ? (
-                  <table className="w-full overflow-hidden rounded-md border border-gray-200 text-xs">
-                    <thead className="bg-gray-100 text-left font-semibold text-gray-600">
-                      <tr>
-                        <th className="px-3 py-2">Course code</th>
-                        <th className="px-3 py-2">Course name</th>
-                        <th className="px-3 py-2">Exam date</th>
-                        <th className="px-3 py-2 text-center">SAC accepted</th>
-                        <th className="px-3 py-2">SAC remark</th>
-                        <th className="px-3 py-2 text-center">ISA has grade</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100 bg-white">
-                      {absence.deferred_exam_registrations.map((exam) => (
-                        <tr key={exam.id}>
-                          <td className="whitespace-nowrap px-3 py-2 font-medium text-gray-900">
-                            {exam.exam_code}
-                          </td>
-                          <td className="px-3 py-2 text-gray-700">
-                            {exam.exam_name}
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-2 text-gray-700">
-                            {formatExamSchedule(exam)}
-                          </td>
-                          <td className="px-3 py-2 text-center">
-                            <SacStatusBadge status={exam.sac_status} />
-                          </td>
-                          <td className="px-3 py-2 text-gray-700">
-                            <TextareaRemarks
-                              defaultValue={exam.sac_remark}
-                              id={exam.id}
-                              onChange={updateRegistrationSacRemark}
-                            />
-                          </td>
-                          <td className="px-3 py-2 text-center">
-                            <BooleanCheckbox
-                              defaultValue={exam.isa_has_grade}
-                              absenceId={exam.id}
-                              onUpdate={updateRegistrationIsaHasGrade}
-                            />
-                          </td>
+                      <button
+                        type="button"
+                        onClick={header.column.getToggleSortingHandler()}
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap hover:text-gray-900"
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                        <span
+                          aria-hidden="true"
+                          className="w-3 text-center text-gray-400"
+                        >
+                          {isSorted === "asc"
+                            ? "↑"
+                            : isSorted === "desc"
+                              ? "↓"
+                              : "↕"}
+                        </span>
+                      </button>
+                    </th>
+                  )
+                })}
+              </tr>
+            ))}
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {table.getRowModel().rows.map(({ original: absence }) => (
+              <tr className="group align-top hover:bg-gray-50" key={absence.id}>
+                <td className="sticky left-0 z-10 bg-white px-4 py-3 text-gray-900 shadow-[1px_0_0_var(--color-gray-200)] group-hover:bg-gray-50">
+                  {String(absence.sciper)}
+                </td>
+                <td className="px-4 py-3 font-medium text-gray-900">
+                  {absence.first_name}
+                </td>
+                <td className="px-4 py-3 font-medium text-gray-900">
+                  {absence.last_name}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-gray-700">
+                  {dateToString(absence.certificate_date_from)}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-gray-700">
+                  {dateToString(absence.certificate_date_to)}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-gray-700">
+                  <a
+                    href={`/api/cereal/diff-exams/absence-certificate/${encodeURIComponent(absence.id)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-blue-600 underline-offset-2 hover:underline"
+                  >
+                    Open
+                  </a>
+                </td>
+                <td className="px-4 py-3 text-gray-700">
+                  <TextareaRemarks
+                    defaultValue={absence.comment}
+                    id={absence.id}
+                    onChange={updateAbsenceComment}
+                  />
+                </td>
+                <td className="px-4 py-3 text-center">
+                  {absence.sac_status === "not_treated" ||
+                  absence.sac_status === "on_hold" ? (
+                    <div className="flex flex-col items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setTreatingAbsence(absence)}
+                        className="whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:cursor-pointer hover:bg-blue-700"
+                      >
+                        Treat now
+                      </button>
+                      {absence.sac_status === "on_hold" && (
+                        <SacStatusBadge status={absence.sac_status} />
+                      )}
+                    </div>
+                  ) : (
+                    <SacStatusBadge status={absence.sac_status} />
+                  )}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-gray-700">
+                  {dateToString(absence.created_at)}
+                </td>
+                <td className="px-4 py-3">
+                  {absence.deferred_exam_registrations.length > 0 ? (
+                    <table className="w-full overflow-hidden rounded-md border border-gray-200 text-xs">
+                      <thead className="bg-gray-100 text-left font-semibold text-gray-600">
+                        <tr>
+                          <th className="px-3 py-2">Course code</th>
+                          <th className="px-3 py-2">Course name</th>
+                          <th className="px-3 py-2">Exam date</th>
+                          <th className="px-3 py-2 text-center">
+                            SAC accepted
+                          </th>
+                          <th className="px-3 py-2">SAC remark</th>
+                          <th className="px-3 py-2 text-center">
+                            ISA has grade
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ) : (
-                  <span className="text-gray-400">No deferred exam</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100 bg-white">
+                        {absence.deferred_exam_registrations.map((exam) => (
+                          <tr key={exam.id}>
+                            <td className="whitespace-nowrap px-3 py-2 font-medium text-gray-900">
+                              {exam.exam_code}
+                            </td>
+                            <td className="px-3 py-2 text-gray-700">
+                              {exam.exam_name}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2 text-gray-700">
+                              {formatExamSchedule(exam)}
+                            </td>
+                            <td className="px-3 py-2 text-center">
+                              <SacStatusBadge status={exam.sac_status} />
+                            </td>
+                            <td className="px-3 py-2 text-gray-700">
+                              <TextareaRemarks
+                                defaultValue={exam.sac_remark}
+                                id={exam.id}
+                                onChange={updateRegistrationSacRemark}
+                              />
+                            </td>
+                            <td className="px-3 py-2 text-center">
+                              <BooleanCheckbox
+                                defaultValue={exam.isa_has_grade}
+                                absenceId={exam.id}
+                                onUpdate={updateRegistrationIsaHasGrade}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <span className="text-gray-400">No deferred exam</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {treatingAbsence && (
         <TreatAbsenceModal
           absence={treatingAbsence}
