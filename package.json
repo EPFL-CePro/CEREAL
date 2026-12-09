@@ -1,6 +1,6 @@
 {
   "name": "cepro-examens-regroupement-encadrement-administration-logistique",
-  "version": "4.2.3",
+  "version": "4.2.4",
   "private": true,
   "packageManager": "pnpm@12.26.0",
   "scripts": {
