@@ -1,3 +1,6 @@
+NODE_VERSION := $(shell cat .nvmrc)
+export NODE_VERSION
+
 .PHONY: env up all migration migration-draft db-sync
 
 # Prisma commands run inside the dev app container (MYSQL_HOST=cereal-app-db only resolves on the Docker network),

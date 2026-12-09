@@ -3,7 +3,8 @@ services:
     extends:
       file: compose.base.yml
       service: cereal-app-db
-    image: mysql
+    # Same version as compose.prod.yml
+    image: mysql:9.7.4
     environment:
       MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-secret}"
       MYSQL_DATABASE: "${MYSQL_DATABASE}"
@@ -14,15 +15,21 @@ services:
     networks:
       - cereal-app-network
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
+
   cereal-app:
     extends:
       file: compose.base.yml
       service: cereal-app
-    image: node:26
+    build:
+      context: .
+      target: dev
+      args:
+        NODE_VERSION: ${NODE_VERSION:?Run it with make up, or set NODE_VERSION}
     working_dir: /app
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:9229:9229" # Node inspector
     volumes:
       - .:/app
       - app-node-modules:/app/node_modules
@@ -33,17 +40,17 @@ services:
       - pnpm-store:/pnpm-store
     stdin_open: true
     tty: true
-    command: /bin/sh -c "npm install -g corepack && corepack enable && pnpm install --store-dir /pnpm-store && pnpm dev"
+    # NODE_OPTIONS only on next: set globally, pnpm itself would take the inspector port
+    command: /bin/sh -c "pnpm install --store-dir /pnpm-store && NODE_OPTIONS=--inspect=0.0.0.0:9229 node_modules/.bin/next dev"
     depends_on:
       cereal-app-db:
         condition: service_healthy
+    # The rest of the variables come from .env (env_file in compose.base.yml)
     environment:
       - NODE_ENV=development
-      - COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-      - EXAM_FILES_UPLOAD_FOLDER=${EXAM_FILES_UPLOAD_FOLDER}
-      - DEFFERED_EXAMS_DIR=${DEFFERED_EXAMS_DIR}
     networks:
       - cereal-app-network
+
   cereal-app-pma:
     image: phpmyadmin
     container_name: cereal-app-pma
@@ -54,15 +61,16 @@ services:
       cereal-app-db:
         condition: service_healthy
     ports:
-      - 8088:80
+      - "127.0.0.1:8088:80"
     networks:
       - cereal-app-network
+
   cereal-mailpit:
     image: axllent/mailpit
     container_name: cereal-mailpit
     restart: unless-stopped
     ports:
-      - 8025:8025 # Web UI
+      - "127.0.0.1:8025:8025" # Web UI
     environment:
       MP_SMTP_BIND_ADDR: 0.0.0.0:587 # Same as send-mail.ts
       MP_SMTP_AUTH_ACCEPT_ANY: 1
