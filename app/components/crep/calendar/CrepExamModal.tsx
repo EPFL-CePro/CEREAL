@@ -17,7 +17,6 @@ import { toast } from "sonner"
 
 import {
   updateExamRemarkById,
-  updateExamStatusById,
   updateExamReproRemarkById,
   deleteCrepExam,
   updateCrepBoxes,
@@ -30,11 +29,8 @@ import {
   examNotAdminStatus,
   registeredStatus,
 } from "@/app/lib/crep/exam-status"
+import { updateExamStatusById } from "@/app/lib/crep/exam-status-actions"
 import { getBindingLabel, validateFilesSpecs } from "@/app/lib/crep/file-specs"
-import {
-  sendExamReadyToPickUpEmail,
-  sendExamReadyToPrintEmail,
-} from "@/app/lib/crep/mail"
 import { limitTextToLines } from "@/app/lib/crep/remark-lines"
 import {
   formatDateInputValue,
@@ -242,9 +238,6 @@ export function CrepExamModal({
     await updateExamReproRemarkById(crepExamId, reproRemark)
     setReproRemark(reproRemark)
 
-    await updateExamStatusById(crepExamId, selectStatus)
-    setSelectStatus(selectStatus)
-
     if (canEditModal) {
       await updateCrepExamFields(crepExamId, {
         desired_date: desiredDate,
@@ -271,7 +264,13 @@ export function CrepExamModal({
     }
 
     event?.setExtendedProp("authorizedPersons", authorizedPersons)
+
+    // Saved last: the email sent for the new status uses the data saved above
+    const { emailFailed } = await updateExamStatusById(crepExamId, selectStatus)
+    setSelectStatus(selectStatus)
+
     setExams(updatedExams)
+    return emailFailed
   }
 
   function updateBoxesState(examId: string, nextBoxes: string) {
@@ -484,17 +483,14 @@ export function CrepExamModal({
       return
     }
 
-    // Save changes before sending the email
-    // TODO - Handle this in a transaction -> better error handler and centralize the send email logic
-    await save()
+    // TODO - Handle this in a transaction -> better error handler
+    const emailFailed = await save()
     setSavedSnapshot(examSnapshot)
 
-    if (isTransitionToPrint) {
-      await sendExamReadyToPrintEmail(crepExamId)
-    }
-
-    if (isTransitionToFinished) {
-      await sendExamReadyToPickUpEmail(crepExamId)
+    if (emailFailed) {
+      toast.warning("Changes saved, but the email could not be sent.", {
+        toasterId: "modal",
+      })
     }
 
     setIsSubmitting(false)

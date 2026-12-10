@@ -1,7 +1,10 @@
 "use server"
 
 import { type Prisma } from "@/app/generated/prisma/client"
-import { requirePermission, requireUser } from "@/app/lib/auth/require-permission"
+import {
+  requirePermission,
+  requireUser,
+} from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
 import { getAcademicYearDateRange } from "@/app/lib/dates/academic-year"
 import { prisma } from "@/app/lib/prisma"
@@ -119,14 +122,6 @@ export async function updateExamDateById(id: string, startDate: string) {
     where: { id: Number(id) },
     // `startDate` is a wall-clock "YYYY-MM-DD HH:mm:ss", read as UTC like every DATETIME by Prisma
     data: { print_date: new Date(`${startDate.replace(" ", "T")}Z`) },
-  })
-}
-
-export async function updateExamStatusById(id: string, status: string) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(id) },
-    data: { status },
   })
 }
 
