@@ -33,10 +33,8 @@ function email(
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(sendTemplatedMail).mockResolvedValue({
-    to: "",
-    cc: "",
-    subject: "",
-    body: "",
+    status: "sent",
+    mail: { to: "", cc: "", subject: "", body: "" },
   })
 })
 
@@ -61,9 +59,11 @@ describe("sendAbsenceTreatedEmail", () => {
     })
   })
 
-  it("returns false when the emails are disabled", async () => {
-    vi.mocked(sendTemplatedMail).mockResolvedValue(null)
+  it("returns the result of the email", async () => {
+    vi.mocked(sendTemplatedMail).mockResolvedValue({ status: "disabled" })
 
-    expect(await sendAbsenceTreatedEmail(email(false, []))).toBe(false)
+    expect(await sendAbsenceTreatedEmail(email(false, []))).toEqual({
+      status: "disabled",
+    })
   })
 })

@@ -111,32 +111,28 @@ export async function sendDeferredExamTeacherEmail(
     exam.registrations,
   )
 
-  let sent: Awaited<ReturnType<typeof sendTemplatedMail>>
-  try {
-    sent = await sendTemplatedMail(
-      "deferred_exam_teacher_list",
-      buildTeacherEmailContext({
-        examCode: exam.exam_code,
-        examName: exam.exam_name,
-        examDate: day.date,
-        slot: exam.slot,
-        teacherEmails,
-        registrations: exam.registrations,
-      }),
-      attachment ? [attachment] : [],
-    )
-  } catch (err) {
-    console.error(
-      `[sendDeferredExamTeacherEmail] Email failed for exam ${examId}`,
-      err,
-    )
+  const result = await sendTemplatedMail(
+    "deferred_exam_teacher_list",
+    buildTeacherEmailContext({
+      examCode: exam.exam_code,
+      examName: exam.exam_name,
+      examDate: day.date,
+      slot: exam.slot,
+      teacherEmails,
+      registrations: exam.registrations,
+    }),
+    attachment ? [attachment] : [],
+  )
+  if (result.status === "disabled") {
+    return { success: false, error: MAIL_DISABLED_ERROR }
+  }
+  if (result.status === "failed") {
     return {
       success: false,
       error: "The email could not be sent. Please try again.",
     }
   }
-
-  if (!sent) return { success: false, error: MAIL_DISABLED_ERROR }
+  const sent = result.mail
 
   // The email is sent: a failure here only loses the trace
   try {

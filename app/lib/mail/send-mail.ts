@@ -20,15 +20,23 @@ export function isMailEnabled() {
   )
 }
 
+// What has been sent (subject without the "TEST - " prefix)
+export type SentMail = { to: string; cc: string; subject: string; body: string }
+
+// Result of every email sent by the app: sending never throws, a failure is already logged
+export type MailResult =
+  | { status: "sent"; mail: SentMail }
+  | { status: "disabled" }
+  | { status: "failed" }
+
 function getMailSubjectPrefix() {
   return process.env.CEREAL_ENV === "test" ? "TEST - " : ""
 }
 
-// False if the emails are disabled: nothing has been sent
 export async function sendMail({
   to,
   subject,
-  content,
+  body,
   cc,
   replyTo,
   account = "default",
@@ -36,34 +44,39 @@ export async function sendMail({
 }: {
   to: string
   subject: string
-  content: string
+  body: string
   cc: string
   replyTo?: string
   account?: MailAccount
   attachments?: MailAttachment[]
-}) {
-  if (!isMailEnabled()) return false
+}): Promise<MailResult> {
+  if (!isMailEnabled()) return { status: "disabled" }
 
-  const config = getMailAccountConfig(account)
+  try {
+    const config = getMailAccountConfig(account)
 
-  const transporter = nodemailer.createTransport({
-    host: config.host,
-    port: 587,
-    secure: false,
-    auth: {
-      user: config.user,
-      pass: config.pass,
-    },
-  })
+    const transporter = nodemailer.createTransport({
+      host: config.host,
+      port: 587,
+      secure: false,
+      auth: {
+        user: config.user,
+        pass: config.pass,
+      },
+    })
 
-  await transporter.sendMail({
-    from: config.from,
-    to,
-    subject: `${getMailSubjectPrefix()}${subject}`,
-    text: content,
-    cc,
-    replyTo,
-    attachments,
-  })
-  return true
+    await transporter.sendMail({
+      from: config.from,
+      to,
+      subject: `${getMailSubjectPrefix()}${subject}`,
+      text: body,
+      cc,
+      replyTo,
+      attachments,
+    })
+    return { status: "sent", mail: { to, cc, subject, body } }
+  } catch (error) {
+    console.error(`[sendMail] "${subject}" to ${to} failed`, error)
+    return { status: "failed" }
+  }
 }

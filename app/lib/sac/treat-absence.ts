@@ -112,28 +112,29 @@ export async function treatAbsence(
     }
   })
 
+  // The decision is kept even if the email cannot be sent
+  let studentEmail: string | undefined
   try {
-    const student = await fetchPersonBySciper(String(absence.sciper))
-    if (!student?.email) {
-      console.error(`[treatAbsence] No email found for absence ${absenceId}`)
-      return { emailSent: false }
-    }
-
-    const acceptedIds = new Set(idsWithStatus("accepted"))
-    const emailSent = await sendAbsenceTreatedEmail({
-      studentEmail: student.email,
-      dateFrom: absence.certificate_date_from,
-      dateTo: absence.certificate_date_to,
-      isAbsenceAccepted: isAccepted,
-      registrations: absence.deferred_exam_registration.map((registration) => ({
-        examCode: registration.exam_code,
-        examName: registration.exam_name,
-        isAccepted: isAccepted && acceptedIds.has(registration.id),
-      })),
-    })
-    return { emailSent }
+    studentEmail = (await fetchPersonBySciper(String(absence.sciper)))?.email
   } catch (error) {
-    console.error(`[treatAbsence] Email failed for absence ${absenceId}`, error)
-    return { emailSent: false }
+    console.error(
+      `[treatAbsence] Student of absence ${absenceId} not found`,
+      error,
+    )
   }
+  if (!studentEmail) return { emailSent: false }
+
+  const acceptedIds = new Set(idsWithStatus("accepted"))
+  const result = await sendAbsenceTreatedEmail({
+    studentEmail,
+    dateFrom: absence.certificate_date_from,
+    dateTo: absence.certificate_date_to,
+    isAbsenceAccepted: isAccepted,
+    registrations: absence.deferred_exam_registration.map((registration) => ({
+      examCode: registration.exam_code,
+      examName: registration.exam_name,
+      isAccepted: isAccepted && acceptedIds.has(registration.id),
+    })),
+  })
+  return { emailSent: result.status === "sent" }
 }

@@ -2,6 +2,7 @@ import "server-only"
 
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { type EmailTemplateKey } from "@/app/lib/mail/email-templates"
+import { type MailResult } from "@/app/lib/mail/send-mail"
 import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
 
 // DTO: everything the email needs, already resolved
@@ -26,11 +27,11 @@ function getAbsenceTreatedTemplateKey(
   return "absence_accepted_deferred_exams"
 }
 
-// Sent to the student once the SAC has treated the absence. False if emails are disabled.
+// Sent to the student once the SAC has treated the absence
 export async function sendAbsenceTreatedEmail(
   email: AbsenceTreatedEmail,
-): Promise<boolean> {
-  const sent = await sendTemplatedMail(getAbsenceTreatedTemplateKey(email), {
+): Promise<MailResult> {
+  return sendTemplatedMail(getAbsenceTreatedTemplateKey(email), {
     "student.email": email.studentEmail,
     dateFrom: formatDateOnlyValue(email.dateFrom),
     dateTo: formatDateOnlyValue(email.dateTo),
@@ -39,5 +40,4 @@ export async function sendAbsenceTreatedEmail(
       .map((exam) => `- ${exam.examCode} - ${exam.examName}`)
       .join("\n"),
   })
-  return sent !== null
 }

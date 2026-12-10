@@ -32,15 +32,16 @@ export async function updateExamStatusById(
   const isReadyToPickUp = status === "finished" && previous?.status !== status
   if (!isReadyToPrint && !isReadyToPickUp) return { emailFailed: false }
 
+  // The status is saved: from here a failure is only a warning
+  let exam
   try {
-    const exam = await getCrepExamById(id)
-    if (!exam) return { emailFailed: true }
-    const sent = isReadyToPrint
-      ? await sendExamReadyToPrintEmail(exam)
-      : await sendExamReadyToPickUpEmail(exam)
-    return { emailFailed: !sent }
+    exam = await getCrepExamById(id)
   } catch (error) {
-    console.error(`[updateExamStatusById] Email failed for exam ${id}`, error)
-    return { emailFailed: true }
+    console.error(`[updateExamStatusById] Exam ${id} could not be read`, error)
   }
+  if (!exam) return { emailFailed: true }
+  const result = isReadyToPrint
+    ? await sendExamReadyToPrintEmail(exam)
+    : await sendExamReadyToPickUpEmail(exam)
+  return { emailFailed: result.status !== "sent" }
 }
