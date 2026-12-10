@@ -145,28 +145,23 @@ export async function POST(req: NextRequest) {
     )
 
     // 8. Send the confirmation email (a failure is only a warning)
+    const result = await sendArchivingConfirmationEmail({
+      registrantEmail: session.user.email ?? "",
+      courseName: `${courseCode} - ${courseTitle}`,
+      academicYear,
+      pdfsNumber: numberCopies,
+      papersManagement,
+      nasPath: coursePath,
+    })
     let warning: string | undefined
-    try {
-      await sendArchivingConfirmationEmail({
-        registrantEmail: session.user.email ?? "",
-        courseName: `${courseCode} - ${courseTitle}`,
-        academicYear,
-        pdfsNumber: numberCopies,
-        papersManagement,
-        nasPath: coursePath,
-      })
-    } catch (err) {
+    if (result.status !== "sent") {
       // The email is CePro's only copy of the papers management choice
-      console.error(
-        "Archiving confirmation email failed",
-        {
-          courseCode,
-          academicYear,
-          user: session.user.email,
-          papersManagement,
-        },
-        err,
-      )
+      console.error("Archiving confirmation email not sent", {
+        courseCode,
+        academicYear,
+        user: session.user.email,
+        papersManagement,
+      })
       warning =
         "Your exam has been archived, but the confirmation email could not be sent."
     }
