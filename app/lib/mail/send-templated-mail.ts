@@ -30,7 +30,7 @@ export async function sendTemplatedMail(
   const cc = renderString(template?.recipients_cc ?? defaults.cc, context)
   const replyTo = renderString(template?.reply_to ?? defaults.replyTo, context)
 
-  await sendMail({
+  const isSent = await sendMail({
     to,
     subject,
     content: body,
@@ -40,6 +40,6 @@ export async function sendTemplatedMail(
     attachments,
   })
 
-  // What was actually sent, so that the caller can keep a trace of it
-  return { to, cc, subject, body }
+  // What was actually sent, so that the caller can keep a trace of it (null if emails are disabled)
+  return isSent ? { to, cc, subject, body } : null
 }

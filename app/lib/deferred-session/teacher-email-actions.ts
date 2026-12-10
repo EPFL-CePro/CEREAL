@@ -13,17 +13,10 @@ import {
 } from "@/app/lib/deferred-session/teacher-email-eligibility"
 import { saveTeacherEmail } from "@/app/lib/deferred-session/teacher-email-queries"
 import { fetchMultiplePersonsBySciper } from "@/app/lib/epfl/epfl-api"
+import { isMailEnabled } from "@/app/lib/mail/send-mail"
 import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
 import { type ActionResult } from "@/types/actionResult"
 import { type Teacher } from "@/types/teacher"
-
-// Emails are always sent outside development, and in development only if MAIL_ENABLED=true
-function isMailEnabled() {
-  return (
-    process.env.NODE_ENV !== "development" ||
-    process.env.MAIL_ENABLED === "true"
-  )
-}
 
 // "a@epfl.ch, b@epfl.ch" -> ["a@epfl.ch", "b@epfl.ch"]
 function splitRecipients(recipients: string): string[] {
@@ -53,6 +46,9 @@ async function fetchTeacherEmails(
   return { emails, missing }
 }
 
+const MAIL_DISABLED_ERROR =
+  "Emails are disabled (MAIL_ENABLED): nothing has been sent."
+
 /* Send the accepted students of a scheduled deferred exam to its teachers
 (attached CSV file), then keep a trace of the email. Everything is checked
 again here: the page may be outdated. The trace is only written once the email
@@ -63,10 +59,7 @@ export async function sendDeferredExamTeacherEmail(
   const admin = await requirePermission(Permission.ADMIN)
 
   if (!isMailEnabled()) {
-    return {
-      success: false,
-      error: "Emails are disabled (MAIL_ENABLED): nothing has been sent.",
-    }
+    return { success: false, error: MAIL_DISABLED_ERROR }
   }
 
   const tracking = await getActiveDeferredSessionTracking()
@@ -142,6 +135,8 @@ export async function sendDeferredExamTeacherEmail(
       error: "The email could not be sent. Please try again.",
     }
   }
+
+  if (!sent) return { success: false, error: MAIL_DISABLED_ERROR }
 
   // The email is sent: a failure here only loses the trace
   try {

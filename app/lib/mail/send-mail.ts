@@ -12,10 +12,19 @@ export type MailAttachment = {
   contentType: string
 }
 
+// Emails are always sent outside development, and in development only if MAIL_ENABLED=true
+export function isMailEnabled() {
+  return (
+    process.env.NODE_ENV !== "development" ||
+    process.env.MAIL_ENABLED === "true"
+  )
+}
+
 function getMailSubjectPrefix() {
   return process.env.CEREAL_ENV === "test" ? "TEST - " : ""
 }
 
+// False if the emails are disabled: nothing has been sent
 export async function sendMail({
   to,
   subject,
@@ -33,6 +42,8 @@ export async function sendMail({
   account?: MailAccount
   attachments?: MailAttachment[]
 }) {
+  if (!isMailEnabled()) return false
+
   const config = getMailAccountConfig(account)
 
   const transporter = nodemailer.createTransport({
@@ -45,7 +56,7 @@ export async function sendMail({
     },
   })
 
-  return transporter.sendMail({
+  await transporter.sendMail({
     from: config.from,
     to,
     subject: `${getMailSubjectPrefix()}${subject}`,
@@ -54,4 +65,5 @@ export async function sendMail({
     replyTo,
     attachments,
   })
+  return true
 }
