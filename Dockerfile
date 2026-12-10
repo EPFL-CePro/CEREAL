@@ -23,8 +23,7 @@ RUN pnpm generate && pnpm build && rm -rf .next/cache
 # Production dependencies only (prisma CLI included, for cereal-migrate)
 FROM base AS prod-deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY prisma ./prisma
-RUN pnpm install --frozen-lockfile --prod && pnpm generate
+RUN pnpm install --frozen-lockfile --prod
 
 # Production image: only what's needed to run
 FROM base AS prod

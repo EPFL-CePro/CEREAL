@@ -1,5 +1,11 @@
-import "dotenv/config"
 import { defineConfig } from "prisma/config"
+
+try {
+  process.loadEnvFile()
+} catch (error) {
+  // No .env (Docker, CI): variables come from the environment
+  if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error
+}
 
 const { MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE } = process.env
 
