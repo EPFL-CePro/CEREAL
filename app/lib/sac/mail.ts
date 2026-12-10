@@ -1,7 +1,5 @@
-"use server"
+import "server-only"
 
-import { requirePermission } from "@/app/lib/auth/require-permission"
-import { Permission } from "@/app/lib/auth/route-access"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { fetchPersonBySciper } from "@/app/lib/epfl/epfl-api"
 import { type EmailTemplateKey } from "@/app/lib/mail/email-templates"
@@ -26,7 +24,6 @@ function getAbsenceTreatedTemplateKey(
 export async function sendAbsenceTreatedEmail(
   absenceId: number,
 ): Promise<boolean> {
-  await requirePermission(Permission.SAC)
   const absence = await prisma.exam_student_absence.findUnique({
     where: { id: absenceId },
     include: { deferred_exam_registration: { orderBy: { id: "asc" } } },
