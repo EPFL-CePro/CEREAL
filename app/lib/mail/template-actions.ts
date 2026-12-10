@@ -2,14 +2,23 @@
 
 import { requirePermission } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
+import { resolveTemplate } from "@/app/lib/mail/render"
 import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
-  type EmailTemplateSettings,
   type TemplateContent,
-  resolveTemplate,
+  type TemplateSection,
 } from "@/app/lib/mail/templates"
 import { prisma } from "@/app/lib/prisma"
+
+// A template of the code in the admin settings
+export type EmailTemplateSettings = {
+  key: EmailTemplateKey
+  section: TemplateSection
+  name: string
+  content: TemplateContent
+  isCustomized: boolean // the admin's changes are saved in the DB
+}
 
 // Templates of the code, with the admin's changes
 export async function getAllEmailTemplates(): Promise<EmailTemplateSettings[]> {

@@ -1,4 +1,3 @@
-import { type email_template } from "@/app/generated/prisma/client"
 import { type MailAccount } from "@/app/lib/mail/accounts"
 
 export type Placeholder = {
@@ -541,41 +540,3 @@ CePro
 // Keys are derived from the registry, so adding or removing a template is a
 // single edit to EMAIL_TEMPLATES above (no separate union to keep in sync).
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES
-
-// A template of the code in the admin settings
-export type EmailTemplateSettings = {
-  key: EmailTemplateKey
-  section: TemplateSection
-  name: string
-  content: TemplateContent
-  isCustomized: boolean // the admin's changes are saved in the DB
-}
-
-// The template customized by an admin (saved in the DB), otherwise the default of the code
-export function resolveTemplate(
-  key: EmailTemplateKey,
-  customizedTemplate: email_template | null,
-): TemplateContent {
-  const { defaults } = EMAIL_TEMPLATES[key]
-  return {
-    subject: customizedTemplate?.subject ?? defaults.subject,
-    body: customizedTemplate?.body ?? defaults.body,
-    to: customizedTemplate?.recipients_to ?? defaults.to,
-    cc: customizedTemplate?.recipients_cc ?? defaults.cc,
-    replyTo: customizedTemplate?.reply_to ?? defaults.replyTo,
-  }
-}
-
-export type TemplateContext = Record<string, string | number | null | undefined>
-
-// Replace every {{token}} occurrence with its value from the context.
-// Unknown tokens (or null/undefined values) resolve to an empty string.
-export function renderString(
-  template: string,
-  context: TemplateContext,
-): string {
-  return template.replace(/{{\s*([\w.]+)\s*}}/g, (_match, token: string) => {
-    const value = context[token]
-    return value === null || value === undefined ? "" : String(value)
-  })
-}
