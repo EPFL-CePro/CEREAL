@@ -4,9 +4,9 @@ import {
   type CrepSubscriptionEmail,
   sendCrepSubscriptionConfirmationEmail,
 } from "@/app/lib/crep-subscription/mail"
-import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
+import { sendTemplatedMail } from "@/app/lib/mail/send-template"
 
-vi.mock("@/app/lib/mail/send-templated-mail", () => ({
+vi.mock("@/app/lib/mail/send-template", () => ({
   sendTemplatedMail: vi.fn(),
 }))
 

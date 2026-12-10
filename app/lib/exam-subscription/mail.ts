@@ -1,8 +1,8 @@
 import "server-only"
 
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import { type MailResult } from "@/app/lib/mail/send-mail"
-import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
+import { type MailResult } from "@/app/lib/mail/send"
+import { sendTemplatedMail } from "@/app/lib/mail/send-template"
 
 // DTO: everything the email needs, already resolved
 export type ExamSubscriptionEmail = {

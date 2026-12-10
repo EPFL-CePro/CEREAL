@@ -1,9 +1,9 @@
 import "server-only"
 
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import { type EmailTemplateKey } from "@/app/lib/mail/email-templates"
-import { type MailResult } from "@/app/lib/mail/send-mail"
-import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
+import { type MailResult } from "@/app/lib/mail/send"
+import { sendTemplatedMail } from "@/app/lib/mail/send-template"
+import { type EmailTemplateKey } from "@/app/lib/mail/templates"
 
 // DTO: everything the email needs, already resolved
 export type AbsenceTreatedEmail = {

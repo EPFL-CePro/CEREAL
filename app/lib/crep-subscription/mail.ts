@@ -4,8 +4,8 @@ import { type RegisteredStatus } from "@/app/lib/crep/exam-status"
 import { describeFile } from "@/app/lib/crep/file-specs"
 import { MIN_BUSINESS_DAYS_BEFORE_DELIVERY } from "@/app/lib/dates/business-days"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import { type MailResult } from "@/app/lib/mail/send-mail"
-import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
+import { type MailResult } from "@/app/lib/mail/send"
+import { sendTemplatedMail } from "@/app/lib/mail/send-template"
 import { type CrepFileSpecs } from "@/types/crepExam"
 
 // DTO: everything the email needs, already resolved

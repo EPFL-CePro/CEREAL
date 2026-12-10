@@ -13,8 +13,8 @@ import {
 } from "@/app/lib/deferred-session/teacher-email-eligibility"
 import { saveTeacherEmail } from "@/app/lib/deferred-session/teacher-email-queries"
 import { fetchMultiplePersonsBySciper } from "@/app/lib/epfl/epfl-api"
-import { isMailEnabled } from "@/app/lib/mail/send-mail"
-import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
+import { isMailEnabled } from "@/app/lib/mail/send"
+import { sendTemplatedMail } from "@/app/lib/mail/send-template"
 import { type ActionResult } from "@/types/actionResult"
 import { type Teacher } from "@/types/teacher"
 

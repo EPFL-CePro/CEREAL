@@ -8,7 +8,7 @@ import {
   type EmailTemplateSettings,
   type TemplateContent,
   resolveTemplate,
-} from "@/app/lib/mail/email-templates"
+} from "@/app/lib/mail/templates"
 import { prisma } from "@/app/lib/prisma"
 
 // Templates of the code, with the admin's changes

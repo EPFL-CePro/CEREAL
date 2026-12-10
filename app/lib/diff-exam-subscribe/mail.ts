@@ -3,7 +3,7 @@
 import { requireUser } from "@/app/lib/auth/require-permission"
 import { getAbsenceByUser } from "@/app/lib/database"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
+import { sendTemplatedMail } from "@/app/lib/mail/send-template"
 
 export async function sendAbsenceConfirmationEmail(absenceId: number) {
   const user = await requireUser()

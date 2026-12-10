@@ -5,7 +5,7 @@ import { getActiveDeferredSessionTracking } from "@/app/lib/database"
 import { sendDeferredExamTeacherEmail } from "@/app/lib/deferred-session/teacher-email-actions"
 import { saveTeacherEmail } from "@/app/lib/deferred-session/teacher-email-queries"
 import { fetchMultiplePersonsBySciper } from "@/app/lib/epfl/epfl-api"
-import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
+import { sendTemplatedMail } from "@/app/lib/mail/send-template"
 import {
   type DeferredSessionTracking,
   type TrackedExam,
@@ -24,7 +24,7 @@ vi.mock("@/app/lib/deferred-session/teacher-email-queries", () => ({
 vi.mock("@/app/lib/epfl/epfl-api", () => ({
   fetchMultiplePersonsBySciper: vi.fn(),
 }))
-vi.mock("@/app/lib/mail/send-templated-mail", () => ({
+vi.mock("@/app/lib/mail/send-template", () => ({
   sendTemplatedMail: vi.fn(),
 }))
 
