@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { getMailAccountConfig } from "@/app/lib/mail/accounts"
+import { getMailAccountConfig } from "../accounts"
 
 const ENV = {
   MAIL_SMTP_HOST: "smtp.example.com",

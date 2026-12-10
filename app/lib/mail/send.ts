@@ -1,7 +1,7 @@
 import "server-only"
 import nodemailer from "nodemailer"
 
-import { type MailAccount, getMailAccountConfig } from "@/app/lib/mail/accounts"
+import { type MailAccount, getMailAccountConfig } from "./accounts"
 
 export type MailAttachment = {
   filename: string

@@ -2,14 +2,15 @@
 
 import { requirePermission } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
-import { resolveTemplate } from "@/app/lib/mail/render"
+import { prisma } from "@/app/lib/prisma"
+
+import { resolveTemplate } from "./render"
 import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
   type TemplateContent,
   type TemplateSection,
-} from "@/app/lib/mail/templates"
-import { prisma } from "@/app/lib/prisma"
+} from "./templates"
 
 // A template of the code in the admin settings
 export type EmailTemplateSettings = {

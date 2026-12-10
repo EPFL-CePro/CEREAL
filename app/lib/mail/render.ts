@@ -1,9 +1,10 @@
 import { type email_template } from "@/app/generated/prisma/client"
+
 import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
   type TemplateContent,
-} from "@/app/lib/mail/templates"
+} from "./templates"
 
 // The template customized by an admin (saved in the DB), otherwise the default of the code
 export function resolveTemplate(

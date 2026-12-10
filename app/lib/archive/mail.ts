@@ -4,8 +4,10 @@ import {
   formatPapersManagement,
   type PapersManagement,
 } from "@/app/lib/archive/archive-papers-management"
-import { type MailResult } from "@/app/lib/mail/send"
-import { sendTemplatedMail } from "@/app/lib/mail/send-template"
+import {
+  type MailResult,
+  sendTemplatedMail,
+} from "@/app/lib/mail/send-template"
 
 export async function sendArchivingConfirmationEmail(archive: {
   registrantEmail: string

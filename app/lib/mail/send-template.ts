@@ -1,21 +1,18 @@
 import "server-only"
 
-import {
-  type TemplateContext,
-  renderString,
-  resolveTemplate,
-} from "@/app/lib/mail/render"
-import {
-  type MailAttachment,
-  type MailResult,
-  sendMail,
-} from "@/app/lib/mail/send"
+import { prisma } from "@/app/lib/prisma"
+
+import { type TemplateContext, renderString, resolveTemplate } from "./render"
+import { type MailAttachment, type MailResult, sendMail } from "./send"
 import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
   type TemplateDefinition,
-} from "@/app/lib/mail/templates"
-import { prisma } from "@/app/lib/prisma"
+} from "./templates"
+
+// Public API of the mail module for the features (send.ts, render.ts and accounts.ts are internal)
+export { isMailEnabled, type MailAttachment, type MailResult } from "./send"
+export { type TemplateContext } from "./render"
 
 // Sends the template customized by an admin if there is one, otherwise the default of the code.
 // The SMTP account always comes from the code. Never throws, like sendMail.
