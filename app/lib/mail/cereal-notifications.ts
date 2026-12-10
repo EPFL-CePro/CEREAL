@@ -12,9 +12,6 @@ import { type EmailTemplateKey } from "@/app/lib/mail/email-templates"
 import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
 import { prisma } from "@/app/lib/prisma"
 
-const isProdEnv =
-  process.env.NODE_ENV !== "development" || process.env.MAIL_ENABLED === "true"
-
 function getAbsenceTreatedTemplateKey(
   isAbsenceAccepted: boolean,
   registrationsCount: number,
@@ -29,8 +26,10 @@ function getAbsenceTreatedTemplateKey(
 }
 
 // Sent to the student once the SAC has treated the absence (and its deferred exam registrations).
-// Throws if the email cannot be sent, so that the caller can warn the SAC.
-export async function sendEmailAbsenceTreated(absenceId: number) {
+// Throws if the email cannot be sent, so that the caller can warn the SAC. False if emails are disabled.
+export async function sendEmailAbsenceTreated(
+  absenceId: number,
+): Promise<boolean> {
   await requirePermission(Permission.SAC)
   const absence = await prisma.exam_student_absence.findUnique({
     where: { id: absenceId },
@@ -56,12 +55,10 @@ export async function sendEmailAbsenceTreated(absenceId: number) {
     acceptedExams.length,
   )
 
-  if (!isProdEnv) return
-
   const student = await fetchPersonBySciper(String(absence.sciper))
   if (!student?.email) throw new Error("Student email not found")
 
-  await sendTemplatedMail(templateKey, {
+  const sent = await sendTemplatedMail(templateKey, {
     "student.email": student.email,
     dateFrom: formatDateOnlyValue(absence.certificate_date_from),
     dateTo: formatDateOnlyValue(absence.certificate_date_to),
@@ -69,6 +66,7 @@ export async function sendEmailAbsenceTreated(absenceId: number) {
       .map((exam) => `- ${exam.exam_code} - ${exam.exam_name}`)
       .join("\n"),
   })
+  return sent !== null
 }
 
 export async function sendEmailAbsenceConfirmation(absenceId: number) {
@@ -76,7 +74,6 @@ export async function sendEmailAbsenceConfirmation(absenceId: number) {
   const absence = await getAbsenceByUser(absenceId)
 
   if (!user.email || !absence) return
-  if (!isProdEnv) return
 
   await sendTemplatedMail("absence_confirmation", {
     dateFrom: formatDateOnlyValue(absence.certificate_date_from),

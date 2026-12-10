@@ -3,10 +3,6 @@ import "server-only"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
 
-// Emails are always sent outside development, and in development only if MAIL_ENABLED=true
-const isMailEnabled =
-  process.env.NODE_ENV !== "development" || process.env.MAIL_ENABLED === "true"
-
 // DTO: everything the email needs, already resolved
 export type ExamSubscriptionEmail = {
   courseCode: string
@@ -23,8 +19,6 @@ export type ExamSubscriptionEmail = {
 export async function sendExamsSubscriptionConfirmationEmail(
   email: ExamSubscriptionEmail,
 ) {
-  if (!isMailEnabled) return
-
   await sendTemplatedMail("exam_services_confirmation", {
     course: email.courseCode,
     academicYear: email.academicYear,

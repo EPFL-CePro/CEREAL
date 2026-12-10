@@ -107,8 +107,8 @@ export async function treatAbsence(
   })
 
   try {
-    await sendEmailAbsenceTreated(absenceId)
-    return { emailSent: true }
+    const emailSent = await sendEmailAbsenceTreated(absenceId)
+    return { emailSent }
   } catch (error) {
     console.error(error)
     return { emailSent: false }

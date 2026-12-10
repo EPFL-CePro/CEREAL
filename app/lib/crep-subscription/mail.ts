@@ -7,10 +7,6 @@ import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
 import { type CrepFileSpecs } from "@/types/crepExam"
 
-// Emails are always sent outside development, and in development only if MAIL_ENABLED=true
-const isMailEnabled =
-  process.env.NODE_ENV !== "development" || process.env.MAIL_ENABLED === "true"
-
 // DTO: everything the email needs, already resolved
 export type CrepSubscriptionEmail = {
   examCode: string
@@ -51,8 +47,6 @@ Next time, please register to the printing service earlier to make sur that the 
 export async function sendCrepSubscriptionConfirmationEmail(
   email: CrepSubscriptionEmail,
 ) {
-  if (!isMailEnabled) return
-
   const attentionBlock = getAttentionBlock(email.status)
 
   await sendTemplatedMail("crep_printing_confirmation", {
