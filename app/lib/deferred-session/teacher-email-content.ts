@@ -1,7 +1,9 @@
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { toCsv } from "@/app/lib/files/csv"
-import { type TemplateContext } from "@/app/lib/mail/render"
-import { type MailAttachment } from "@/app/lib/mail/send"
+import {
+  type MailAttachment,
+  type TemplateContext,
+} from "@/app/lib/mail/send-template"
 import { type DeferredExamSlot } from "@/types/deferredSession"
 import { type TrackedRegistration } from "@/types/deferredSessionTracking"
 

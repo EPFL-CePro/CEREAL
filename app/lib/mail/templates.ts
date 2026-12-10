@@ -1,4 +1,4 @@
-import { type MailAccount } from "@/app/lib/mail/accounts"
+import { type MailAccount } from "./accounts"
 
 export type Placeholder = {
   token: string

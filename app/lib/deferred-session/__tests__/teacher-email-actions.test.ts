@@ -24,8 +24,14 @@ vi.mock("@/app/lib/deferred-session/teacher-email-queries", () => ({
 vi.mock("@/app/lib/epfl/epfl-api", () => ({
   fetchMultiplePersonsBySciper: vi.fn(),
 }))
-vi.mock("@/app/lib/mail/send-template", () => ({
+vi.mock("@/app/lib/mail/send-template", async () => ({
   sendTemplatedMail: vi.fn(),
+  // Real behaviour: the tests stub MAIL_ENABLED
+  isMailEnabled: (
+    await vi.importActual<{ isMailEnabled: () => boolean }>(
+      "@/app/lib/mail/send",
+    )
+  ).isMailEnabled,
 }))
 
 const EXAM_DATE = new Date("2026-07-06T00:00:00.000Z")

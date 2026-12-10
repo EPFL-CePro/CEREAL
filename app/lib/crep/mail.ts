@@ -2,8 +2,10 @@ import "server-only"
 
 import { getExamContact } from "@/app/lib/crep/exam-files"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import { type MailResult } from "@/app/lib/mail/send"
-import { sendTemplatedMail } from "@/app/lib/mail/send-template"
+import {
+  type MailResult,
+  sendTemplatedMail,
+} from "@/app/lib/mail/send-template"
 import { type CrepExam } from "@/types/crepExam"
 import { type AuthorizedPersons } from "@/types/user"
 

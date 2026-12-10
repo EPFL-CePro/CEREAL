@@ -174,7 +174,8 @@ const eslintConfig = [
     },
   },
 
-  // Form primitives (FieldBase, etc.) are only for building the form inputs
+  // Form primitives (FieldBase, etc.) are only for building the form inputs.
+  // Mail internals are only used inside app/lib/mail (relative imports there).
   {
     files: ["**/*.{js,jsx,ts,tsx}"],
     ignores: ["app/components/forms/**"],
@@ -187,6 +188,11 @@ const eslintConfig = [
               group: ["**/forms/primitives", "**/forms/primitives/**"],
               message:
                 "Form primitives are building blocks for the form inputs. Use NumberInput, ChoiceCards, etc.",
+            },
+            {
+              group: ["**/mail/send", "**/mail/render", "**/mail/accounts"],
+              message:
+                "Internal file of the mail module. Use @/app/lib/mail/send-template to send an email.",
             },
           ],
         },
