@@ -1,3 +1,4 @@
+import { type email_template } from "@/app/generated/prisma/client"
 import { type MailAccount } from "@/app/lib/mail/mail-accounts"
 
 export type Placeholder = {
@@ -5,19 +6,24 @@ export type Placeholder = {
   desc: string
 }
 
+// Module of the app that sends the email
+export type TemplateSection = "CEREAL" | "CREP"
+
+export type TemplateContent = {
+  subject: string
+  body: string
+  to: string
+  cc: string
+  replyTo: string
+}
+
 export type TemplateDefinition = {
-  section: string
+  section: TemplateSection
   name: string
   // SMTP account the email is sent from (see mail-accounts.ts), "default" if omitted
   account?: MailAccount
   placeholders: Placeholder[]
-  defaults: {
-    subject: string
-    body: string
-    to: string
-    cc: string
-    replyTo: string
-  }
+  defaults: TemplateContent
 }
 
 // Shared by the emails sent to the student once the SAC has treated an absence
@@ -239,7 +245,8 @@ CePro
     name: "Absence not accepted by the SAC",
     placeholders: ABSENCE_TREATED_PLACEHOLDERS,
     defaults: {
-      subject: "Inscription à un examen différé non acceptée / Deferred Exam Registration Not Accepted",
+      subject:
+        "Inscription à un examen différé non acceptée / Deferred Exam Registration Not Accepted",
       body: `
 Veuillez noter qu’il s’agit d’un message automatique/ Please note that this is an automated message.
 
@@ -288,7 +295,8 @@ CePro/SAC-Etudes
     name: "Absence accepted (no deferred exam registration)",
     placeholders: ABSENCE_TREATED_PLACEHOLDERS,
     defaults: {
-      subject: "Justification d’absence accepté sans inscription aux examens différés / Justified absence accepted without registration for deferred Exam",
+      subject:
+        "Justification d’absence accepté sans inscription aux examens différés / Justified absence accepted without registration for deferred Exam",
       body: `
 Veuillez noter qu’il s’agit d’un message automatique/ Please note that this is an automated message.
 
@@ -349,7 +357,8 @@ CePro/SAC-Etudes
       },
     ],
     defaults: {
-      subject: "Inscription aux examens différés acceptée / Deferred Exam Registration Accepted",
+      subject:
+        "Inscription aux examens différés acceptée / Deferred Exam Registration Accepted",
       body: `
 Veuillez noter qu’il s’agit d’un message automatique/ Please note that this is an automated message.
 
@@ -404,7 +413,8 @@ CePro/SAC-Etudes
     name: "Absence accepted, deferred exams not accepted",
     placeholders: ABSENCE_TREATED_PLACEHOLDERS,
     defaults: {
-      subject: "Justification d’absence acceptée – Inscription aux examens différés non acceptée/ Justified Absence Accepted – Deferred Exam Registration Not Accepted",
+      subject:
+        "Justification d’absence acceptée – Inscription aux examens différés non acceptée/ Justified Absence Accepted – Deferred Exam Registration Not Accepted",
       body: `
 Veuillez noter qu’il s’agit d’un message automatique/ Please note that this is an automated message.
 
@@ -531,6 +541,30 @@ CePro
 // Keys are derived from the registry, so adding or removing a template is a
 // single edit to EMAIL_TEMPLATES above (no separate union to keep in sync).
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES
+
+// A template of the code in the admin settings
+export type EmailTemplateSettings = {
+  key: EmailTemplateKey
+  section: TemplateSection
+  name: string
+  content: TemplateContent
+  isCustomized: boolean // the admin's changes are saved in the DB
+}
+
+// The template customized by an admin (saved in the DB), otherwise the default of the code
+export function resolveTemplate(
+  key: EmailTemplateKey,
+  customizedTemplate: email_template | null,
+): TemplateContent {
+  const { defaults } = EMAIL_TEMPLATES[key]
+  return {
+    subject: customizedTemplate?.subject ?? defaults.subject,
+    body: customizedTemplate?.body ?? defaults.body,
+    to: customizedTemplate?.recipients_to ?? defaults.to,
+    cc: customizedTemplate?.recipients_cc ?? defaults.cc,
+    replyTo: customizedTemplate?.reply_to ?? defaults.replyTo,
+  }
+}
 
 export type TemplateContext = Record<string, string | number | null | undefined>
 
