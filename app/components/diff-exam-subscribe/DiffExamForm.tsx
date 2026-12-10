@@ -20,8 +20,8 @@ import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
 import Callout from "@/app/components/ui/Callout"
 import { insertAbsence, insertDiffExamSubscription } from "@/app/lib/database"
 import { isDeferredExamRegistrationOpen } from "@/app/lib/dates/business-days"
+import { sendAbsenceConfirmationEmail } from "@/app/lib/diff-exam-subscribe/mail"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
-import { sendEmailAbsenceConfirmation } from "@/app/lib/mail/cereal-notifications"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type BoFileForUser } from "@/types/boFile"
 import { type DiffExamFormInputs } from "@/types/diffExamForm"
@@ -179,7 +179,7 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
         })
       }
 
-      await sendEmailAbsenceConfirmation(absenceId)
+      await sendAbsenceConfirmationEmail(absenceId)
 
       toast.success("Success", {
         description:
