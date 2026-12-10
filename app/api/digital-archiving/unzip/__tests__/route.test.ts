@@ -9,7 +9,6 @@ import {
   createUploadDir,
   removeFailedUpload,
 } from "@/app/lib/archive/archive-folders"
-import { sendArchivingConfirmationEmail } from "@/app/lib/archive/archive-mail"
 import {
   giveToArchiveOwner,
   grantTeachersFullControl,
@@ -20,6 +19,7 @@ import {
   listZipSymlinks,
   saveZip,
 } from "@/app/lib/archive/archive-zip"
+import { sendArchivingConfirmationEmail } from "@/app/lib/archive/mail"
 import { auth } from "@/auth"
 
 // Read by the route when it is imported
@@ -29,7 +29,7 @@ vi.hoisted(() => {
 
 // The NAS, unzip, the EPFL APIs and the mail are replaced: the paths and the checks stay real
 vi.mock("@/auth", () => ({ auth: vi.fn() }))
-vi.mock("@/app/lib/archive/archive-mail", () => ({
+vi.mock("@/app/lib/archive/mail", () => ({
   sendArchivingConfirmationEmail: vi.fn(),
 }))
 vi.mock("@/app/lib/archive/archive-permissions", () => ({

@@ -13,7 +13,6 @@ import {
   describeArchiveError,
   removeFailedUpload,
 } from "@/app/lib/archive/archive-folders"
-import { sendArchivingConfirmationEmail } from "@/app/lib/archive/archive-mail"
 import {
   giveToArchiveOwner,
   grantTeachersFullControl,
@@ -25,6 +24,7 @@ import {
   listZipSymlinks,
   saveZip,
 } from "@/app/lib/archive/archive-zip"
+import { sendArchivingConfirmationEmail } from "@/app/lib/archive/mail"
 import { digitalArchiveUploadSchema } from "@/app/lib/archive/schema"
 import { auth } from "@/auth"
 

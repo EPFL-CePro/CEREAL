@@ -9,7 +9,7 @@ import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
 import { type AuthorizedPersons } from "@/types/user"
 
 // Crep exam must be already updated in database
-export async function sendEmailExamReadyToPickUp(crepExamId: string) {
+export async function sendExamReadyToPickUpEmail(crepExamId: string) {
   await requirePermission(Permission.CREP)
 
   const exam = await getCrepExamById(crepExamId)
@@ -31,7 +31,7 @@ export async function sendEmailExamReadyToPickUp(crepExamId: string) {
   })
 }
 
-export async function sendEmailExamReadyToPrint(crepExamId: string) {
+export async function sendExamReadyToPrintEmail(crepExamId: string) {
   await requirePermission(Permission.CREP)
 
   const exam = await getCrepExamById(crepExamId)

@@ -30,10 +30,11 @@ import {
   examNotAdminStatus,
   registeredStatus,
 } from "@/app/lib/crep/exam-status"
+import { getBindingLabel, validateFilesSpecs } from "@/app/lib/crep/file-specs"
 import {
-  getBindingLabel,
-  validateFilesSpecs,
-} from "@/app/lib/crep/file-specs"
+  sendExamReadyToPickUpEmail,
+  sendExamReadyToPrintEmail,
+} from "@/app/lib/crep/mail"
 import { limitTextToLines } from "@/app/lib/crep/remark-lines"
 import {
   formatDateInputValue,
@@ -43,10 +44,6 @@ import {
   getDatePartFromDateTimeString,
   getTimePartFromDateTimeString,
 } from "@/app/lib/dates/date-time"
-import {
-  sendEmailExamReadyToPickUp,
-  sendEmailExamReadyToPrint,
-} from "@/app/lib/mail/crep-notifications"
 import { type CrepFile } from "@/types/crepExam"
 import { type AuthorizedPersons } from "@/types/user"
 
@@ -493,11 +490,11 @@ export function CrepExamModal({
     setSavedSnapshot(examSnapshot)
 
     if (isTransitionToPrint) {
-      await sendEmailExamReadyToPrint(crepExamId)
+      await sendExamReadyToPrintEmail(crepExamId)
     }
 
     if (isTransitionToFinished) {
-      await sendEmailExamReadyToPickUp(crepExamId)
+      await sendExamReadyToPickUpEmail(crepExamId)
     }
 
     setIsSubmitting(false)

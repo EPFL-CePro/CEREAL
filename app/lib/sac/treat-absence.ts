@@ -2,8 +2,8 @@
 
 import { requirePermission } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
-import { sendEmailAbsenceTreated } from "@/app/lib/mail/cereal-notifications"
 import { prisma } from "@/app/lib/prisma"
+import { sendAbsenceTreatedEmail } from "@/app/lib/sac/mail"
 import { type SacStatus } from "@/types/sacStatus"
 
 // Final decision, also used for each deferred exam registration
@@ -107,7 +107,7 @@ export async function treatAbsence(
   })
 
   try {
-    const emailSent = await sendEmailAbsenceTreated(absenceId)
+    const emailSent = await sendAbsenceTreatedEmail(absenceId)
     return { emailSent }
   } catch (error) {
     console.error(error)
