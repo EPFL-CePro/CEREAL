@@ -3,5 +3,11 @@
   "extends": [
     "local>EPFL-CePro/CePro-Active//renovate/default",
     "customManagers:dockerfileVersions"
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["nvm"],
+      "minimumReleaseAge": "7 days"
+    }
   ]
 }
