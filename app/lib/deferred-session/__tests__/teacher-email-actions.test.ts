@@ -97,7 +97,10 @@ beforeEach(() => {
     { id: "111111", email: "ada@epfl.ch" },
     { id: "222222", email: "alan@epfl.ch" },
   ] as never)
-  vi.mocked(sendTemplatedMail).mockResolvedValue(sentEmail)
+  vi.mocked(sendTemplatedMail).mockResolvedValue({
+    status: "sent",
+    mail: sentEmail,
+  })
 })
 
 afterEach(() => {
@@ -225,7 +228,7 @@ describe("sendDeferredExamTeacherEmail", () => {
   })
 
   it("keeps no trace when the email could not be sent", async () => {
-    vi.mocked(sendTemplatedMail).mockRejectedValue(new Error("SMTP down"))
+    vi.mocked(sendTemplatedMail).mockResolvedValue({ status: "failed" })
 
     const result = await sendDeferredExamTeacherEmail(7)
 
