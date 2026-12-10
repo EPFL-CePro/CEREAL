@@ -2,6 +2,7 @@
 
 import { requirePermission } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
+import { fetchPersonBySciper } from "@/app/lib/epfl/epfl-api"
 import { prisma } from "@/app/lib/prisma"
 import { sendAbsenceTreatedEmail } from "@/app/lib/sac/mail"
 import { type SacStatus } from "@/types/sacStatus"
@@ -42,7 +43,12 @@ export async function treatAbsence(
 
   const absence = await prisma.exam_student_absence.findUnique({
     where: { id: absenceId },
-    include: { deferred_exam_registration: { select: { id: true } } },
+    include: {
+      deferred_exam_registration: {
+        select: { id: true, exam_code: true, exam_name: true },
+        orderBy: { id: "asc" },
+      },
+    },
   })
   if (!absence) throw new Error("Absence not found")
   if (!TREATABLE_STATUSES.includes(absence.sac_status)) {
@@ -107,10 +113,27 @@ export async function treatAbsence(
   })
 
   try {
-    const emailSent = await sendAbsenceTreatedEmail(absenceId)
+    const student = await fetchPersonBySciper(String(absence.sciper))
+    if (!student?.email) {
+      console.error(`[treatAbsence] No email found for absence ${absenceId}`)
+      return { emailSent: false }
+    }
+
+    const acceptedIds = new Set(idsWithStatus("accepted"))
+    const emailSent = await sendAbsenceTreatedEmail({
+      studentEmail: student.email,
+      dateFrom: absence.certificate_date_from,
+      dateTo: absence.certificate_date_to,
+      isAbsenceAccepted: isAccepted,
+      registrations: absence.deferred_exam_registration.map((registration) => ({
+        examCode: registration.exam_code,
+        examName: registration.exam_name,
+        isAccepted: isAccepted && acceptedIds.has(registration.id),
+      })),
+    })
     return { emailSent }
   } catch (error) {
-    console.error(error)
+    console.error(`[treatAbsence] Email failed for absence ${absenceId}`, error)
     return { emailSent: false }
   }
 }
