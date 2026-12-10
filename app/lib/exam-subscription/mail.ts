@@ -1,6 +1,7 @@
 import "server-only"
 
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
+import { type MailResult } from "@/app/lib/mail/send-mail"
 import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
 
 // DTO: everything the email needs, already resolved
@@ -18,8 +19,8 @@ export type ExamSubscriptionEmail = {
 
 export async function sendExamsSubscriptionConfirmationEmail(
   email: ExamSubscriptionEmail,
-) {
-  await sendTemplatedMail("exam_services_confirmation", {
+): Promise<MailResult> {
+  return sendTemplatedMail("exam_services_confirmation", {
     course: email.courseCode,
     academicYear: email.academicYear,
     teachers: email.teacherEmails.join(", "),
