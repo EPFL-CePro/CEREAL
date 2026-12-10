@@ -12,23 +12,25 @@ import {
   deleteExamStatus,
   deleteService,
   deleteServiceLevel,
-  getAllEmailTemplates,
   getAllExamStatus,
   getAllServiceLevels,
   getAllServices,
   insertExamStatus,
   insertService,
   insertServiceLevel,
-  syncEmailTemplates,
-  updateEmailTemplate,
 } from "@/app/lib/database"
 import {
+  getAllEmailTemplates,
+  resetEmailTemplate,
+  updateEmailTemplate,
+} from "@/app/lib/mail/email-template-actions"
+import {
   EMAIL_TEMPLATES,
-  type EmailTemplateKey,
+  type EmailTemplateSettings,
+  type TemplateContent,
 } from "@/app/lib/mail/email-templates"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type XLSXFile } from "@/types/boFile"
-import { type EmailTemplate } from "@/types/emailTemplate"
 import { type ExamStatus } from "@/types/examStatus"
 import { type Service } from "@/types/service"
 import { type ServiceLevel } from "@/types/serviceLevel"
@@ -68,35 +70,24 @@ const addModalConfig: Record<
   },
 }
 
-type TemplateFormFields = {
-  name: string
-  subject: string
-  body: string
-  recipients_to: string
-  recipients_cc: string
-  reply_to: string
-}
-
-const emptyTemplateForm: TemplateFormFields = {
-  name: "",
+const emptyTemplateForm: TemplateContent = {
   subject: "",
   body: "",
-  recipients_to: "",
-  recipients_cc: "",
-  reply_to: "",
+  to: "",
+  cc: "",
+  replyTo: "",
 }
 
 const templateFieldLabels: {
-  key: keyof TemplateFormFields
+  key: keyof TemplateContent
   label: string
   multiline?: boolean
 }[] = [
-  { key: "name", label: "Name" },
   { key: "subject", label: "Subject" },
   { key: "body", label: "Body", multiline: true },
-  { key: "recipients_to", label: "To" },
-  { key: "recipients_cc", label: "Cc" },
-  { key: "reply_to", label: "Reply-To" },
+  { key: "to", label: "To" },
+  { key: "cc", label: "Cc" },
+  { key: "replyTo", label: "Reply-To" },
 ]
 
 export default function AdminSettings() {
@@ -113,19 +104,19 @@ export default function AdminSettings() {
   const [newColor, setNewColor] = React.useState("#9a9a9a")
   const [isAdding, setIsAdding] = React.useState(false)
   const [addError, setAddError] = React.useState("")
-  const [emailTemplates, setEmailTemplates] = React.useState<EmailTemplate[]>(
-    [],
-  )
+  const [emailTemplates, setEmailTemplates] = React.useState<
+    EmailTemplateSettings[]
+  >([])
   const [editingTemplate, setEditingTemplate] =
-    React.useState<EmailTemplate | null>(null)
+    React.useState<EmailTemplateSettings | null>(null)
   const [templateForm, setTemplateForm] =
-    React.useState<TemplateFormFields>(emptyTemplateForm)
+    React.useState<TemplateContent>(emptyTemplateForm)
   const [savingTemplate, setSavingTemplate] = React.useState(false)
   const [templateError, setTemplateError] = React.useState("")
   const fieldRefs = React.useRef<
     Record<string, HTMLInputElement | HTMLTextAreaElement | null>
   >({})
-  const activeFieldKey = React.useRef<keyof TemplateFormFields>("body")
+  const activeFieldKey = React.useRef<keyof TemplateContent>("body")
   const [collapsedSections, setCollapsedSections] = React.useState<
     Record<string, boolean>
   >({})
@@ -135,6 +126,17 @@ export default function AdminSettings() {
 
   function toggleSection(section: string) {
     setCollapsedSections((prev) => ({ ...prev, [section]: !prev[section] }))
+  }
+
+  async function handleResetTemplate(template: EmailTemplateSettings) {
+    if (
+      await confirm(
+        "This will remove your changes to this template: the default text of the app will be used again. Are you sure you want to continue ?",
+      )
+    ) {
+      await resetEmailTemplate(template.key)
+      setEmailTemplates(await getAllEmailTemplates())
+    }
   }
 
   async function handleDeleteService(service: Service) {
@@ -306,16 +308,9 @@ export default function AdminSettings() {
     setAddError("")
   }
 
-  function openEditTemplate(template: EmailTemplate) {
+  function openEditTemplate(template: EmailTemplateSettings) {
     setEditingTemplate(template)
-    setTemplateForm({
-      name: template.name ?? "",
-      subject: template.subject ?? "",
-      body: template.body ?? "",
-      recipients_to: template.recipients_to ?? "",
-      recipients_cc: template.recipients_cc ?? "",
-      reply_to: template.reply_to ?? "",
-    })
+    setTemplateForm(template.content)
     activeFieldKey.current = "body"
     setTemplateError("")
   }
@@ -332,7 +327,7 @@ export default function AdminSettings() {
     const el = fieldRefs.current[key]
 
     setTemplateForm((prev) => {
-      const current = prev[key] ?? ""
+      const current = prev[key]
       if (el && typeof el.selectionStart === "number") {
         const start = el.selectionStart
         const end = el.selectionEnd ?? start
@@ -355,15 +350,9 @@ export default function AdminSettings() {
     setSavingTemplate(true)
     setTemplateError("")
 
-    const updated: EmailTemplate = { ...editingTemplate, ...templateForm }
-
     try {
-      await updateEmailTemplate(updated)
-      setEmailTemplates((current) =>
-        current.map((t) =>
-          t.template_key === updated.template_key ? updated : t,
-        ),
-      )
+      await updateEmailTemplate(editingTemplate.key, templateForm)
+      setEmailTemplates(await getAllEmailTemplates())
       closeEditTemplate()
     } catch (error) {
       if (reloadIfOutdatedAction(error)) return
@@ -392,8 +381,6 @@ export default function AdminSettings() {
 
   React.useEffect(() => {
     ;(async () => {
-      await syncEmailTemplates()
-
       const [
         allServices,
         allServiceLevels,
@@ -693,31 +680,44 @@ export default function AdminSettings() {
                     templates.map((template) => (
                       <div
                         className="flex justify-between items-center rounded-lg border border-slate-200 p-3"
-                        key={template.template_key}
+                        key={template.key}
                       >
                         <div className="flex flex-col">
                           <span className="font-medium text-slate-900">
                             {template.name}
+                            {template.isCustomized && (
+                              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-normal text-amber-800">
+                                Modified
+                              </span>
+                            )}
                           </span>
                           <span className="text-xs text-slate-500">
-                            To: {template.recipients_to || "—"}
+                            To: {template.content.to || "—"}
                           </span>
                         </div>
-                        <button
-                          className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:cursor-pointer hover:bg-red-700 transition ease-in-out"
-                          onClick={() => openEditTemplate(template)}
-                          type="button"
-                        >
-                          Edit
-                        </button>
+                        <div className="flex items-center gap-2">
+                          {template.isCustomized && (
+                            <button
+                              className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:cursor-pointer hover:bg-slate-50 transition ease-in-out"
+                              onClick={() => handleResetTemplate(template)}
+                              type="button"
+                            >
+                              Reset to default
+                            </button>
+                          )}
+                          <button
+                            className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:cursor-pointer hover:bg-red-700 transition ease-in-out"
+                            onClick={() => openEditTemplate(template)}
+                            type="button"
+                          >
+                            Edit
+                          </button>
+                        </div>
                       </div>
                     ))}
                 </div>
               )
             },
-          )}
-          {emailTemplates.length === 0 && (
-            <p className="text-sm text-slate-500">No email templates found.</p>
           )}
         </div>
       )}
@@ -805,19 +805,19 @@ export default function AdminSettings() {
                   Available placeholders (click to insert in the focused field)
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {EMAIL_TEMPLATES[
-                    editingTemplate.template_key as EmailTemplateKey
-                  ]?.placeholders.map((placeholder) => (
-                    <button
-                      className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-700 hover:cursor-pointer hover:border-red-500 hover:text-red-600"
-                      key={placeholder.token}
-                      onClick={() => insertPlaceholder(placeholder.token)}
-                      title={placeholder.desc}
-                      type="button"
-                    >
-                      {`{{${placeholder.token}}}`}
-                    </button>
-                  ))}
+                  {EMAIL_TEMPLATES[editingTemplate.key].placeholders.map(
+                    (placeholder) => (
+                      <button
+                        className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-700 hover:cursor-pointer hover:border-red-500 hover:text-red-600"
+                        key={placeholder.token}
+                        onClick={() => insertPlaceholder(placeholder.token)}
+                        title={placeholder.desc}
+                        type="button"
+                      >
+                        {`{{${placeholder.token}}}`}
+                      </button>
+                    ),
+                  )}
                 </div>
               </div>
             </div>
@@ -945,11 +945,11 @@ function formatDateTime(value: string) {
 
 // Group templates by their section, preserving first-appearance order.
 function groupTemplatesBySection(
-  templates: EmailTemplate[],
-): [string, EmailTemplate[]][] {
-  const groups = new Map<string, EmailTemplate[]>()
+  templates: EmailTemplateSettings[],
+): [string, EmailTemplateSettings[]][] {
+  const groups = new Map<string, EmailTemplateSettings[]>()
   for (const template of templates) {
-    const section = template.section || "Other"
+    const section = template.section
     const existing = groups.get(section)
     if (existing) {
       existing.push(template)

@@ -10,7 +10,6 @@ import { groupRegistrationsBySession } from "@/app/lib/deferred-session/group-re
 import { getTeacherEmailsByExam } from "@/app/lib/deferred-session/teacher-email-queries"
 import { type ExamChanges, examChangesSchema } from "@/app/lib/exams/schema"
 import { getBOFileOrdinaryExamDates } from "@/app/lib/files/deferred-exams-files"
-import { EMAIL_TEMPLATES } from "@/app/lib/mail/email-templates"
 import { prisma } from "@/app/lib/prisma"
 import { type ActionResult } from "@/types/actionResult"
 import { type Comment } from "@/types/comment"
@@ -19,7 +18,6 @@ import {
   type NewDeferredSession,
 } from "@/types/deferredSession"
 import { type DeferredSessionTracking } from "@/types/deferredSessionTracking"
-import { type EmailTemplate } from "@/types/emailTemplate"
 import { type Exam } from "@/types/exam"
 import { type ExamStatus } from "@/types/examStatus"
 import { type ExamType } from "@/types/examType"
@@ -214,79 +212,6 @@ export async function updateExam(
 export async function deleteExam(examId: string) {
   await requirePermission(Permission.ADMIN)
   await prisma.exam.delete({ where: { id: Number(examId) } })
-}
-
-// Reconcile the email_template table with the EMAIL_TEMPLATES registry, which is
-// the source of truth:
-//  - INSERT the templates that are actually missing (existing rows, including
-//    admin customizations, are left untouched);
-//  - DELETE the rows whose template_key is no longer in the registry (an email
-//    removed from the code disappears from the DB and the admin UI).
-// Adding/removing an email therefore only requires a registry change + call site,
-// with no manual SQL in production. We insert only the missing rows (rather than
-// INSERT IGNORE everything) so the common case writes nothing and does not burn
-// AUTO_INCREMENT ids on every page load.
-export async function syncEmailTemplates() {
-  await requirePermission(Permission.ADMIN)
-  const keys = Object.keys(EMAIL_TEMPLATES)
-
-  const rows = await prisma.email_template.findMany({
-    select: { template_key: true },
-  })
-
-  const existing = new Set(rows.map((row) => row.template_key))
-  const toInsert = Object.entries(EMAIL_TEMPLATES)
-    .filter(([key]) => !existing.has(key))
-    .map(([key, def]) => ({
-      template_key: key,
-      section: def.section,
-      name: def.name,
-      subject: def.defaults.subject,
-      body: def.defaults.body,
-      recipients_to: def.defaults.to,
-      recipients_cc: def.defaults.cc,
-      reply_to: def.defaults.replyTo,
-    }))
-
-  if (toInsert.length > 0) {
-    await prisma.email_template.createMany({ data: toInsert })
-  }
-
-  await prisma.email_template.deleteMany({
-    where: { template_key: { notIn: keys } },
-  })
-}
-
-export async function getAllEmailTemplates(): Promise<EmailTemplate[]> {
-  await requirePermission(Permission.ADMIN)
-  return (await prisma.email_template.findMany({
-    orderBy: { id: "asc" },
-  })) as EmailTemplate[]
-}
-
-// No permission check on purpose: used to send the emails of the actions of any logged-in user.
-export async function getEmailTemplate(
-  templateKey: string,
-): Promise<EmailTemplate | null> {
-  await requireUser()
-  return (await prisma.email_template.findUnique({
-    where: { template_key: templateKey },
-  })) as EmailTemplate | null
-}
-
-export async function updateEmailTemplate(template: EmailTemplate) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.email_template.update({
-    where: { template_key: template.template_key },
-    data: {
-      name: template.name,
-      subject: template.subject,
-      body: template.body,
-      recipients_to: template.recipients_to,
-      recipients_cc: template.recipients_cc,
-      reply_to: template.reply_to,
-    },
-  })
 }
 
 // No permission check on purpose: used by the deferred exams form (every logged-in user).
