@@ -99,7 +99,12 @@ beforeEach(() => {
     email: "ada@epfl.ch",
   } as never)
   vi.mocked(fetchMultiplePersonsBySciper).mockResolvedValue([
-    { id: 654321, firstname: "Alan", lastname: "Turing", email: "alan@epfl.ch" },
+    {
+      id: 654321,
+      firstname: "Alan",
+      lastname: "Turing",
+      email: "alan@epfl.ch",
+    },
   ] as never)
   vi.mocked(schedulePrint).mockResolvedValue({
     printDate,
@@ -108,7 +113,10 @@ beforeEach(() => {
   vi.mocked(insertExamForPrint).mockResolvedValue(42)
   vi.mocked(uploadExamFiles).mockResolvedValue([])
   vi.mocked(deleteExamFolder).mockResolvedValue(undefined)
-  vi.mocked(sendCrepSubscriptionConfirmationEmail).mockResolvedValue(undefined)
+  vi.mocked(sendCrepSubscriptionConfirmationEmail).mockResolvedValue({
+    status: "sent",
+    mail: { to: "", cc: "", subject: "", body: "" },
+  })
 })
 
 describe("POST /api/crep", () => {
@@ -223,7 +231,10 @@ describe("POST /api/crep", () => {
   })
 
   it("registers a reserved exam without uploading anything", async () => {
-    vi.mocked(schedulePrint).mockResolvedValue({ printDate, status: "reserved" })
+    vi.mocked(schedulePrint).mockResolvedValue({
+      printDate,
+      status: "reserved",
+    })
 
     const { status } = await post(
       request({ ...formData, isReserved: true }, []),
@@ -242,7 +253,9 @@ describe("POST /api/crep", () => {
     const { status } = await post()
 
     expect(status).toBe(500)
-    expect(deleteExamFolder).toHaveBeenCalledWith("42_CS-101_Lovelace_2099-12-17")
+    expect(deleteExamFolder).toHaveBeenCalledWith(
+      "42_CS-101_Lovelace_2099-12-17",
+    )
     expect(prisma.crep.delete).toHaveBeenCalledWith({ where: { id: 42 } })
     expect(sendCrepSubscriptionConfirmationEmail).not.toHaveBeenCalled()
   })
@@ -264,14 +277,17 @@ describe("POST /api/crep", () => {
     })
   })
 
-  it("keeps the registration when the email fails", async () => {
-    vi.mocked(sendCrepSubscriptionConfirmationEmail).mockRejectedValue(
-      new Error("SMTP down"),
-    )
+  it("keeps the registration and warns when the email is not sent", async () => {
+    vi.mocked(sendCrepSubscriptionConfirmationEmail).mockResolvedValue({
+      status: "failed",
+    })
 
     const { status, body } = await post()
 
     expect(status).toBe(200)
     expect(body.success).toBe(true)
+    expect(body.warning).toBe(
+      "Your exam has been registered, but the confirmation email could not be sent.",
+    )
   })
 })

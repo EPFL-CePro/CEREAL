@@ -4,6 +4,7 @@ import { type RegisteredStatus } from "@/app/lib/crep/exam-status"
 import { describeFile } from "@/app/lib/crep/file-specs"
 import { MIN_BUSINESS_DAYS_BEFORE_DELIVERY } from "@/app/lib/dates/business-days"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
+import { type MailResult } from "@/app/lib/mail/send-mail"
 import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
 import { type CrepFileSpecs } from "@/types/crepExam"
 
@@ -46,10 +47,10 @@ Next time, please register to the printing service earlier to make sur that the 
 
 export async function sendCrepSubscriptionConfirmationEmail(
   email: CrepSubscriptionEmail,
-) {
+): Promise<MailResult> {
   const attentionBlock = getAttentionBlock(email.status)
 
-  await sendTemplatedMail("crep_printing_confirmation", {
+  return sendTemplatedMail("crep_printing_confirmation", {
     attentionPrefix: attentionBlock ? "REQUIRES ATTENTION - " : "",
     attentionBlock,
     course: `${email.examCode} - ${email.examName}`,

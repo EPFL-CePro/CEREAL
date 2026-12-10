@@ -86,13 +86,13 @@ export async function POST(req: NextRequest) {
 
   // Enrich
   const authorizedPersons = data.authorizedPersons?.length
-    ? (await fetchMultiplePersonsBySciper(data.authorizedPersons.join(","))).map(
-        (person) => ({
-          id: person?.id,
-          email: person?.email,
-          name: person ? `${person.firstname} ${person.lastname}` : "",
-        }),
-      )
+    ? (
+        await fetchMultiplePersonsBySciper(data.authorizedPersons.join(","))
+      ).map((person) => ({
+        id: person?.id,
+        email: person?.email,
+        name: person ? `${person.firstname} ${person.lastname}` : "",
+      }))
     : []
   const { id, email, firstname, lastname } = await fetchPersonBySciper(
     String(data.contact),
@@ -154,8 +154,8 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Send email
-  await sendCrepSubscriptionConfirmationEmail({
+  // The exam is saved: a failed email is only a warning
+  const result = await sendCrepSubscriptionConfirmationEmail({
     examCode,
     examName,
     examDate: data.examDate,
@@ -168,7 +168,11 @@ export async function POST(req: NextRequest) {
     remark: data.remark || null,
     status,
     registrantEmail: registeredBy,
-  }).catch(console.error)
+  })
+  const warning =
+    result.status === "sent"
+      ? undefined
+      : "Your exam has been registered, but the confirmation email could not be sent."
 
-  return NextResponse.json({ success: true, examCode, status })
+  return NextResponse.json({ success: true, examCode, status, warning })
 }
