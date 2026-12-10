@@ -4,6 +4,7 @@ import {
   formatPapersManagement,
   type PapersManagement,
 } from "@/app/lib/archive/archive-papers-management"
+import { type MailResult } from "@/app/lib/mail/send-mail"
 import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
 
 export async function sendArchivingConfirmationEmail(archive: {
@@ -13,8 +14,8 @@ export async function sendArchivingConfirmationEmail(archive: {
   pdfsNumber: number
   papersManagement: PapersManagement
   nasPath: string
-}) {
-  await sendTemplatedMail("archiving_confirmation", {
+}): Promise<MailResult> {
+  return sendTemplatedMail("archiving_confirmation", {
     "registrant.email": archive.registrantEmail,
     courseName: archive.courseName,
     academicYear: archive.academicYear,

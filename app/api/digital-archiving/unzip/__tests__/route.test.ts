@@ -103,7 +103,10 @@ beforeEach(() => {
   vi.mocked(extractPdfs).mockResolvedValue(undefined)
   vi.mocked(giveToArchiveOwner).mockResolvedValue(undefined)
   vi.mocked(grantTeachersFullControl).mockResolvedValue(true)
-  vi.mocked(sendArchivingConfirmationEmail).mockResolvedValue(undefined)
+  vi.mocked(sendArchivingConfirmationEmail).mockResolvedValue({
+    status: "sent",
+    mail: { to: "", cc: "", subject: "", body: "" },
+  })
 })
 
 describe("POST /api/digital-archiving/unzip", () => {
@@ -209,10 +212,10 @@ describe("POST /api/digital-archiving/unzip", () => {
     })
   })
 
-  it("keeps the archive and warns when the email fails", async () => {
-    vi.mocked(sendArchivingConfirmationEmail).mockRejectedValue(
-      new Error("SMTP down"),
-    )
+  it("keeps the archive and warns when the email is not sent", async () => {
+    vi.mocked(sendArchivingConfirmationEmail).mockResolvedValue({
+      status: "failed",
+    })
 
     const { status, body } = await post()
 
