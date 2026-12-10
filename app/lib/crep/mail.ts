@@ -1,50 +1,37 @@
-"use server"
+import "server-only"
 
-import { requirePermission } from "@/app/lib/auth/require-permission"
-import { Permission } from "@/app/lib/auth/route-access"
-import { getCrepExamById } from "@/app/lib/crep/database"
 import { getExamContact } from "@/app/lib/crep/exam-files"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
+import { type CrepExam } from "@/types/crepExam"
 import { type AuthorizedPersons } from "@/types/user"
 
-// Crep exam must be already updated in database
-export async function sendExamReadyToPickUpEmail(crepExamId: string) {
-  await requirePermission(Permission.CREP)
-
-  const exam = await getCrepExamById(crepExamId)
-
-  if (!exam) throw new Error(`${crepExamId} not found`)
-  if (exam.status !== "finished") return // TODO - Centralize crep-exam-status
-
+// The exam must be saved first: the email uses its data. False if the email is not sent.
+export async function sendExamReadyToPickUpEmail(exam: CrepExam) {
   const contact = getExamContact(exam)
   const authorizedPersons = JSON.parse(exam.authorized_persons)
     .map((ap: AuthorizedPersons) => ap.email)
     .join(", ")
 
-  await sendTemplatedMail("exam_ready_to_pickup", {
+  const sent = await sendTemplatedMail("exam_ready_to_pickup", {
     examCode: exam.exam_code,
     description: exam.exam_name,
     boxes: exam.boxes,
     "contact.email": contact.email,
     authorizedPersons,
   })
+  return sent !== null
 }
 
-export async function sendExamReadyToPrintEmail(crepExamId: string) {
-  await requirePermission(Permission.CREP)
-
-  const exam = await getCrepExamById(crepExamId)
-
-  if (!exam) throw new Error(`${crepExamId} not found`)
-  if (exam.status !== "toPrint") return
-
+// False if the email is not sent
+export async function sendExamReadyToPrintEmail(exam: CrepExam) {
   // TODO - Set base URL in the .env APP_URL
   const examURL = `https://cereal.epfl.ch/crep/?openExamId=${exam.id}&day=${formatDateOnlyValue(exam.print_date)}`
 
-  await sendTemplatedMail("exam_ready_to_print", {
+  const sent = await sendTemplatedMail("exam_ready_to_print", {
     examCode: exam.exam_code,
     description: exam.exam_name,
     examURL,
   })
+  return sent !== null
 }
