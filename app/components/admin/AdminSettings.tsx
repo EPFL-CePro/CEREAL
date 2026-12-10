@@ -20,15 +20,12 @@ import {
   insertServiceLevel,
 } from "@/app/lib/database"
 import {
+  type EmailTemplateSettings,
   getAllEmailTemplates,
   resetEmailTemplate,
   updateEmailTemplate,
 } from "@/app/lib/mail/template-actions"
-import {
-  EMAIL_TEMPLATES,
-  type EmailTemplateSettings,
-  type TemplateContent,
-} from "@/app/lib/mail/templates"
+import { EMAIL_TEMPLATES, type TemplateContent } from "@/app/lib/mail/templates"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type XLSXFile } from "@/types/boFile"
 import { type ExamStatus } from "@/types/examStatus"

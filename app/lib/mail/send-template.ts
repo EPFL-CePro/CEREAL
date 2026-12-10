@@ -1,6 +1,11 @@
 import "server-only"
 
 import {
+  type TemplateContext,
+  renderString,
+  resolveTemplate,
+} from "@/app/lib/mail/render"
+import {
   type MailAttachment,
   type MailResult,
   sendMail,
@@ -8,10 +13,7 @@ import {
 import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
-  type TemplateContext,
   type TemplateDefinition,
-  renderString,
-  resolveTemplate,
 } from "@/app/lib/mail/templates"
 import { prisma } from "@/app/lib/prisma"
 
