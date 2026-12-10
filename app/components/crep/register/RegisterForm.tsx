@@ -161,6 +161,7 @@ export default function RegisterForm({ user }: RegisterProps) {
         fieldErrors?: Record<string, string[]>
         examCode?: string
         status?: RegisteredStatus
+        warning?: string
       } = await res.json()
 
       if (!result.success) {
@@ -174,23 +175,28 @@ export default function RegisterForm({ user }: RegisterProps) {
         return
       }
       const { examCode, status } = result
+      // The route only returns a warning when the confirmation email is not sent
+      const isEmailSent = !result.warning
 
       if (status === "registered-warning") {
         toast.warning("REQUIRES ATTENTION - Registration Successful", {
-          description: `Your exam ${examCode} has been registered, but with a delivery date that is inferior to ${MIN_BUSINESS_DAYS_BEFORE_DELIVERY} business days from today. An email has been sent to you as a confirmation. The CePro team can contact you at any time to discuss about your situation.`,
+          description: `Your exam ${examCode} has been registered, but with a delivery date that is inferior to ${MIN_BUSINESS_DAYS_BEFORE_DELIVERY} business days from today. ${isEmailSent ? "An email has been sent to you as a confirmation." : "The confirmation email could not be sent."} The CePro team can contact you at any time to discuss about your situation.`,
           duration: 15000,
           closeButton: true,
         })
       } else if (status === "registered-error") {
         toast.error("REQUIRES ATTENTION - REGISTRATION ERROR", {
-          description:
-            "You filled the form correctly, but due to a printing planning extremely full or too tight delays, we could not determine a printing session for your exam. The CePro team will contact you as soon as possible to discuss about your situation. An email has been sent to you and the CePro team as information.",
+          description: `You filled the form correctly, but due to a printing planning extremely full or too tight delays, we could not determine a printing session for your exam. The CePro team will contact you as soon as possible to discuss about your situation. ${isEmailSent ? "An email has been sent to you and the CePro team as information." : "The information email to you and the CePro team could not be sent."}`,
           duration: 15000,
           closeButton: true,
         })
-      } else {
+      } else if (isEmailSent) {
         toast.success("Registration Successful", {
           description: `Your Exam ${examCode} has been registered and a confirmation has been sent to your email.`,
+        })
+      } else {
+        toast.warning("Registration Successful", {
+          description: `Your Exam ${examCode} has been registered, but the confirmation email could not be sent.`,
         })
       }
       reset()
