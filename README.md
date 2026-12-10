@@ -99,7 +99,7 @@ In development, emails are not sent by default (`MAIL_ENABLED=false`). To test t
    MAIL_ENABLED=true
    ```
 
-   The `MAIL_DEFERRED_*` variables are the second SMTP account, used for the emails about deferred exams (each template declares its account in `app/lib/mail/email-templates.ts`). Mailpit accepts any credentials: use a different sender address to check which account sent an email.
+   The `MAIL_DEFERRED_*` variables are the second SMTP account, used for the emails about deferred exams (each template declares its account in `app/lib/mail/templates.ts`). Mailpit accepts any credentials: use a different sender address to check which account sent an email.
 
 2. Restart the containers: `make up`
 3. Trigger an action that sends an email (e.g. register an exam for printing)

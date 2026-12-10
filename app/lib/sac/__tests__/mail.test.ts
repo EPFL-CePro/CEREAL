@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { sendTemplatedMail } from "@/app/lib/mail/send-templated-mail"
+import { sendTemplatedMail } from "@/app/lib/mail/send-template"
 import {
   type AbsenceTreatedEmail,
   sendAbsenceTreatedEmail,
 } from "@/app/lib/sac/mail"
 
-vi.mock("@/app/lib/mail/send-templated-mail", () => ({
+vi.mock("@/app/lib/mail/send-template", () => ({
   sendTemplatedMail: vi.fn(),
 }))
 

@@ -1,5 +1,5 @@
 import { type email_template } from "@/app/generated/prisma/client"
-import { type MailAccount } from "@/app/lib/mail/mail-accounts"
+import { type MailAccount } from "@/app/lib/mail/accounts"
 
 export type Placeholder = {
   token: string
@@ -20,7 +20,7 @@ export type TemplateContent = {
 export type TemplateDefinition = {
   section: TemplateSection
   name: string
-  // SMTP account the email is sent from (see mail-accounts.ts), "default" if omitted
+  // SMTP account the email is sent from (see accounts.ts), "default" if omitted
   account?: MailAccount
   placeholders: Placeholder[]
   defaults: TemplateContent

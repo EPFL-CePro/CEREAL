@@ -1,18 +1,18 @@
 import "server-only"
 
 import {
+  type MailAttachment,
+  type MailResult,
+  sendMail,
+} from "@/app/lib/mail/send"
+import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
   type TemplateContext,
   type TemplateDefinition,
   renderString,
   resolveTemplate,
-} from "@/app/lib/mail/email-templates"
-import {
-  type MailAttachment,
-  type MailResult,
-  sendMail,
-} from "@/app/lib/mail/send-mail"
+} from "@/app/lib/mail/templates"
 import { prisma } from "@/app/lib/prisma"
 
 // Sends the template customized by an admin if there is one, otherwise the default of the code.
