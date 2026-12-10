@@ -76,39 +76,44 @@ export async function subscribeExams(input: unknown): Promise<ActionResult> {
   }
 
   // Email: the exams are already saved, so a failure is only a warning
+  const emailWarning = {
+    success: true,
+    warning:
+      "Your exam has been registered, but the confirmation email could not be sent.",
+  } as const
+
+  let teacherEmails: string[]
   try {
-    const teacherEmails = await fetchCourseTeacherEmails(
+    teacherEmails = await fetchCourseTeacherEmails(
       courseCode,
       courseName,
       academicYear,
     )
-    // All the exams share the same service and service level
-    const [firstExam] = exams
-    await sendExamsSubscriptionConfirmationEmail({
-      courseCode,
-      academicYear,
-      teacherEmails,
-      contactEmail: contact.email,
-      registrantEmail: user.email ?? "",
-      service: firstExam.service?.description ?? "",
-      serviceLevel: firstExam.service_level?.name ?? "",
-      exams: exams.map((exam) => ({
-        examType: exam.exam_type?.name ?? "",
-        date: exam.exam_date,
-      })),
-      remark: data.remark || null,
-    })
   } catch (err) {
     console.error(
-      `[subscribeExams] Confirmation email failed for exams ${exams.map((exam) => exam.id).join(", ")}`,
+      `[subscribeExams] Teachers of ${courseCode} could not be fetched`,
       err,
     )
-    return {
-      success: true,
-      warning:
-        "Your exam has been registered, but the confirmation email could not be sent.",
-    }
+    return emailWarning
   }
+
+  // All the exams share the same service and service level
+  const [firstExam] = exams
+  const result = await sendExamsSubscriptionConfirmationEmail({
+    courseCode,
+    academicYear,
+    teacherEmails,
+    contactEmail: contact.email,
+    registrantEmail: user.email ?? "",
+    service: firstExam.service?.description ?? "",
+    serviceLevel: firstExam.service_level?.name ?? "",
+    exams: exams.map((exam) => ({
+      examType: exam.exam_type?.name ?? "",
+      date: exam.exam_date,
+    })),
+    remark: data.remark || null,
+  })
+  if (result.status !== "sent") return emailWarning
 
   return { success: true }
 }

@@ -68,6 +68,10 @@ beforeEach(() => {
   } as never)
   vi.mocked(createSubscribedExams).mockResolvedValue(createdExams)
   vi.mocked(fetchCourseTeacherEmails).mockResolvedValue(["teacher@epfl.ch"])
+  vi.mocked(sendExamsSubscriptionConfirmationEmail).mockResolvedValue({
+    status: "sent",
+    mail: { to: "", cc: "", subject: "", body: "" },
+  })
 })
 
 describe("subscribeExams", () => {
@@ -139,10 +143,10 @@ describe("subscribeExams", () => {
     expect(sendExamsSubscriptionConfirmationEmail).not.toHaveBeenCalled()
   })
 
-  it("returns a warning when the exams are saved but the email fails", async () => {
-    vi.mocked(sendExamsSubscriptionConfirmationEmail).mockRejectedValue(
-      new Error("SMTP down"),
-    )
+  it("returns a warning when the exams are saved but the email is not sent", async () => {
+    vi.mocked(sendExamsSubscriptionConfirmationEmail).mockResolvedValue({
+      status: "failed",
+    })
 
     const result = await subscribeExams(validInput)
 
