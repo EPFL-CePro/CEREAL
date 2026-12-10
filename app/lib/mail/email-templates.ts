@@ -229,8 +229,8 @@ Best
 CePro
 `,
       to: "{{registrant.email}}",
-      cc: "annonce-absence-examen@groupes.epfl.ch",
-      replyTo: "",
+      cc: "annonce-absence-examen@groupes.epfl.ch, ged-etu@epfl.ch",
+      replyTo: "services.etudiants@epfl.ch",
     },
   },
 
@@ -239,24 +239,47 @@ CePro
     name: "Absence not accepted by the SAC",
     placeholders: ABSENCE_TREATED_PLACEHOLDERS,
     defaults: {
-      subject: "Your absence has not been accepted",
+      subject: "Inscription à un examen différé non acceptée / Deferred Exam Registration Not Accepted",
       body: `
+Veuillez noter qu’il s’agit d’un message automatique/ Please note that this is an automated message.
+
+---English below---
+
+Bonjour,
+
+Nous vous informons que votre absence déclarée du {{dateFrom}} au {{dateTo}} n’a pas été acceptée par le Service académique.
+
+Par conséquent, les éventuelles inscriptions aux examens différés liées à cette absence n’ont pas non plus été acceptées.
+
+Pour plus d’informations, veuillez consulter la page suivante : https://go.epfl.ch/absence-examen-prope
+
+Pour toute question concernant votre situation ou la procédure relative aux examens différés, n’hésitez pas à contacter le Guichet de services aux étudiants à l’adresse services.etudiants@epfl.ch.
+
+Meilleures salutations,
+
+EPFL
+CePro/SAC-Etudes
+
+////////////////////
+
 Hello,
 
-Your absence from {{dateFrom}} to {{dateTo}} has not been accepted by the Registrar's office.
-Your registrations to deferred exams linked to this absence, if any, have therefore not been accepted either.
+We would like to inform you that your absence reported from {{dateFrom}} to {{dateTo}} has not been accepted by the Registrar's Office.
 
-More information available on https://go.epfl.ch/absence-examen-prope
+Consequently, any registration for deferred exam linked to this absence, if applicable, has also not been accepted.
 
-This is an automated email !
+More information is available at: https://go.epfl.ch/absence-examen-prope
 
-Best
+For any questions regarding your situation or the deferred examination procedure, please do not hesitate to contact the Student Services Desk at services.etudiants@epfl.ch.
 
-CePro
+Best regards,
+
+EPFL
+CePro/SAC-Etudes
 `,
       to: "{{student.email}}",
-      cc: "annonce-absence-examen@groupes.epfl.ch",
-      replyTo: "",
+      cc: "annonce-absence-examen@groupes.epfl.ch, ged-etu@epfl.ch",
+      replyTo: "services.etudiants@epfl.ch",
     },
   },
 
@@ -265,24 +288,53 @@ CePro
     name: "Absence accepted (no deferred exam registration)",
     placeholders: ABSENCE_TREATED_PLACEHOLDERS,
     defaults: {
-      subject: "Your absence has been accepted",
+      subject: "Justification d’absence accepté sans inscription aux examens différés / Justified absence accepted without registration for deferred Exam",
       body: `
+Veuillez noter qu’il s’agit d’un message automatique/ Please note that this is an automated message.
+
+---English below---
+
+Bonjour,
+
+Nous vous informons que votre absence déclarée du {{dateFrom}} au {{dateTo}} a été acceptée par le Service académique.
+
+Si vous souhaitez vous inscrire à un ou plusieurs examens différés en lien avec cette absence, vous pouvez effectuer votre inscription à l’adresse suivante :
+https://cereal.epfl.ch/diff-exam-subscribe
+
+Veuillez noter que les inscriptions aux examens différés sont soumises à des délais spécifiques. Toute inscription effectuée après le délai applicable ne pourra pas être prise en compte.
+
+Vous trouverez de plus amples informations sur la procédure à l’adresse suivante : https://go.epfl.ch/absence-examen-prope
+
+Pour toute question concernant votre situation ou la procédure relative aux examens différés, n’hésitez pas à contacter le Guichet de services aux étudiants à l’adresse services.etudiants@epfl.ch.
+
+Meilleures salutations,
+
+EPFL
+CePro/SAC-Etudes
+
+////////////////////
+
 Hello,
 
-Your absence from {{dateFrom}} to {{dateTo}} has been accepted by the Registrar's office.
+We would like to inform you that your absence reported from {{dateFrom}} to {{dateTo}} has been accepted by the Registrar's Office.
 
-If you also want to register to deferred exams, you can do it here: https://cereal.epfl.ch/diff-exam-subscribe
-Please note that registrations to deferred exams are subject to deadlines. More information available on https://go.epfl.ch/absence-examen-prope
+If you wish to register for one or more deferred examinations related to this absence, you may submit your registration via the following link:
+https://cereal.epfl.ch/diff-exam-subscribe
 
-This is an automated email !
+Please note that registrations for deferred examinations are subject to specific deadlines. Registrations submitted after the applicable deadline cannot be accepted.
 
-Best
+More information is available at: https://go.epfl.ch/absence-examen-prope
 
-CePro
+For any questions regarding your situation or the deferred examination procedure, please do not hesitate to contact the Student Services Desk at services.etudiants@epfl.ch.
+
+Best regards,
+
+EPFL
+CePro/SAC-Etudes
 `,
       to: "{{student.email}}",
-      cc: "annonce-absence-examen@groupes.epfl.ch",
-      replyTo: "",
+      cc: "annonce-absence-examen@groupes.epfl.ch, ged-etu@epfl.ch",
+      replyTo: "services.etudiants@epfl.ch",
     },
   },
 
@@ -297,26 +349,53 @@ CePro
       },
     ],
     defaults: {
-      subject: "Your absence and deferred exams have been accepted",
+      subject: "Inscription aux examens différés acceptée / Deferred Exam Registration Accepted",
       body: `
-Hello,
+Veuillez noter qu’il s’agit d’un message automatique/ Please note that this is an automated message.
 
-Your absence from {{dateFrom}} to {{dateTo}} has been accepted by the Registrar's office.
+---English below---
 
-Your registration to the following deferred exams has been accepted:
+Bonjour,
+
+Nous vous informons que votre absence déclarée du {{dateFrom}} au {{dateTo}} a été acceptée par le Service académique.
+
+Votre inscription aux examens différés suivants a également été acceptée :
 {{accepted_exams}}
 
-The official convocations to these exams will follow.
+Les convocations officielles à ces examens vous seront transmises ultérieurement.
 
-This is an automated email !
+Nous vous rappelons que l’inscription à un examen différé est ferme et définitive. Comme précisé sur la page: https://go.epfl.ch/absence-examen-prope, toute absence à un examen différé entraîne l’attribution de la mention « NA » (non acquis). 
 
-Best
+Si vous êtes dans l’impossibilité de vous présenter à un ou plusieurs examens différés pour des raisons de santé, nous vous invitons à transmettre un nouveau certificat médical couvrant l’ensemble des dates concernées. À noter qu’aucun second examen différé ne sera organisé.
 
-CePro
+Meilleures salutations,
+
+EPFL
+CePro/SAC-Etudes
+
+////////////////////
+
+Hello,
+
+We would like to inform you that your absence reported from {{dateFrom}} to {{dateTo}} has been accepted by the Registrar's Office.
+
+Your registration for the following deferred examination(s) has also been accepted:
+{{accepted_exams}}
+
+The official examination convocations will be sent to you in due course.
+
+Please note that registration for a deferred examination is final and binding. As stated on the page Deferred Examinations 2026–2027 for CMS, BA1 and BA2, any absence from a deferred examination will result in the grade "NA" (Not Acquired) being awarded.
+
+If you are unable to attend one or more deferred examinations for medical reasons, we kindly ask you to provide a new medical certificate covering all the examination dates concerned. Please note that no second deferred examination session will be organized.
+
+Best regards,
+
+EPFL
+CePro/SAC-Etudes
 `,
       to: "{{student.email}}",
-      cc: "annonce-absence-examen@groupes.epfl.ch",
-      replyTo: "",
+      cc: "annonce-absence-examen@groupes.epfl.ch, ged-etu@epfl.ch",
+      replyTo: "services.etudiants@epfl.ch",
     },
   },
 
@@ -325,24 +404,47 @@ CePro
     name: "Absence accepted, deferred exams not accepted",
     placeholders: ABSENCE_TREATED_PLACEHOLDERS,
     defaults: {
-      subject: "Your absence has been accepted",
+      subject: "Justification d’absence acceptée – Inscription aux examens différés non acceptée/ Justified Absence Accepted – Deferred Exam Registration Not Accepted",
       body: `
+Veuillez noter qu’il s’agit d’un message automatique/ Please note that this is an automated message.
+
+---English below---
+
+Bonjour,
+
+Nous vous informons que votre absence déclarée du {{dateFrom}} au {{dateTo}} a été acceptée par le Service académique.
+
+Toutefois, aucune de vos inscriptions aux examens différés liées à cette absence n’a été acceptée.
+
+Vous trouverez de plus amples informations sur la procédure à l’adresse suivante : https://go.epfl.ch/absence-examen-prope
+
+Pour toute question concernant votre situation ou la procédure relative aux examens différés, n’hésitez pas à contacter le Guichet de services aux étudiants à l’adresse services.etudiants@epfl.ch.
+
+Meilleures salutations,
+
+EPFL
+CePro/SAC-Etudes
+
+////////////////////
+
 Hello,
 
-Your absence from {{dateFrom}} to {{dateTo}} has been accepted by the Registrar's office.
-However, none of your registrations to deferred exams linked to this absence has been accepted.
+We would like to inform you that your absence reported from {{dateFrom}} to {{dateTo}} has been accepted by the Registrar's Office.
 
-More information available on https://go.epfl.ch/absence-examen-prope
+However, none of your registrations for deferred examinations related to this absence has been accepted.
 
-This is an automated email !
+More information on the procedure is available at: https://go.epfl.ch/absence-examen-prope
 
-Best
+For any questions regarding your situation or the deferred examination procedure, please do not hesitate to contact the Student Services Desk at services.etudiants@epfl.ch.
 
-CePro
+Best regards,
+
+EPFL
+CePro/SAC-Etudes
 `,
       to: "{{student.email}}",
-      cc: "annonce-absence-examen@groupes.epfl.ch",
-      replyTo: "",
+      cc: "annonce-absence-examen@groupes.epfl.ch, ged-etu@epfl.ch",
+      replyTo: "services.etudiants@epfl.ch",
     },
   },
 
