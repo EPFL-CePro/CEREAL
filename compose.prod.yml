@@ -50,12 +50,20 @@ services:
       file: compose.base.yml
       service: cereal-app
     image: *cereal-image
+    init: true
     # Apache reaches it through cereal-network, only exposed locally for debugging
     ports:
       - "127.0.0.1:3000:3000"
     environment:
       NODE_ENV: production
       CEREAL_ENV: "${CEREAL_ENV:?CEREAL_ENV must be set to prod or test}"
+    healthcheck:
+      test:
+        ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     volumes:
       - /mnt/CREP_PRINTING:/mnt/CREP_PRINTING:rw
       - /mnt/EXAM-DIFF/:/mnt/EXAM-DIFF:rw
