@@ -4,7 +4,6 @@ import {
   NO_STUDENT_MESSAGE,
   buildStudentsAttachment,
   buildStudentsCsv,
-  buildTeacherEmailContext,
   formatStudentsSummary,
   getStudentsCsvFilename,
 } from "@/app/lib/deferred-session/teacher-email-content"
@@ -120,28 +119,5 @@ describe("formatStudentsSummary", () => {
     expect(
       formatStudentsSummary([student(1, "Ada", "Lovelace", "not_accepted")]),
     ).toBe(NO_STUDENT_MESSAGE)
-  })
-})
-
-describe("buildTeacherEmailContext", () => {
-  it("fills every placeholder of the template", () => {
-    const context = buildTeacherEmailContext({
-      examCode: "CS-101",
-      examName: "Programming",
-      examDate: new Date("2026-07-06T00:00:00.000Z"),
-      slot: "afternoon",
-      teacherEmails: ["ada@epfl.ch", "alan@epfl.ch"],
-      registrations: [student(111111, "Ada", "Lovelace")],
-    })
-
-    expect(context).toEqual({
-      "teachers.email": "ada@epfl.ch, alan@epfl.ch",
-      examCode: "CS-101",
-      examName: "Programming",
-      examDate: "2026-07-06",
-      slot: "afternoon",
-      students:
-        "1 student is registered to this deferred exam: you will find the list in the attached CSV file.",
-    })
   })
 })

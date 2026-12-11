@@ -1,16 +1,12 @@
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { toCsv } from "@/app/lib/files/csv"
-import {
-  type MailAttachment,
-  type TemplateContext,
-} from "@/app/lib/mail/send-template"
-import { type DeferredExamSlot } from "@/types/deferredSession"
+import { type MailAttachment } from "@/app/lib/mail/send-template"
 import { type TrackedRegistration } from "@/types/deferredSessionTracking"
 
 export const NO_STUDENT_MESSAGE =
   "No student is registered to this deferred exam."
 
-type StudentRegistration = Pick<
+export type StudentRegistration = Pick<
   TrackedRegistration,
   "sac_status" | "sciper" | "first_name" | "last_name"
 >
@@ -73,23 +69,4 @@ export function formatStudentsSummary(
 
   const students = count === 1 ? "1 student is" : `${count} students are`
   return `${students} registered to this deferred exam: you will find the list in the attached CSV file.`
-}
-
-// Values of the placeholders of the "deferred_exam_teacher_list" email
-export function buildTeacherEmailContext(email: {
-  examCode: string
-  examName: string
-  examDate: Date
-  slot: DeferredExamSlot
-  teacherEmails: string[]
-  registrations: StudentRegistration[]
-}): TemplateContext {
-  return {
-    "teachers.email": email.teacherEmails.join(", "),
-    examCode: email.examCode,
-    examName: email.examName,
-    examDate: formatDateOnlyValue(email.examDate),
-    slot: email.slot,
-    students: formatStudentsSummary(email.registrations),
-  }
 }
