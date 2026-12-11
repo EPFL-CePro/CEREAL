@@ -37,7 +37,7 @@ export async function updateExamStatusById(
   try {
     exam = await getCrepExamById(id)
   } catch (error) {
-    console.error(`[updateExamStatusById] Exam ${id} could not be read`, error)
+    console.error("[updateExamStatusById] Exam %s could not be read", id, error)
   }
   if (!exam) return { emailFailed: true }
   const result = isReadyToPrint
