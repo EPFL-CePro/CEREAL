@@ -683,8 +683,11 @@ export default function AdminSettings() {
                           <span className="font-medium text-slate-900">
                             {template.name}
                             {template.isCustomized && (
-                              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-normal text-amber-800">
-                                Modified
+                              <span
+                                className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-normal text-amber-800"
+                                title='Differs from the default text. Use "Reset to default" to go back to it.'
+                              >
+                                Customized
                               </span>
                             )}
                           </span>
@@ -753,49 +756,85 @@ export default function AdminSettings() {
             </div>
 
             <div className="grid gap-4 overflow-y-auto p-6">
-              {templateFieldLabels.map((field) => (
-                <label
-                  className="grid gap-1 text-sm font-medium text-slate-700"
-                  key={field.key}
-                >
-                  {field.label}
-                  {field.multiline ? (
-                    <textarea
-                      className="min-h-64 rounded-md border border-slate-300 px-3 py-2 font-mono text-xs font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
-                      onChange={(event) =>
-                        setTemplateForm((prev) => ({
-                          ...prev,
-                          [field.key]: event.target.value,
-                        }))
-                      }
-                      onFocus={() => {
-                        activeFieldKey.current = field.key
-                      }}
-                      ref={(el) => {
-                        fieldRefs.current[field.key] = el
-                      }}
-                      value={templateForm[field.key]}
-                    />
-                  ) : (
-                    <input
-                      className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
-                      onChange={(event) =>
-                        setTemplateForm((prev) => ({
-                          ...prev,
-                          [field.key]: event.target.value,
-                        }))
-                      }
-                      onFocus={() => {
-                        activeFieldKey.current = field.key
-                      }}
-                      ref={(el) => {
-                        fieldRefs.current[field.key] = el
-                      }}
-                      value={templateForm[field.key]}
-                    />
-                  )}
-                </label>
-              ))}
+              {templateFieldLabels.map((field) => {
+                const defaultValue =
+                  EMAIL_TEMPLATES[editingTemplate.key].defaults[field.key]
+                // Compared with the form: follows what the admin types
+                const isFieldCustomized =
+                  templateForm[field.key] !== defaultValue
+
+                return (
+                  <div className="grid gap-1" key={field.key}>
+                    <label className="grid gap-1 text-sm font-medium text-slate-700">
+                      <span>
+                        {field.label}
+                        {isFieldCustomized && (
+                          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-normal text-amber-800">
+                            Customized
+                          </span>
+                        )}
+                      </span>
+                      {field.multiline ? (
+                        <textarea
+                          className="min-h-64 rounded-md border border-slate-300 px-3 py-2 font-mono text-xs font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                          onChange={(event) =>
+                            setTemplateForm((prev) => ({
+                              ...prev,
+                              [field.key]: event.target.value,
+                            }))
+                          }
+                          onFocus={() => {
+                            activeFieldKey.current = field.key
+                          }}
+                          ref={(el) => {
+                            fieldRefs.current[field.key] = el
+                          }}
+                          value={templateForm[field.key]}
+                        />
+                      ) : (
+                        <input
+                          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                          onChange={(event) =>
+                            setTemplateForm((prev) => ({
+                              ...prev,
+                              [field.key]: event.target.value,
+                            }))
+                          }
+                          onFocus={() => {
+                            activeFieldKey.current = field.key
+                          }}
+                          ref={(el) => {
+                            fieldRefs.current[field.key] = el
+                          }}
+                          value={templateForm[field.key]}
+                        />
+                      )}
+                    </label>
+                    {isFieldCustomized && (
+                      <details className="text-xs text-slate-600">
+                        <summary className="w-fit hover:cursor-pointer hover:text-red-600">
+                          Show default
+                        </summary>
+                        <pre className="mt-1 whitespace-pre-wrap rounded-md bg-slate-50 p-2 font-mono text-slate-700">
+                          {defaultValue || "(empty)"}
+                        </pre>
+                        <button
+                          className="mt-1 rounded-md border border-slate-300 px-2 py-1 font-medium text-slate-700 hover:cursor-pointer hover:bg-slate-50 transition ease-in-out"
+                          onClick={() =>
+                            setTemplateForm((prev) => ({
+                              ...prev,
+                              [field.key]: defaultValue,
+                            }))
+                          }
+                          type="button"
+                        >
+                          Use default
+                        </button>
+                      </details>
+                    )}
+                  </div>
+                )
+              })}
 
               <div className="rounded-md bg-slate-50 p-3">
                 <p className="mb-2 text-xs font-semibold text-slate-700">
