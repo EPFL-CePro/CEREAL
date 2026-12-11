@@ -1,29 +1,38 @@
 ARG NODE_VERSION
 
-# Shared: Node, system tools the app calls, pnpm
+# Shared: Node, system tools the app calls
 FROM node:${NODE_VERSION}-alpine AS base
 WORKDIR /app
 RUN apk add --no-cache unzip samba-client
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-    NEXT_TELEMETRY_DISABLED=1
-RUN npm install -g corepack && corepack enable
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# pnpm for dev and build only, kept out of prod
+# pnpm switches itself to the version pinned in the lockfile
+FROM base AS pnpm
+RUN npm install -g pnpm@12
 
 # Dev: source and node_modules come from compose volumes
-FROM base AS dev
+FROM pnpm AS dev
 RUN apk add --no-cache bash git curl procps
 EXPOSE 3000 9229
 
+# Deps: download every package listed in the lockfile (and the pinned pnpm)
+# into the store. Only reruns when pnpm-lock.yaml or pnpm-workspace.yaml change.
+FROM pnpm AS deps
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm fetch
+
 # Build: all dependencies (dev included) + source
-FROM base AS build
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+# --offline links packages from the store fetched above, no downloads
+FROM deps AS build
 COPY . .
+RUN pnpm install --offline --frozen-lockfile
 RUN pnpm generate && pnpm build && rm -rf .next/cache
 
 # Production dependencies only (prisma CLI included, for cereal-migrate)
-FROM base AS prod-deps
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile --prod
+FROM deps AS prod-deps
+COPY package.json ./
+RUN pnpm install --offline --frozen-lockfile --prod
 
 # Production image: only what's needed to run
 FROM base AS prod
