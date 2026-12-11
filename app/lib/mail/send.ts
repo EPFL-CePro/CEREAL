@@ -73,7 +73,7 @@ export async function sendMail({
     })
     return { status: "sent", mail: { to, cc, subject, body } }
   } catch (error) {
-    console.error(`[sendMail] "${subject}" to ${to} failed`, error)
+    console.error('[sendMail] "%s" to %s failed', subject, to, error)
     return { status: "failed" }
   }
 }

@@ -118,7 +118,8 @@ export async function treatAbsence(
     studentEmail = (await fetchPersonBySciper(String(absence.sciper)))?.email
   } catch (error) {
     console.error(
-      `[treatAbsence] Student of absence ${absenceId} not found`,
+      "[treatAbsence] Student of absence %s not found",
+      absenceId,
       error,
     )
   }

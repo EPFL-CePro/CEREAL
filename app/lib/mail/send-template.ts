@@ -32,7 +32,8 @@ export async function sendTemplatedMail(
     content = resolveTemplate(key, customizedTemplate)
   } catch (error) {
     console.error(
-      `[sendTemplatedMail] Template "${key}" could not be read`,
+      '[sendTemplatedMail] Template "%s" could not be read',
+      key,
       error,
     )
     return { status: "failed" }

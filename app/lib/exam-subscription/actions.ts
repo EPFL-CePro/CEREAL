@@ -91,7 +91,8 @@ export async function subscribeExams(input: unknown): Promise<ActionResult> {
     )
   } catch (err) {
     console.error(
-      `[subscribeExams] Teachers of ${courseCode} could not be fetched`,
+      "[subscribeExams] Teachers of %s could not be fetched",
+      courseCode,
       err,
     )
     return emailWarning
