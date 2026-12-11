@@ -5,7 +5,6 @@ import {
   requireUser,
 } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
-import { isDeferredExamRegistrationOpen } from "@/app/lib/dates/business-days"
 import { groupRegistrationsBySession } from "@/app/lib/deferred-session/group-registrations"
 import { getTeacherEmailsByExam } from "@/app/lib/deferred-session/teacher-email-queries"
 import { type ExamChanges, examChangesSchema } from "@/app/lib/exams/schema"
@@ -25,8 +24,7 @@ import { type Service } from "@/types/service"
 import { type ServiceLevel } from "@/types/serviceLevel"
 import { type Teacher } from "@/types/teacher"
 
-import type { Absence, NewAbsence } from "@/types/absence"
-import type { NewDiffExam } from "@/types/diffExam"
+import type { Absence } from "@/types/absence"
 
 // No permission check on purpose: reference data used by the teachers form too (every logged-in user).
 export async function getAllServices(): Promise<Service[]> {
@@ -214,46 +212,6 @@ export async function deleteExam(examId: string) {
   await prisma.exam.delete({ where: { id: Number(examId) } })
 }
 
-// No permission check on purpose: used by the deferred exams form (every logged-in user).
-export async function insertAbsence(absence: NewAbsence): Promise<number> {
-  await requireUser()
-  const created = await prisma.exam_student_absence.create({
-    data: {
-      sciper: absence.sciper,
-      first_name: absence.first_name,
-      last_name: absence.last_name,
-      certificate_date_from: absence.certificate_date_from,
-      certificate_date_to: absence.certificate_date_to,
-      certificate_file_name: absence.certificate_file_name,
-      comment: absence.comment,
-    },
-  })
-  return created.id
-}
-
-// No permission check on purpose: used by the deferred exams form (every logged-in user).
-export async function insertDiffExamSubscription(
-  diffExam: NewDiffExam,
-): Promise<number> {
-  await requireUser()
-  if (!isDeferredExamRegistrationOpen(diffExam.exam_date)) {
-    throw new Error("Deferred exam registration is closed for this exam")
-  }
-
-  const created = await prisma.deferred_exam_registration.create({
-    data: {
-      exam_student_absence_id: diffExam.exam_student_absence_id,
-      exam_code: diffExam.exam_code,
-      exam_name: diffExam.exam_name,
-      exam_date: diffExam.exam_date,
-      exam_start_time: diffExam.exam_start_time,
-      exam_end_time: diffExam.exam_end_time,
-      isa_has_grade: diffExam.isa_has_grade,
-    },
-  })
-  return created.id
-}
-
 export async function getAllAbsences(): Promise<Absence[]> {
   await requirePermission(Permission.SAC)
   const rows = await prisma.exam_student_absence.findMany({
@@ -268,18 +226,6 @@ export async function getAllAbsences(): Promise<Absence[]> {
       deferred_exam_registrations: deferredExamRegistrations,
     }),
   ) as unknown as Absence[]
-}
-
-// Only returns the absence if it belongs to the logged-in user
-export async function getAbsenceByUser(absenceId: number) {
-  await requireUser()
-  const user = await requireUser()
-  if (!Number.isInteger(absenceId) || !user.sciper) return null
-
-  return await prisma.exam_student_absence.findFirst({
-    where: { id: absenceId, sciper: Number(user.sciper) },
-    include: { deferred_exam_registration: { orderBy: { id: "asc" } } },
-  })
 }
 
 export async function getAbsenceCertificateFileNameById(

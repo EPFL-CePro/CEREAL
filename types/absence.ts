@@ -14,8 +14,3 @@ export type Absence = {
   created_at: Date
   deferred_exam_registrations: DiffExam[]
 }
-
-export type NewAbsence = Omit<
-  Absence,
-  "id" | "created_at" | "deferred_exam_registrations" | "sac_status"
->

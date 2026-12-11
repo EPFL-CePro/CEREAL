@@ -3,7 +3,6 @@
 import React from "react"
 
 import { DocumentTextIcon, TrashIcon } from "@heroicons/react/24/outline"
-import { type User } from "next-auth"
 import {
   Controller,
   useForm,
@@ -18,22 +17,12 @@ import FileDropzone from "@/app/components/forms/FileDropZone"
 import FormSection from "@/app/components/forms/FormSection"
 import { RedAsterisk } from "@/app/components/forms/RedAsterisk"
 import Callout from "@/app/components/ui/Callout"
-import { insertAbsence, insertDiffExamSubscription } from "@/app/lib/database"
 import { isDeferredExamRegistrationOpen } from "@/app/lib/dates/business-days"
-import { sendAbsenceConfirmationEmail } from "@/app/lib/diff-exam-subscribe/mail"
+import { submitAbsence } from "@/app/lib/diff-exam-subscribe/actions"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
 import { type BoFileForUser } from "@/types/boFile"
 import { type DiffExamFormInputs } from "@/types/diffExamForm"
-
-interface DiffExamFormProps {
-  user: AppUser
-}
-
-interface AppUser extends User {
-  isAdmin?: boolean
-  sciper: string
-}
 
 function getStartOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
@@ -48,7 +37,7 @@ function parseDateInputValue(value: string) {
   return new Date(year, month - 1, day)
 }
 
-export default function DiffExamForm({ user }: DiffExamFormProps) {
+export default function DiffExamForm() {
   const [boFileForUser, setBoFileForUser] = React.useState<
     BoFileForUser[] | null
   >(null)
@@ -157,34 +146,32 @@ export default function DiffExamForm({ user }: DiffExamFormProps) {
       }
       const { fileName } = (await res.json()) as { fileName: string }
 
-      const absenceId = await insertAbsence({
-        sciper: Number(user.sciper),
-        first_name: user.first_name || "",
-        last_name: user.last_name || "",
-        certificate_date_from: new Date(data.startingAbsenceDate),
-        certificate_date_to: new Date(data.endingAbsenceDate),
-        certificate_file_name: fileName,
+      // The identity of the student is taken from the session by the server
+      const result = await submitAbsence({
+        dateFrom: new Date(data.startingAbsenceDate),
+        dateTo: new Date(data.endingAbsenceDate),
+        certificateFileName: fileName,
         comment: data.comment,
+        exams: data.diffExams.map((exam) => ({
+          examCode: exam["codification matière (indépendant du plan)"],
+          examName: exam["matière (libellé fr)"],
+          examDate: new Date(exam["date séance"]),
+          startTime: exam["heure séance"] || null,
+          endTime: exam["heure fin séance"] || null,
+        })),
       })
-      for (let index = 0; index < data.diffExams.length; index++) {
-        const exam = data.diffExams[index]
-        await insertDiffExamSubscription({
-          exam_student_absence_id: absenceId,
-          exam_code: exam["codification matière (indépendant du plan)"],
-          exam_name: exam["matière (libellé fr)"],
-          exam_date: new Date(exam["date séance"]),
-          exam_start_time: exam["heure séance"] || null,
-          exam_end_time: exam["heure fin séance"] || null,
-          isa_has_grade: false,
+      if (!result.success) {
+        showError("Submission Error", result.error)
+        return
+      }
+      if (result.warning) {
+        toast.warning("Absence submitted", { description: result.warning })
+      } else {
+        toast.success("Success", {
+          description:
+            "Your absence has been successfully submitted. An email has been sent to you.",
         })
       }
-
-      await sendAbsenceConfirmationEmail(absenceId)
-
-      toast.success("Success", {
-        description:
-          "Your absence has been successfully submitted. An email should have been sent to you.",
-      })
       reset()
       setIsSubscribeToDiffChecked(false)
     } catch (err) {
