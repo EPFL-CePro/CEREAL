@@ -8,17 +8,17 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # pnpm for dev and build only, kept out of prod
 # pnpm switches itself to the version pinned in the lockfile
-FROM base AS pnpm
+FROM base AS pnpm-base
 RUN npm install -g pnpm@12
 
 # Dev: source and node_modules come from compose volumes
-FROM pnpm AS dev
+FROM pnpm-base AS dev
 RUN apk add --no-cache bash git curl procps
 EXPOSE 3000 9229
 
 # Deps: download every package listed in the lockfile (and the pinned pnpm)
 # into the store. Only reruns when pnpm-lock.yaml or pnpm-workspace.yaml change.
-FROM pnpm AS deps
+FROM pnpm-base AS deps
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
 
@@ -32,7 +32,8 @@ RUN pnpm generate && pnpm build && rm -rf .next/cache
 # Production dependencies only (prisma CLI included, for cereal-migrate)
 FROM deps AS prod-deps
 COPY package.json ./
-RUN pnpm install --offline --frozen-lockfile --prod
+# prune: pnpm fetch put every package (dev included) in node_modules/.pnpm
+RUN pnpm install --offline --frozen-lockfile --prod && pnpm prune --prod --offline
 
 # Production image: only what's needed to run
 FROM base AS prod
