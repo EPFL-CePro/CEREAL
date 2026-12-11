@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="./public/CEREAL.png" width="400" alt="CEREAL's logo">
+    <img src="./public/cereal.svg" width="400" alt="CEREAL's logo">
 </p>
 <hr>
 

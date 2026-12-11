@@ -36,7 +36,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${jetBrainsMono.variable} antialiased`}
+        className={`${geistSans.variable} ${jetBrainsMono.variable} flex min-h-dvh flex-col antialiased`}
       >
         <Toaster position="top-center" richColors />
         <ImpersonationBanner />

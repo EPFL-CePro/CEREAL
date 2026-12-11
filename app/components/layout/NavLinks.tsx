@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { ChevronDownIcon } from "@heroicons/react/16/solid"
+import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline"
 
 import { navIcons } from "@/app/lib/navigation/nav-icons"
 
@@ -20,7 +21,8 @@ interface NavLinksProps {
 export function NavLinks({ groups }: NavLinksProps) {
   const pathname = usePathname()
   const [openGroup, setOpenGroup] = useState<string | null>(null)
-  const navRef = useRef<HTMLUListElement>(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const navRef = useRef<HTMLDivElement>(null)
 
   // Several links can match as prefixes. only the longest one is the active page.
   const activeUrl = groups
@@ -33,18 +35,24 @@ export function NavLinks({ groups }: NavLinksProps) {
   if (previousPathname !== pathname) {
     setPreviousPathname(pathname)
     setOpenGroup(null)
+    setMobileOpen(false)
   }
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (!navRef.current?.contains(e.target as Node)) setOpenGroup(null)
+    const close = () => {
+      setOpenGroup(null)
+      setMobileOpen(false)
+    }
+    const onClick = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) close()
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenGroup(null)
+      if (e.key === "Escape") close()
     }
-    document.addEventListener("mousedown", onClick)
+    // pointerdown also fires on touch, mousedown doesn't always on mobile
+    document.addEventListener("pointerdown", onClick)
     document.addEventListener("keydown", onKey)
     return () => {
-      document.removeEventListener("mousedown", onClick)
+      document.removeEventListener("pointerdown", onClick)
       document.removeEventListener("keydown", onKey)
     }
   }, [])
@@ -65,44 +73,62 @@ export function NavLinks({ groups }: NavLinksProps) {
   }
 
   return (
-    <ul
-      ref={navRef}
-      className="flex flex-wrap items-center justify-center gap-2"
-    >
-      {groups.map((group) => {
-        if (group.links.length === 1) {
-          return (
-            <li key={group.label}>{renderLink(group.links[0], group.label)}</li>
-          )
-        }
+    <div ref={navRef}>
+      <button
+        type="button"
+        aria-label="Menu"
+        aria-expanded={mobileOpen}
+        aria-controls="main-nav-links"
+        onClick={() => setMobileOpen(!mobileOpen)}
+        className="cursor-pointer rounded-xl p-1.5 hover:bg-(--background-secondary) lg:hidden"
+      >
+        {mobileOpen ? (
+          <XMarkIcon className="size-6" aria-hidden="true" />
+        ) : (
+          <Bars3Icon className="size-6" aria-hidden="true" />
+        )}
+      </button>
+      <ul
+        id="main-nav-links"
+        className={`${mobileOpen ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b border-gray-200 bg-white p-4 shadow-md lg:static lg:flex lg:flex-row lg:flex-wrap lg:items-center lg:justify-center lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+      >
+        {groups.map((group) => {
+          if (group.links.length === 1) {
+            return (
+              <li key={group.label}>
+                {renderLink(group.links[0], group.label)}
+              </li>
+            )
+          }
 
-        const isOpen = openGroup === group.label
-        const hasActive = group.links.some((link) => link.url === activeUrl)
-        return (
-          <li key={group.label} className="relative">
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              aria-haspopup="true"
-              onClick={() => setOpenGroup(isOpen ? null : group.label)}
-              className={`${linkClass(false)} cursor-pointer ${hasActive ? "bg-(--background-secondary)" : ""}`}
-            >
-              {group.label}
-              <ChevronDownIcon
-                className={`size-4 shrink-0 ${isOpen ? "rotate-180" : ""}`}
-                aria-hidden="true"
-              />
-            </button>
-            {isOpen && (
-              <ul className="absolute left-0 top-full z-50 mt-1 flex min-w-56 flex-col gap-1 rounded-xl border border-gray-200 bg-white p-2 shadow-md">
-                {group.links.map((link) => (
-                  <li key={link.url}>{renderLink(link)}</li>
-                ))}
-              </ul>
-            )}
-          </li>
-        )
-      })}
-    </ul>
+          const isOpen = openGroup === group.label
+          const hasActive = group.links.some((link) => link.url === activeUrl)
+          return (
+            <li key={group.label} className="relative">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-haspopup="true"
+                onClick={() => setOpenGroup(isOpen ? null : group.label)}
+                className={`${linkClass(false)} cursor-pointer ${hasActive ? "bg-(--background-secondary)" : ""}`}
+              >
+                {group.label}
+                <ChevronDownIcon
+                  className={`size-4 shrink-0 ${isOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {isOpen && (
+                <ul className="mt-1 flex flex-col gap-1 pl-4 lg:absolute lg:left-0 lg:top-full lg:z-50 lg:min-w-56 lg:rounded-xl lg:border lg:border-gray-200 lg:bg-white lg:p-2 lg:shadow-md">
+                  {group.links.map((link) => (
+                    <li key={link.url}>{renderLink(link)}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
