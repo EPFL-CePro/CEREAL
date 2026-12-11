@@ -232,7 +232,7 @@ export default function DiffExamForm() {
 
   return (
     /* "handleSubmit" will validate your inputs before invoking "onSubmit" */
-    <div className="flex flex-col items-center m-4">
+    <div className="flex flex-col items-center m-4 sm:m-24">
       <form
         className="flex flex-col gap-4 w-full max-w-3xl"
         onSubmit={handleSubmit(onSubmit)}
