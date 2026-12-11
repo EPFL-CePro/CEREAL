@@ -58,7 +58,7 @@ function Cell({ column }: { column: SkeletonColumn }) {
 export default function Loading() {
   return (
     <div
-      className="min-h-screen px-4 py-8 md:px-8 md:py-10 lg:px-14"
+      className="px-4 py-8 md:px-8 md:py-10 lg:px-14"
       role="status"
       aria-label="Loading exams"
     >

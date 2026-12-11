@@ -281,7 +281,7 @@ export default function ExamsTable({
   }, [columnVisibility, isColumnVisibilityLoaded, table])
 
   return (
-    <div className="min-h-screen px-4 py-8 md:px-8 md:py-10 lg:px-14">
+    <div className="px-4 py-8 md:px-8 md:py-10 lg:px-14">
       <div className="mx-auto">
         <ExamsToolbar
           table={table}
