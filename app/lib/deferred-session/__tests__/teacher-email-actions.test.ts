@@ -29,7 +29,7 @@ vi.mock("@/app/lib/mail/send-template", async () => ({
   // Real behaviour: the tests stub MAIL_ENABLED
   isMailEnabled: (
     await vi.importActual<{ isMailEnabled: () => boolean }>(
-      "@/app/lib/mail/send",
+      "@/app/lib/mail/send-template",
     )
   ).isMailEnabled,
 }))

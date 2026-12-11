@@ -3,17 +3,15 @@
 import { requirePermission } from "@/app/lib/auth/require-permission"
 import { Permission } from "@/app/lib/auth/route-access"
 import { getActiveDeferredSessionTracking } from "@/app/lib/database"
-import {
-  buildStudentsAttachment,
-  buildTeacherEmailContext,
-} from "@/app/lib/deferred-session/teacher-email-content"
+import { sendTeacherListEmail } from "@/app/lib/deferred-session/mail"
+import { buildStudentsAttachment } from "@/app/lib/deferred-session/teacher-email-content"
 import {
   TEACHER_EMAIL_BLOCK_MESSAGES,
   getTeacherEmailEligibility,
 } from "@/app/lib/deferred-session/teacher-email-eligibility"
 import { saveTeacherEmail } from "@/app/lib/deferred-session/teacher-email-queries"
 import { fetchMultiplePersonsBySciper } from "@/app/lib/epfl/epfl-api"
-import { isMailEnabled, sendTemplatedMail } from "@/app/lib/mail/send-template"
+import { isMailEnabled } from "@/app/lib/mail/send-template"
 import { type ActionResult } from "@/types/actionResult"
 import { type Teacher } from "@/types/teacher"
 
@@ -110,18 +108,15 @@ export async function sendDeferredExamTeacherEmail(
     exam.registrations,
   )
 
-  const result = await sendTemplatedMail(
-    "deferred_exam_teacher_list",
-    buildTeacherEmailContext({
-      examCode: exam.exam_code,
-      examName: exam.exam_name,
-      examDate: day.date,
-      slot: exam.slot,
-      teacherEmails,
-      registrations: exam.registrations,
-    }),
-    attachment ? [attachment] : [],
-  )
+  const result = await sendTeacherListEmail({
+    examCode: exam.exam_code,
+    examName: exam.exam_name,
+    examDate: day.date,
+    slot: exam.slot,
+    teacherEmails,
+    registrations: exam.registrations,
+    attachment,
+  })
   if (result.status === "disabled") {
     return { success: false, error: MAIL_DISABLED_ERROR }
   }
