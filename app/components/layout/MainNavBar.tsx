@@ -23,13 +23,12 @@ export async function MainNavBar() {
   return (
     <nav
       aria-label="Main navigation"
-      className="relative z-50 grid w-full grid-cols-[1fr_auto_1fr] items-center border-b border-gray-200 px-6 sm:px-12 py-2"
+      className="relative z-50 flex w-full items-center justify-between border-b border-gray-200 px-6 sm:px-12 py-2 lg:grid lg:grid-cols-[1fr_auto_1fr]"
     >
       <div className="justify-self-start">
         <EnvBanner />
       </div>
       <NavLinks groups={groups} />
-      <div /> 
     </nav>
   )
 }
