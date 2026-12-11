@@ -48,7 +48,7 @@ The caller saves its data first, then sends the email. When the status is not `s
 ## Templates
 
 - **Default content:** in `EMAIL_TEMPLATES` (`templates.ts`). To add an email, add a key there with its `section`, `name`, `placeholders` and `defaults`, and its `account` if it is not `default`.
-- **Customized content:** the `email_template` table only holds the templates customized by an admin (a `null` field falls back to the default). "Reset to default" deletes the row. There is no sync between the code and the DB.
+- **Customized content:** the `email_template` table only holds the templates an admin made different from the default (a `null` field falls back to the default). Saving content identical to the default, or "Reset to default", deletes the row. There is no sync between the code and the DB.
 - **Placeholders:** `{{token}}` in the subject, body, to, cc and reply-to. An unknown or empty token becomes an empty string.
 
 ## Configuration

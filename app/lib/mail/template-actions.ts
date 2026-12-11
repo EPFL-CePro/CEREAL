@@ -18,7 +18,14 @@ export type EmailTemplateSettings = {
   section: TemplateSection
   name: string
   content: TemplateContent
-  isCustomized: boolean // the admin's changes are saved in the DB
+  isCustomized: boolean // the content differs from the default of the code
+}
+
+function isSameAsDefault(key: EmailTemplateKey, content: TemplateContent) {
+  const defaults = EMAIL_TEMPLATES[key].defaults
+  return (Object.keys(defaults) as (keyof TemplateContent)[]).every(
+    (field) => content[field] === defaults[field],
+  )
 }
 
 // Templates of the code, with the admin's changes
@@ -30,18 +37,19 @@ export async function getAllEmailTemplates(): Promise<EmailTemplateSettings[]> {
   )
 
   return (Object.keys(EMAIL_TEMPLATES) as EmailTemplateKey[]).map((key) => {
-    const customizedTemplate = customizedByKey.get(key) ?? null
+    const content = resolveTemplate(key, customizedByKey.get(key) ?? null)
     return {
       key,
       section: EMAIL_TEMPLATES[key].section,
       name: EMAIL_TEMPLATES[key].name,
-      content: resolveTemplate(key, customizedTemplate),
-      isCustomized: customizedTemplate !== null,
+      content,
+      isCustomized: !isSameAsDefault(key, content),
     }
   })
 }
 
-// Saves the admin's changes (the row is created on the first change), with the section and name of the code
+/* Saves the admin's changes, with the section and name of the code. Content
+identical to the default deletes the row: the DB only keeps real changes. */
 export async function updateEmailTemplate(
   templateKey: string,
   content: TemplateContent,
@@ -50,7 +58,13 @@ export async function updateEmailTemplate(
   if (!Object.hasOwn(EMAIL_TEMPLATES, templateKey)) {
     throw new Error("Unknown email template")
   }
-  const definition = EMAIL_TEMPLATES[templateKey as EmailTemplateKey]
+  const key = templateKey as EmailTemplateKey
+  if (isSameAsDefault(key, content)) {
+    await resetEmailTemplate(key)
+    return
+  }
+
+  const definition = EMAIL_TEMPLATES[key]
   const data = {
     section: definition.section,
     name: definition.name,
