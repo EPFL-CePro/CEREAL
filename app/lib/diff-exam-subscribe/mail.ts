@@ -1,26 +1,33 @@
-"use server"
+import "server-only"
 
-import { requireUser } from "@/app/lib/auth/require-permission"
-import { getAbsenceByUser } from "@/app/lib/database"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import { sendTemplatedMail } from "@/app/lib/mail/send-template"
+import {
+  type MailResult,
+  sendTemplatedMail,
+} from "@/app/lib/mail/send-template"
 
-export async function sendAbsenceConfirmationEmail(absenceId: number) {
-  const user = await requireUser()
-  const absence = await getAbsenceByUser(absenceId)
+// DTO: everything the email needs, already resolved
+export type AbsenceConfirmationEmail = {
+  registrantEmail: string
+  dateFrom: Date
+  dateTo: Date
+  exams: { examCode: string; examName: string }[]
+  remark: string
+}
 
-  if (!user.email || !absence) return
-
-  await sendTemplatedMail("absence_confirmation", {
-    dateFrom: formatDateOnlyValue(absence.certificate_date_from),
-    dateTo: formatDateOnlyValue(absence.certificate_date_to),
+export async function sendAbsenceConfirmationEmail(
+  email: AbsenceConfirmationEmail,
+): Promise<MailResult> {
+  return sendTemplatedMail("absence_confirmation", {
+    dateFrom: formatDateOnlyValue(email.dateFrom),
+    dateTo: formatDateOnlyValue(email.dateTo),
     diff_exams:
-      absence.deferred_exam_registration.length > 0
-        ? absence.deferred_exam_registration
-            .map((exam) => `${exam.exam_code} - ${exam.exam_name}`)
+      email.exams.length > 0
+        ? email.exams
+            .map((exam) => `${exam.examCode} - ${exam.examName}`)
             .join(", ")
         : "None",
-    "registrant.email": user.email,
-    remark: absence.comment ?? "",
+    "registrant.email": email.registrantEmail,
+    remark: email.remark,
   })
 }

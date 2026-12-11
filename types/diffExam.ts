@@ -12,5 +12,3 @@ export type DiffExam = {
   sac_status: SacStatus
   sac_remark: string
 }
-
-export type NewDiffExam = Omit<DiffExam, "id" | "sac_status" | "sac_remark">
