@@ -1,3 +1,4 @@
+import EnvBanner from "@/app/components/ui/EnvBanner"
 import { adminNavGroups } from "@/app/lib/navigation/admin-navigation"
 import { filterNavGroups, type NavGroup } from "@/app/lib/navigation/navigation"
 import { auth } from "@/auth"
@@ -22,9 +23,13 @@ export async function MainNavBar() {
   return (
     <nav
       aria-label="Main navigation"
-      className="relative z-50 w-full border-b border-gray-200 px-6 sm:px-12 py-2"
+      className="relative z-50 grid w-full grid-cols-[1fr_auto_1fr] items-center border-b border-gray-200 px-6 sm:px-12 py-2"
     >
+      <div className="justify-self-start">
+        <EnvBanner />
+      </div>
       <NavLinks groups={groups} />
+      <div /> 
     </nav>
   )
 }

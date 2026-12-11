@@ -4,6 +4,7 @@ import Link from "next/link"
 import { auth } from "@/auth"
 
 import { Footer } from "./components/layout/Footer"
+import CerealLogo from "@/app/components/ui/CerealLogo"
 
 export const metadata = {
   title: "CEREAL",
@@ -58,15 +59,7 @@ export default async function Home() {
               <h1 className="text-4xl font-semibold tracking-normal sm:text-5xl">
                 Welcome to
               </h1>
-              <Image
-                src="/CEREAL.png"
-                alt="CEREAL"
-                width={1564}
-                height={273}
-                priority
-                unoptimized
-                className="h-10 w-auto shrink-0 sm:h-12"
-              />
+              <CerealLogo priority className="h-10 w-auto shrink-0 sm:h-12" />
             </div>
             <div className="max-w-3xl space-y-4 text-base leading-7 text-slate-600 sm:text-lg">
               <p>
