@@ -1,12 +1,13 @@
-import Image from "next/image"
 import Link from "next/link"
 
+import { type Metadata } from "next"
+
+import CerealLogo from "@/app/components/ui/CerealLogo"
 import { auth } from "@/auth"
 
 import { Footer } from "./components/layout/Footer"
-import CerealLogo from "@/app/components/ui/CerealLogo"
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "CEREAL",
 }
 
@@ -37,7 +38,7 @@ function LinkHref({
         </span>
         <span
           aria-hidden="true"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-grey-100 transition duration-200 group-hover:translate-x-0.5 group-hover:bg-red-600 group-hover:text-white border-1 border-gray-400 group-hover:border-none"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-grey-100 transition duration-200 group-hover:translate-x-0.5 group-hover:bg-red-600 group-hover:text-white border border-gray-400 group-hover:border-none"
         >
           &rarr;
         </span>
