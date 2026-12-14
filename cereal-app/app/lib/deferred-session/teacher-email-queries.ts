@@ -7,7 +7,7 @@ import { type TeacherEmailSent } from "@/types/deferredSessionTracking"
 export async function getTeacherEmailsByExam(
   examIds: number[],
 ): Promise<Map<number, TeacherEmailSent>> {
-  const rows = await prisma.deferred_exam_teacher_email.findMany({
+  const rows = await prisma.sent_email.findMany({
     where: { deferred_session_exam_id: { in: examIds } },
     select: {
       deferred_session_exam_id: true,
@@ -42,7 +42,7 @@ export type SentTeacherEmail = {
 }
 
 export async function saveTeacherEmail(email: SentTeacherEmail) {
-  await prisma.deferred_exam_teacher_email.create({
+  await prisma.sent_email.create({
     data: {
       deferred_session_exam_id: email.examId,
       sent_by: email.sentBy,

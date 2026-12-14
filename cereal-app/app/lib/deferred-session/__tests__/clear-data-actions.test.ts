@@ -12,7 +12,7 @@ vi.mock("@/app/lib/auth/require-permission", () => ({
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     $transaction: vi.fn(),
-    deferred_exam_teacher_email: { deleteMany: vi.fn() },
+    sent_email: { deleteMany: vi.fn() },
     deferred_exam_registration: { deleteMany: vi.fn() },
     exam_student_absence: { deleteMany: vi.fn() },
   },
@@ -28,9 +28,7 @@ beforeEach(() => {
     sciper: "123456",
   } as Awaited<ReturnType<typeof requirePermission>>)
   // Each deleteMany returns a marker: the order given to the transaction can be checked
-  vi.mocked(prisma.deferred_exam_teacher_email.deleteMany).mockReturnValue(
-    "emails" as never,
-  )
+  vi.mocked(prisma.sent_email.deleteMany).mockReturnValue("emails" as never)
   vi.mocked(prisma.deferred_exam_registration.deleteMany).mockReturnValue(
     "registrations" as never,
   )
@@ -57,7 +55,7 @@ describe("clearDeferredExamsData", () => {
       "absences",
     ])
     // No filter: every row is deleted
-    expect(prisma.deferred_exam_teacher_email.deleteMany).toHaveBeenCalledWith()
+    expect(prisma.sent_email.deleteMany).toHaveBeenCalledWith()
     expect(prisma.deferred_exam_registration.deleteMany).toHaveBeenCalledWith()
     expect(prisma.exam_student_absence.deleteMany).toHaveBeenCalledWith()
     expect(result).toEqual({
