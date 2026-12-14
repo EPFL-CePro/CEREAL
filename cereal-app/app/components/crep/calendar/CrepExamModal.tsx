@@ -10,7 +10,7 @@ import {
   type EventApi,
   type EventInput,
   type EventSourceInput,
-} from "@fullcalendar/core/index.js"
+} from "@fullcalendar/react"
 import { XMarkIcon } from "@heroicons/react/24/outline"
 import { type User } from "next-auth"
 import { toast } from "sonner"

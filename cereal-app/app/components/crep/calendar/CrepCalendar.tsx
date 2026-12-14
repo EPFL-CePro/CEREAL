@@ -3,19 +3,26 @@ import { useEffect, useRef, useState, useMemo, type Dispatch } from "react"
 
 import { useSearchParams } from "next/navigation"
 
-import {
-  type EventDropArg,
+import FullCalendar, {
+  type CalendarRef,
+  type EventApi,
+  type EventDropInfo,
   type EventInput,
   type EventSourceInput,
-  type EventApi,
-} from "@fullcalendar/core/index.js"
-import dayGridPlugin from "@fullcalendar/daygrid"
-import interactionPlugin from "@fullcalendar/interaction" // handles event clicks
-import listPlugin from "@fullcalendar/list"
-import FullCalendar from "@fullcalendar/react"
-import timeGridPlugin from "@fullcalendar/timegrid"
+  joinClassNames,
+} from "@fullcalendar/react"
+import dayGridPlugin from "@fullcalendar/react/daygrid"
+import interactionPlugin from "@fullcalendar/react/interaction" // handles event clicks
+import listPlugin from "@fullcalendar/react/list"
+import classicTheme from "@fullcalendar/react/themes/classic"
+import timeGridPlugin from "@fullcalendar/react/timegrid"
 import { type User } from "next-auth"
 import { Toaster } from "sonner"
+
+// Since v7 no CSS is bundled: skeleton first, then the theme and its palette
+import "@fullcalendar/react/skeleton.css"
+import "@fullcalendar/react/themes/classic/theme.css"
+import "@fullcalendar/react/themes/classic/palette.css"
 
 import {
   getAllCrepExams,
@@ -43,6 +50,9 @@ interface CalendarProps {
 interface AppUser extends User {
   isAdmin?: boolean
 }
+
+// Same breakpoint as the small screen styles of the calendar (Tailwind's md)
+const SMALL_SCREEN_QUERY = "(max-width: 48rem)"
 
 function getEndDateOfPrinting(
   printDate: Date,
@@ -72,7 +82,7 @@ export default function Calendar({ user }: CalendarProps) {
   const hasOpenedExamFromQueryRef = useRef(false)
 
   const [exams, setExams] = useState<EventSourceInput | undefined>()
-  const calRef = useRef<FullCalendar | null>(null)
+  const calRef = useRef<CalendarRef | null>(null)
 
   const [filters, setFilters] = useState<{ label: string; value: string }[]>([])
   const availableStatus = useMemo(
@@ -107,8 +117,7 @@ export default function Calendar({ user }: CalendarProps) {
           // FullCalendar gives back the id of an event as a string
           id: String(e.id),
           status: e.status,
-          backgroundColor: eventColor,
-          borderColor: eventColor,
+          color: eventColor,
           remark: e.remark,
           reproRemark: e.repro_remark,
           financialCenter: e.financial_center,
@@ -135,7 +144,7 @@ export default function Calendar({ user }: CalendarProps) {
     return copy
   }
 
-  const handleEventDrop = async (arg: EventDropArg) => {
+  const handleEventDrop = async (arg: EventDropInfo) => {
     const id = arg.event.id
     const startDate = arg.event.start
     const formattedStartDate = arg.event.startStr
@@ -260,6 +269,23 @@ export default function Calendar({ user }: CalendarProps) {
 
     return targetDate
   }, [dayParam])
+
+  // On phones the 7 columns of the week grid are too narrow: show the list of the week instead.
+  // Done after mounting (the server can't know the screen size); also when the screen gets narrower.
+  useEffect(() => {
+    const smallScreen = window.matchMedia(SMALL_SCREEN_QUERY)
+    const showListOnSmallScreen = () => {
+      const api = calRef.current?.getApi()
+      if (smallScreen.matches && api?.view.type === "timeGridWeek") {
+        api.changeView("listWeek")
+      }
+    }
+    showListOnSmallScreen()
+    smallScreen.addEventListener("change", showListOnSmallScreen)
+    return () =>
+      smallScreen.removeEventListener("change", showListOnSmallScreen)
+    // The calendar is remounted when targetDayDate changes (its key): its view is reset
+  }, [targetDayDate])
 
   function openExamModal(calendarEvent: EventApi, examsList: EventInput[]) {
     const clickedExam = examsList.find(
@@ -413,11 +439,9 @@ export default function Calendar({ user }: CalendarProps) {
 
   return (
     <div className="flex flex-col gap-4 justify-between">
-      <div className=" w-full flex flex-row justify-between gap-4 flex-wrap md:flex-nowrap">
-        <div className="flex flex-grow-8 flex-row">
-          <div className="flex-col ml-4 gap-4 grid grid-cols-4">
-            <CalendarLegend isAdmin={!!user?.isAdmin} />
-          </div>
+      <div className=" w-full flex flex-row justify-between gap-4 flex-wrap">
+        <div className="ml-4 min-w-80 flex-1">
+          <CalendarLegend isAdmin={!!user?.isAdmin} />
         </div>
         <div className="flex flex-col gap-2 w-full md:w-auto md:flex-row md:items-start">
           <div className="flex-min-2 md:min-w-64 w-full md:w-auto">
@@ -441,121 +465,142 @@ export default function Calendar({ user }: CalendarProps) {
           </div>
         </div>
       </div>
-      <FullCalendar
-        key={
-          targetDayDate
-            ? targetDayDate.toISOString().slice(0, 10)
-            : "current-week"
-        }
-        ref={calRef}
-        plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-        initialView="timeGridWeek"
-        initialDate={targetDayDate}
-        contentHeight="71dvh"
-        firstDay={1}
-        slotMinTime="07:00:00"
-        slotMaxTime="23:00:00"
-        timeZone="Europe/Zurich"
-        expandRows={true}
-        slotLabelFormat={{
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        }}
-        eventTimeFormat={{
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        }}
-        headerToolbar={{
-          left: "prev,next today",
-          center: "title",
-          right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
-        }}
-        views={{
-          dayGridMonth: { buttonText: "Month" },
-          timeGridWeek: { buttonText: "Week" },
-          timeGridDay: { buttonText: "Day" },
-          listWeek: { buttonText: "List" },
-        }}
-        eventClick={(info) => {
-          if (info.event.extendedProps.hiddenReservedExam) return
-          if (!Array.isArray(exams)) return
-          openExamModal(info.event, exams as EventInput[])
-        }}
-        editable={user.isAdmin ? true : false}
-        selectable={true}
-        events={(info, successCallback) => {
-          if (!exams) return successCallback([])
-
-          const key = makeEventsKey(exams, filters, availableStatus)
-
-          // If nothing changed, send back the cache
-          if (eventsCacheRef.current.key === key) {
-            return successCallback(eventsCacheRef.current.events)
+      <div className="crep-calendar">
+        <FullCalendar
+          key={
+            targetDayDate
+              ? targetDayDate.toISOString().slice(0, 10)
+              : "current-week"
           }
+          ref={calRef}
+          plugins={[
+            classicTheme,
+            dayGridPlugin,
+            timeGridPlugin,
+            listPlugin,
+            interactionPlugin,
+          ]}
+          initialView="timeGridWeek"
+          initialDate={targetDayDate}
+          contentHeight="71dvh"
+          firstDay={1}
+          slotMinTime="07:00:00"
+          slotMaxTime="23:00:00"
+          timeZone="Europe/Zurich"
+          expandRows={true}
+          slotHeaderFormat={{
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }}
+          eventTimeFormat={{
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }}
+          headerToolbar={{
+            left: "prev,next today",
+            center: "title",
+            right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
+          }}
+          buttons={{
+            dayGridMonth: { text: "Month" },
+            timeGridWeek: { text: "Week" },
+            timeGridDay: { text: "Day" },
+            listWeek: { text: "List" },
+          }}
+          // v7 renders no .fc-* classes: these crep-* classes are styled in globals.css
+          headerToolbarClass="crep-toolbar"
+          toolbarSectionClass="crep-toolbar-section"
+          buttonGroupClass="crep-button-group"
+          buttonClass={(button) =>
+            joinClassNames(
+              "crep-button",
+              button.isSelected && "crep-button-active",
+              button.name === "today" && "crep-button-today",
+            )
+          }
+          viewClass="crep-view"
+          eventClass="crep-event"
+          listItemEventTimeClass="crep-list-event-time"
+          listItemEventTitleClass="crep-list-event-title"
+          slotHeaderInnerClass="tabular-nums"
+          eventClick={(info) => {
+            if (info.event.extendedProps.hiddenReservedExam) return
+            if (!Array.isArray(exams)) return
+            openExamModal(info.event, exams as EventInput[])
+          }}
+          editable={!!user.isAdmin}
+          selectable={true}
+          events={(info, successCallback) => {
+            if (!exams) return successCallback([])
 
-          // Else, calculate the exams list + inject colors
-          const allSelectedFiltersValues = filters.map(
-            (item: { label: string; value: string }) => item.value,
-          )
-          const filteredEvents =
-            allSelectedFiltersValues.length === 0
-              ? exams
-              : (exams as EventInput[]).filter((ev) =>
-                  allSelectedFiltersValues.includes(ev.status),
-                )
+            const key = makeEventsKey(exams, filters, availableStatus)
 
-          const prepared = (filteredEvents as EventInput[]).map(
-            (ev: EventInput) => {
-              const color = ev.hiddenReservedExam
-                ? "oklch(0.4997 0 0)"
-                : statusColorMap.get(ev.status) || "#000000"
+            // If nothing changed, send back the cache
+            if (eventsCacheRef.current.key === key) {
+              return successCallback(eventsCacheRef.current.events)
+            }
 
-              const eventStartPrintDate = new Date(ev.start as string)
-              const today = new Date()
-              const isToday =
-                eventStartPrintDate.setHours(0, 0, 0, 0) ===
-                today.setHours(0, 0, 0, 0)
-              const isBreathingPrint = isToday && ev.status === "toPrint"
-              const isMovable =
-                [
-                  "registered",
-                  "registered-warning",
-                  "registered-error",
-                  "toPrint",
-                  "reserved",
-                ].includes(ev.status) && user.isAdmin
+            // Else, calculate the exams list + inject colors
+            const allSelectedFiltersValues = filters.map(
+              (item: { label: string; value: string }) => item.value,
+            )
+            const filteredEvents =
+              allSelectedFiltersValues.length === 0
+                ? exams
+                : (exams as EventInput[]).filter((ev) =>
+                    allSelectedFiltersValues.includes(ev.status),
+                  )
 
-              return {
-                ...ev,
-                backgroundColor: color,
-                borderColor:
-                  isToday && ev.status === "toPrint" ? "#ff47c5" : color,
-                classNames: [
-                  isBreathingPrint ? "fc-event-breathing-pink" : "",
-                ].filter(Boolean),
-                extendedProps: {
-                  ...(ev.extendedProps || {}),
-                  status: ev.status,
-                  remark: ev.remark,
-                  reproRemark: ev.reproRemark,
-                  examDate: ev.examDate,
-                  boxes: ev.boxes,
-                  hiddenReservedExam: ev.hiddenReservedExam,
-                },
-                startEditable: isMovable,
-              }
-            },
-          )
+            const prepared = (filteredEvents as EventInput[]).map(
+              (ev: EventInput) => {
+                const color = ev.hiddenReservedExam
+                  ? "oklch(0.4997 0 0)"
+                  : statusColorMap.get(ev.status) || "#000000"
 
-          // Put new results in cache
-          eventsCacheRef.current = { key, events: prepared }
-          successCallback(prepared)
-        }}
-        allDaySlot={false}
-        eventDrop={handleEventDrop}
-      />
+                const eventStartPrintDate = new Date(ev.start as string)
+                const today = new Date()
+                const isToday =
+                  eventStartPrintDate.setHours(0, 0, 0, 0) ===
+                  today.setHours(0, 0, 0, 0)
+                const isBreathingPrint = isToday && ev.status === "toPrint"
+                const isMovable =
+                  [
+                    "registered",
+                    "registered-warning",
+                    "registered-error",
+                    "toPrint",
+                    "reserved",
+                  ].includes(ev.status) && user.isAdmin
+
+                return {
+                  ...ev,
+                  // v7 has a single color: the border of today's prints comes from the CSS class
+                  color,
+                  className: isBreathingPrint ? "crep-event-breathing" : "",
+                  extendedProps: {
+                    ...(ev.extendedProps || {}),
+                    status: ev.status,
+                    remark: ev.remark,
+                    reproRemark: ev.reproRemark,
+                    examDate: ev.examDate,
+                    boxes: ev.boxes,
+                    hiddenReservedExam: ev.hiddenReservedExam,
+                  },
+                  startEditable: isMovable,
+                }
+              },
+            )
+
+            // Put new results in cache
+            eventsCacheRef.current = { key, events: prepared }
+            successCallback(prepared)
+          }}
+          allDaySlot={false}
+          eventDrop={handleEventDrop}
+        />
+      </div>
       {/* dialog modal starts empty, then is populated with event details on click. Closing the modal will reset the state. */}
       <dialog
         id="modal"
