@@ -91,7 +91,6 @@ const eslintConfig = [
       "prefer-const": "error",
       "no-console": ["warn", { allow: ["warn", "error"] }],
       curly: ["error", "multi-line"],
-      "no-nested-ternary": "warn",
       "object-shorthand": "error",
       "prefer-template": "warn",
 
