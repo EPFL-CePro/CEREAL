@@ -68,9 +68,15 @@ export default function PrintPreview({ copies, pages }: PrintPreviewProps) {
             be printed.
           </p>
         )}
-        {isValid && Array.from({ length: leadingSets }, (_, i) => (
-          <PaperSet key={i} label={`Set ${i + 1}`} pages={pages} sheets={sheets} />
-        ))}
+        {isValid &&
+          Array.from({ length: leadingSets }, (_, i) => (
+            <PaperSet
+              key={i}
+              label={`Set ${i + 1}`}
+              pages={pages}
+              sheets={sheets}
+            />
+          ))}
 
         {hasOverflow && (
           <>

@@ -45,7 +45,7 @@ function getSpecsErrors(
 function FileSpecsController({
   control,
   index,
-  showPrintPreview = false
+  showPrintPreview = false,
 }: {
   control: Control<CrepSubscription>
   index: number
@@ -132,7 +132,11 @@ export default function FilesAndPrintSettings({
                   Remove
                 </button>
               </div>
-              <FileSpecsController control={control} index={index} showPrintPreview={showPrintPreview} />
+              <FileSpecsController
+                control={control}
+                index={index}
+                showPrintPreview={showPrintPreview}
+              />
             </div>
           ))}
         </div>
@@ -141,7 +145,11 @@ export default function FilesAndPrintSettings({
       {hideFiles && fields.length > 0 && (
         <div className="flex flex-col gap-3 rounded-md border border-slate-300 bg-white p-3">
           <span className="text-sm font-medium">File not uploaded yet</span>
-          <FileSpecsController control={control} index={0} showPrintPreview={showPrintPreview} />
+          <FileSpecsController
+            control={control}
+            index={0}
+            showPrintPreview={showPrintPreview}
+          />
         </div>
       )}
 

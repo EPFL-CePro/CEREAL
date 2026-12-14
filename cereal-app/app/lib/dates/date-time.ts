@@ -100,6 +100,13 @@ export function dayAtHour(day: Date, hour: number): Date {
   return date
 }
 
+/** Same time of day, `days` later (or earlier if negative), in local time */
+export function addDays(date: Date, days: number): Date {
+  const result = new Date(date)
+  result.setDate(result.getDate() + days)
+  return result
+}
+
 export function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * MS_PER_MINUTE)
 }

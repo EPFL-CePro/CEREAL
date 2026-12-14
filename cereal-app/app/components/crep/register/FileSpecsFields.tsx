@@ -149,15 +149,14 @@ export function FileSpecsFields({
         onChange={(pages) => update("exam_pages", pages)}
       />
 
-      {
-        showPrintPreview ?
-          <div className="col-span-full">
-            <PrintPreview
-              copies={Number(value.exam_students)}
-              pages={Number(value.exam_pages)}
-            />
-          </div> : null
-      }
+      {showPrintPreview ? (
+        <div className="col-span-full">
+          <PrintPreview
+            copies={Number(value.exam_students)}
+            pages={Number(value.exam_pages)}
+          />
+        </div>
+      ) : null}
 
       <div className="col-span-full">
         <ChoiceCards

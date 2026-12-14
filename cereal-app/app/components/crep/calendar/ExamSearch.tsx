@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 
-import { type EventInput } from "@fullcalendar/core/index.js"
+import { type EventInput } from "@fullcalendar/react"
 
 import { fromDatabaseDateTime } from "@/app/lib/dates/date-time"
 

@@ -19,18 +19,18 @@ export function CrepNavBar({ user }: NavBarProps) {
   const isDevMode = process.env.NODE_ENV === "development"
   return (
     <nav className="navbar">
-      <div className="flex w-full justify-between items-center">
+      <div className="flex flex-wrap w-full justify-between items-center gap-2">
         <div>
           <h1 className="text-2xl font-bold">
             CREP
             {isDevMode ? (
-              <span className="text-red-500  hover:animate-pulse">!DEV</span>
+              <span className="text-red-500 hover:animate-pulse">!DEV</span>
             ) : (
               ""
             )}{" "}
           </h1>
         </div>
-        <div className="flex items-center flex-nowrap">
+        <div className="flex items-center flex-wrap gap-2">
           {user ? (
             <>
               <span className="mr-4">Welcome, {user.name} !</span>
