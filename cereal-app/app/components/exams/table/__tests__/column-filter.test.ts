@@ -7,10 +7,12 @@ import {
   NONE,
   numberEqualsFilter,
 } from "@/app/components/exams/table/ColumnFilter"
+import { type ExamTableFeatures } from "@/app/components/exams/table/exam-table-features"
+import { type Exam } from "@/types/exam"
 
 // The filters only read the cell value of the row
 const rowWith = (value: unknown) =>
-  ({ getValue: () => value }) as unknown as Row<unknown>
+  ({ getValue: () => value }) as unknown as Row<ExamTableFeatures, Exam>
 
 describe("idEqualsFilter", () => {
   it("matches a number id with the selected value (a string)", () => {

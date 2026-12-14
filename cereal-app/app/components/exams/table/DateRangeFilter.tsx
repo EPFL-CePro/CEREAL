@@ -1,10 +1,15 @@
 import React from "react"
 
-import { addDays } from "@fullcalendar/core/internal"
 import { type Column } from "@tanstack/react-table"
 import { DateRangePicker } from "rsuite"
 
-import { formatDateInputValue, parseDateOnly } from "@/app/lib/dates/date-time"
+import { type ExamTableFeatures } from "@/app/components/exams/table/exam-table-features"
+import {
+  addDays,
+  formatDateInputValue,
+  parseDateOnly,
+} from "@/app/lib/dates/date-time"
+import { type Exam } from "@/types/exam"
 
 type PickerValue = [Date, Date] | null
 
@@ -16,10 +21,11 @@ const toFilterRange = (range: PickerValue): [string, string] | undefined =>
     ? [formatDateInputValue(range[0]), formatDateInputValue(range[1])]
     : undefined
 
-export default function DateRangeFilter<TData>({
+// A column of the exams table: its features give the column getFilterValue / setFilterValue
+export default function DateRangeFilter({
   column,
 }: {
-  column: Column<TData, unknown>
+  column: Column<ExamTableFeatures, Exam>
 }) {
   const [from, to] = (column.getFilterValue() ?? []) as [string?, string?]
   const [pickerValue, setPickerValue] = React.useState<PickerValue>(() =>

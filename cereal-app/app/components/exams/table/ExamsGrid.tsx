@@ -1,11 +1,12 @@
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
-import { flexRender, type Table } from "@tanstack/react-table"
+import { flexRender } from "@tanstack/react-table"
 
 import { ColumnFilter } from "@/app/components/exams/table/ColumnFilter"
+import { type ExamTable } from "@/app/components/exams/table/exam-table-features"
 import { type Exam } from "@/types/exam"
 
 // Headers with sorting and filters, rows of the current page, or an empty state
-export default function ExamsGrid({ table }: { table: Table<Exam> }) {
+export default function ExamsGrid({ table }: { table: ExamTable }) {
   const rows = table.getRowModel().rows
 
   return (
