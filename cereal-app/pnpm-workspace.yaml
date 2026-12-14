@@ -13,3 +13,7 @@ allowBuilds:
   "@tailwindcss/oxide": true
   prisma: true
   unrs-resolver: true
+
+permissions:
+  "@tanstack/react-table":
+    skills: false
