@@ -19,19 +19,19 @@ EXPOSE 3000 9229
 # Deps: download every package listed in the lockfile (and the pinned pnpm)
 # into the store. Only reruns when pnpm-lock.yaml or pnpm-workspace.yaml change.
 FROM pnpm-base AS deps
-COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY ./cereal-app/pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
 
 # Build: all dependencies (dev included) + source
 # --offline links packages from the store fetched above, no downloads
 FROM deps AS build
-COPY . .
+COPY ./cereal-app .
 RUN pnpm install --offline --frozen-lockfile
 RUN pnpm generate && pnpm build && rm -rf .next/cache
 
 # Production dependencies only (prisma CLI included, for cereal-migrate)
 FROM deps AS prod-deps
-COPY package.json ./
+COPY ./cereal-app/package.json ./
 # prune: pnpm fetch put every package (dev included) in node_modules/.pnpm
 RUN pnpm install --offline --frozen-lockfile --prod && pnpm prune --prod --offline
 
