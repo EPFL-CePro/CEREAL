@@ -54,8 +54,10 @@ describe("clearDeferredExamsData", () => {
       "registrations",
       "absences",
     ])
-    // No filter: every row is deleted
-    expect(prisma.sent_email.deleteMany).toHaveBeenCalledWith()
+    // Only the teacher emails, not the whole email log
+    expect(prisma.sent_email.deleteMany).toHaveBeenCalledWith({
+      where: { kind: "deferred_exam_teacher_list" },
+    })
     expect(prisma.deferred_exam_registration.deleteMany).toHaveBeenCalledWith()
     expect(prisma.exam_student_absence.deleteMany).toHaveBeenCalledWith()
     expect(result).toEqual({

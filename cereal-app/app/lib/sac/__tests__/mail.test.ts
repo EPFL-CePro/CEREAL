@@ -35,6 +35,7 @@ beforeEach(() => {
   vi.mocked(sendTemplatedMail).mockResolvedValue({
     status: "sent",
     mail: { to: "", cc: "", subject: "", body: "" },
+    sentEmailId: 1,
   })
 })
 
@@ -60,10 +61,9 @@ describe("sendAbsenceTreatedEmail", () => {
   })
 
   it("returns the result of the email", async () => {
-    vi.mocked(sendTemplatedMail).mockResolvedValue({ status: "disabled" })
+    const result = { status: "disabled", sentEmailId: 1 } as const
+    vi.mocked(sendTemplatedMail).mockResolvedValue(result)
 
-    expect(await sendAbsenceTreatedEmail(email(false, []))).toEqual({
-      status: "disabled",
-    })
+    expect(await sendAbsenceTreatedEmail(email(false, []))).toEqual(result)
   })
 })

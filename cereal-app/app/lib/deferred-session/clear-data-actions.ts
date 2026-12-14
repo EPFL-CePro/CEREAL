@@ -25,7 +25,9 @@ export async function clearDeferredExamsData(): Promise<ClearDeferredExamsDataRe
 
   try {
     const [teacherEmails, registrations, absences] = await prisma.$transaction([
-      prisma.sent_email.deleteMany(),
+      prisma.sent_email.deleteMany({
+        where: { kind: "deferred_exam_teacher_list" },
+      }),
       prisma.deferred_exam_registration.deleteMany(),
       prisma.exam_student_absence.deleteMany(),
     ])

@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { isMailEnabled, sendMail } from "../send"
 import { saveSentEmail, splitRecipients } from "../sent-email"
 
+import type * as SentEmailModule from "../sent-email"
+
 vi.mock("nodemailer", () => ({
   default: { createTransport: vi.fn() },
 }))
@@ -11,7 +13,7 @@ vi.mock("nodemailer", () => ({
 vi.mock("@/app/lib/prisma", () => ({ prisma: {} }))
 // Only the recording is replaced, splitRecipients keeps its real behaviour
 vi.mock("../sent-email", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../sent-email")>()),
+  ...(await importOriginal<typeof SentEmailModule>()),
   saveSentEmail: vi.fn(),
 }))
 

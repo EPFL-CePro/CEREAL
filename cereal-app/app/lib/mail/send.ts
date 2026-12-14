@@ -1,7 +1,5 @@
-// app/lib/mail/send.ts
 import "server-only"
 import nodemailer from "nodemailer"
-
 
 import { type MailAccount, getMailAccountConfig } from "./accounts"
 import {

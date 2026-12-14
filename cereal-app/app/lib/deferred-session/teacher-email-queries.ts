@@ -18,14 +18,14 @@ export async function getTeacherEmailsByExam(
     },
   })
 
-  const emails = new Map<number, TeacherEmailSent>()
-  for (const row of rows) {
-    if (row.deferred_session_exam_id === null) continue
-    emails.set(row.deferred_session_exam_id, {
-      sentAt: row.sent_email.sent_at,
-      // Saved by saveTeacherEmail: always an array of emails
-      recipients: row.sent_email.recipients_to as string[],
-    })
-  }
-  return emails
+  return new Map(
+    rows.map((row) => [
+      row.deferred_session_exam_id,
+      {
+        sentAt: row.sent_email.sent_at,
+        // Saved by sendMail (splitRecipients): always an array of emails
+        recipients: row.sent_email.recipients_to as string[],
+      },
+    ]),
+  )
 }

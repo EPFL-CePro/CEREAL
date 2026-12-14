@@ -106,6 +106,7 @@ beforeEach(() => {
   vi.mocked(sendArchivingConfirmationEmail).mockResolvedValue({
     status: "sent",
     mail: { to: "", cc: "", subject: "", body: "" },
+    sentEmailId: 1,
   })
 })
 
@@ -215,6 +216,7 @@ describe("POST /api/digital-archiving/unzip", () => {
   it("keeps the archive and warns when the email is not sent", async () => {
     vi.mocked(sendArchivingConfirmationEmail).mockResolvedValue({
       status: "failed",
+      sentEmailId: 1,
     })
 
     const { status, body } = await post()
