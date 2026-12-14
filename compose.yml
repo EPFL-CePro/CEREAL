@@ -1,10 +1,12 @@
 services:
   cereal-app-db:
-    extends:
-      file: compose.base.yml
-      service: cereal-app-db
-    # Same version as compose.prod.yml
     image: mysql:9.7.4
+    container_name: cereal-app-db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
     environment:
       MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-secret}"
       MYSQL_DATABASE: "${MYSQL_DATABASE}"
@@ -12,24 +14,21 @@ services:
       MYSQL_PASSWORD: "${MYSQL_PASSWORD}"
     volumes:
       - ./db:/docker-entrypoint-initdb.d
+    env_file: .env
     networks:
       - cereal-app-network
     ports:
       - "127.0.0.1:3306:3306"
 
   cereal-app:
-    extends:
-      file: compose.base.yml
-      service: cereal-app
     build:
       context: .
       target: dev
       args:
         NODE_VERSION: ${NODE_VERSION:?Run it with make up, or set NODE_VERSION}
+    container_name: cereal-app
+    restart: unless-stopped
     working_dir: /app
-    ports:
-      - "127.0.0.1:3000:3000"
-      - "127.0.0.1:9229:9229" # Node inspector
     volumes:
       - .:/app
       - app-node-modules:/app/node_modules
@@ -45,38 +44,43 @@ services:
     depends_on:
       cereal-app-db:
         condition: service_healthy
-    # The rest of the variables come from .env (env_file in compose.base.yml)
+    # The rest of the variables come from .env
     environment:
       - NODE_ENV=development
+    env_file: .env
     networks:
       - cereal-app-network
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:9229:9229" # Node inspector
+
 
   cereal-app-pma:
     image: phpmyadmin
     container_name: cereal-app-pma
     restart: unless-stopped
-    environment:
-      - PMA_HOST=${MYSQL_HOST}
     depends_on:
       cereal-app-db:
         condition: service_healthy
-    ports:
-      - "127.0.0.1:8088:80"
+    environment:
+      - PMA_HOST=${MYSQL_HOST}
     networks:
       - cereal-app-network
+    ports:
+      - "127.0.0.1:8088:80"
 
   cereal-mailpit:
     image: axllent/mailpit
     container_name: cereal-mailpit
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8025:8025" # Web UI
     environment:
       MP_SMTP_BIND_ADDR: 0.0.0.0:587 # Same as send.ts
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
     networks:
       - cereal-app-network
+    ports:
+      - "127.0.0.1:8025:8025" # Web UI
 
 volumes:
   pnpm-store:
