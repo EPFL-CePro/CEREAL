@@ -8,7 +8,7 @@ const LOGOS = {
     alt: "Cereal - development environment",
   },
   test: { src: "/cereal-test.svg", alt: "Cereal - test environment" },
-  production: { src: "/cereal.svg", alt: "Cereal" },
+  prod: { src: "/cereal.svg", alt: "Cereal" },
 } as const
 
 export default async function CerealLogo({
@@ -21,7 +21,7 @@ export default async function CerealLogo({
   await connection() // read the env at request time, not at build time
 
   const logo =
-    LOGOS[process.env.CEREAL_ENV as keyof typeof LOGOS] ?? LOGOS.production
+    LOGOS[process.env.CEREAL_ENV as keyof typeof LOGOS] ?? LOGOS.prod
 
   return (
     <Image
