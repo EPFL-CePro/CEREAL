@@ -8,8 +8,10 @@ const nextConfig: NextConfig = {
   env: {
     APP_VERSION: version,
   },
+  agentRules: false,
   experimental: {
     proxyClientMaxBodySize: "200mb",
+    agentUpgrade: false,
   },
 }
 
