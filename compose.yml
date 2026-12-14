@@ -22,7 +22,7 @@ services:
 
   cereal-app:
     build:
-      context: .
+      dockerfile: cereal-app.Dockerfile
       target: dev
       args:
         NODE_VERSION: ${NODE_VERSION:?Run it with make up, or set NODE_VERSION}
@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
     working_dir: /app
     volumes:
-      - .:/app
+      - ./cereal-app:/app
       - app-node-modules:/app/node_modules
       - app-next:/app/.next
       - ${EXAM_FILES_UPLOAD_FOLDER}:${EXAM_FILES_UPLOAD_FOLDER}:rw
