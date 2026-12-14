@@ -11,7 +11,7 @@ env:
 	cp /keybase/team/cepro_cereal/secrets-dev.env .env
 
 up:
-	docker compose -f compose.dev.yml up
+	docker compose up
 
 all: env up
 
