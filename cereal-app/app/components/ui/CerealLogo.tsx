@@ -20,8 +20,7 @@ export default async function CerealLogo({
 }) {
   await connection() // read the env at request time, not at build time
 
-  const logo =
-    LOGOS[process.env.CEREAL_ENV as keyof typeof LOGOS] ?? LOGOS.prod
+  const logo = LOGOS[process.env.CEREAL_ENV as keyof typeof LOGOS] ?? LOGOS.prod
 
   return (
     <Image

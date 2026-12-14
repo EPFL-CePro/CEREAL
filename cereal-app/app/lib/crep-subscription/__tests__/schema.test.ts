@@ -67,7 +67,10 @@ describe("crepSubscriptionSchema", () => {
     const result = crepSubscriptionSchema.safeParse({
       ...validInput,
       files: [
-        { file: pdf, specs: { ...specs, exam_students: "120", exam_pages: "8" } },
+        {
+          file: pdf,
+          specs: { ...specs, exam_students: "120", exam_pages: "8" },
+        },
       ],
     })
 
@@ -138,14 +141,20 @@ describe("crepSubscriptionSchema", () => {
     const text = new File(["hello"], "exam.txt", { type: "text/plain" })
 
     expect(
-      errorAt({ ...validInput, files: [{ file: text, specs }] }, "files.0.file"),
+      errorAt(
+        { ...validInput, files: [{ file: text, specs }] },
+        "files.0.file",
+      ),
     ).toBe("Only PDF files are accepted.")
   })
 
   it("checks the print settings of each file", () => {
     expect(
       errorAt(
-        { ...validInput, files: [{ file: pdf, specs: { ...specs, exam_pages: 6 } }] },
+        {
+          ...validInput,
+          files: [{ file: pdf, specs: { ...specs, exam_pages: 6 } }],
+        },
         "files.0.specs.exam_pages",
       ),
     ).toBe(
@@ -153,7 +162,10 @@ describe("crepSubscriptionSchema", () => {
     )
     expect(
       errorAt(
-        { ...validInput, files: [{ file: pdf, specs: { ...specs, exam_students: 0 } }] },
+        {
+          ...validInput,
+          files: [{ file: pdf, specs: { ...specs, exam_students: 0 } }],
+        },
         "files.0.specs.exam_students",
       ),
     ).toBe("The number of copies must be at least 1.")
@@ -167,7 +179,10 @@ describe("crepSubscriptionSchema", () => {
 
   it("rejects an invalid authorized person", () => {
     expect(
-      errorAt({ ...validInput, authorizedPersons: ["12"] }, "authorizedPersons.0"),
+      errorAt(
+        { ...validInput, authorizedPersons: ["12"] },
+        "authorizedPersons.0",
+      ),
     ).toBe("Please select a valid authorized person.")
   })
 

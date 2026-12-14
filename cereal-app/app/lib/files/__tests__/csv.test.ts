@@ -6,7 +6,12 @@ const BOM = "﻿"
 
 describe("toCsv", () => {
   it("joins the fields with commas and the rows with CRLF, after a BOM", () => {
-    expect(toCsv([["A", "B"], [1, "x"]])).toBe(`${BOM}A,B\r\n1,x\r\n`)
+    expect(
+      toCsv([
+        ["A", "B"],
+        [1, "x"],
+      ]),
+    ).toBe(`${BOM}A,B\r\n1,x\r\n`)
   })
 
   it("keeps empty fields", () => {

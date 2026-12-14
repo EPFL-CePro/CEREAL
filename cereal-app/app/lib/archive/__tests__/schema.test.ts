@@ -94,14 +94,11 @@ describe("digitalArchiveSchema", () => {
   )
 
   // The route reads Number(param): 0 if missing, NaN if not a number
-  it.each([0, Number.NaN, 1.5, -3])(
-    "rejects %s copies",
-    (numberCopies) => {
-      expect(errorAt({ ...validInput, numberCopies }, "numberCopies")).toBe(
-        "Please enter the number of copies (ex. 300).",
-      )
-    },
-  )
+  it.each([0, Number.NaN, 1.5, -3])("rejects %s copies", (numberCopies) => {
+    expect(errorAt({ ...validInput, numberCopies }, "numberCopies")).toBe(
+      "Please enter the number of copies (ex. 300).",
+    )
+  })
 
   it("rejects an unknown papers management", () => {
     expect(
