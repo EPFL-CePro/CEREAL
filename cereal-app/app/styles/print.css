@@ -1,0 +1,32 @@
+@media print {
+  #status-selector,
+  #modal-toolbar,
+  button {
+    display: none;
+  }
+
+  .print-authorized-files {
+    display: flex;
+    break-before: page;
+    page-break-before: always;
+    padding-top: 60px;
+  }
+
+  .print-first-page-signature {
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: calc(100vh - 8rem);
+  }
+
+  .input-number {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  .input-number::-webkit-outer-spin-button,
+  .input-number::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}

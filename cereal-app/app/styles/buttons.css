@@ -1,0 +1,29 @@
+/* .btn, .btn-primary, .btn-secondary */
+@layer components {
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: --spacing(2);
+    cursor: pointer;
+    border-radius: var(--radius-xl);
+    padding-inline: --spacing(5);
+    padding-block: --spacing(2);
+    font-weight: var(--font-weight-semibold);
+    &:hover {
+      @media (hover: hover) {
+        box-shadow: var(--shadow-md);
+        filter: contrast(0.9);
+      }
+    }
+  }
+
+  .btn-primary {
+    background-color: var(--color-primary) !important;
+    color: var(--color-white);
+  }
+
+  .btn-secondary {
+    background-color: var(--background-secondary);
+  }
+}

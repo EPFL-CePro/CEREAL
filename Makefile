@@ -1,12 +1,15 @@
 NODE_VERSION := $(shell cat .nvmrc)
 export NODE_VERSION
 
-.PHONY: env up all migration migration-draft db-sync
+.PHONY: env up all test lint typecheck migration migration-draft db-sync
 
 # Prisma commands run inside the dev app container (MYSQL_HOST=cereal-app-db only resolves on the Docker network),
 # as MySQL root: `migrate dev` needs to create a shadow database, and the triggers need privileges the app user lacks.
 PRISMA = docker compose exec -it cereal-app \
 	sh -c 'MYSQL_USER=root MYSQL_PASSWORD="$$MYSQL_ROOT_PASSWORD" pnpm prisma "$$@"' prisma
+
+# One-off command in a fresh app container, without starting the database
+RUN = docker compose run --rm --no-deps cereal-app
 
 env:
 	cp /keybase/team/cepro_cereal/secrets-dev.env .env
@@ -14,8 +17,15 @@ env:
 up:
 	docker compose up --build
 
+lint:
+	$(RUN) pnpm lint
+
+typecheck:
+	$(RUN) pnpm typecheck
+
+# Type check, lint, then the tests once (`vitest run`: plain `vitest` would stay in watch mode)
 test:
-	docker compose run --rm cereal-app pnpm test
+	$(RUN) sh -c "pnpm typecheck && pnpm lint && pnpm vitest run"
 
 all: env up
 
