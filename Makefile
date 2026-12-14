@@ -5,13 +5,17 @@ export NODE_VERSION
 
 # Prisma commands run inside the dev app container (MYSQL_HOST=cereal-app-db only resolves on the Docker network),
 # as MySQL root: `migrate dev` needs to create a shadow database, and the triggers need privileges the app user lacks.
-PRISMA = docker compose --env-file=.env exec -it -w /app cereal-app pnpm prisma
+PRISMA = docker compose exec -it cereal-app \
+	sh -c 'MYSQL_USER=root MYSQL_PASSWORD="$$MYSQL_ROOT_PASSWORD" pnpm prisma "$$@"' prisma
 
 env:
 	cp /keybase/team/cepro_cereal/secrets-dev.env .env
 
 up:
-	docker compose up
+	docker compose up --build
+
+test:
+	docker compose run --rm cereal-app pnpm test
 
 all: env up
 
