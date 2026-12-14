@@ -13,11 +13,10 @@ import {
 
 import type { Prisma } from "@/app/generated/prisma/client"
 
-
 // Public API of the mail module for the features (send.ts, render.ts, accounts.ts and sent-email.ts are internal)
 export { isMailEnabled, type MailAttachment, type MailResult } from "./send"
 export { type TemplateContext } from "./render"
-export { type SentEmailLinks } from "./sent-email"
+export type { SentEmailLinks } from "./sent-email"
 
 // How the email is recorded in sent_email, on top of what was sent
 export type MailRecordOptions = {

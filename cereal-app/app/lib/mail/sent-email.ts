@@ -6,10 +6,12 @@ import type { MailAttachment } from "./send"
 import type { EmailTemplateKey } from "./templates"
 import type { Prisma, sent_email_status } from "@/app/generated/prisma/client"
 
-
 // Relations a feature can attach to a sent email (one join table per feature).
 // Add the relation name here when a new sent_email_<feature> table is created.
-export type SentEmailLinks = Pick<Prisma.sent_emailCreateInput, "deferred_session_exams">
+export type SentEmailLinks = Pick<
+  Prisma.sent_emailCreateInput,
+  "deferred_session_exams"
+>
 
 export type SentEmailInput = {
   kind: EmailTemplateKey

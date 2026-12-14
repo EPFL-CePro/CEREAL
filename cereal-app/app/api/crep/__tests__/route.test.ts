@@ -116,6 +116,7 @@ beforeEach(() => {
   vi.mocked(sendCrepSubscriptionConfirmationEmail).mockResolvedValue({
     status: "sent",
     mail: { to: "", cc: "", subject: "", body: "" },
+    sentEmailId: 1,
   })
 })
 
@@ -280,6 +281,7 @@ describe("POST /api/crep", () => {
   it("keeps the registration and warns when the email is not sent", async () => {
     vi.mocked(sendCrepSubscriptionConfirmationEmail).mockResolvedValue({
       status: "failed",
+      sentEmailId: 1,
     })
 
     const { status, body } = await post()

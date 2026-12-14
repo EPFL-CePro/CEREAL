@@ -71,6 +71,7 @@ beforeEach(() => {
   vi.mocked(sendExamsSubscriptionConfirmationEmail).mockResolvedValue({
     status: "sent",
     mail: { to: "", cc: "", subject: "", body: "" },
+    sentEmailId: 1,
   })
 })
 
@@ -146,6 +147,7 @@ describe("subscribeExams", () => {
   it("returns a warning when the exams are saved but the email is not sent", async () => {
     vi.mocked(sendExamsSubscriptionConfirmationEmail).mockResolvedValue({
       status: "failed",
+      sentEmailId: 1,
     })
 
     const result = await subscribeExams(validInput)
