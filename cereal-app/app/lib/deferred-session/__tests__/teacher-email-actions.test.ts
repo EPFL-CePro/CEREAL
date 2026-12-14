@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { requirePermission } from "@/app/lib/auth/require-permission"
 import { getActiveDeferredSessionTracking } from "@/app/lib/database"
 import { sendDeferredExamTeacherEmail } from "@/app/lib/deferred-session/teacher-email-actions"
-import { saveTeacherEmail } from "@/app/lib/deferred-session/teacher-email-queries"
 import { fetchMultiplePersonsBySciper } from "@/app/lib/epfl/epfl-api"
 import { sendTemplatedMail } from "@/app/lib/mail/send-template"
 import {
@@ -17,9 +16,6 @@ vi.mock("@/app/lib/auth/require-permission", () => ({
 }))
 vi.mock("@/app/lib/database", () => ({
   getActiveDeferredSessionTracking: vi.fn(),
-}))
-vi.mock("@/app/lib/deferred-session/teacher-email-queries", () => ({
-  saveTeacherEmail: vi.fn(),
 }))
 vi.mock("@/app/lib/epfl/epfl-api", () => ({
   fetchMultiplePersonsBySciper: vi.fn(),
@@ -103,9 +99,11 @@ beforeEach(() => {
     { id: "111111", email: "ada@epfl.ch" },
     { id: "222222", email: "alan@epfl.ch" },
   ] as never)
+  // Sent and recorded: sentEmailId null would mean the record failed
   vi.mocked(sendTemplatedMail).mockResolvedValue({
     status: "sent",
     mail: sentEmail,
+    sentEmailId: 1,
   })
 })
 
@@ -120,24 +118,19 @@ describe("sendDeferredExamTeacherEmail", () => {
     expect(result).toEqual({ success: true })
     expect(fetchMultiplePersonsBySciper).toHaveBeenCalledWith("111111,222222")
 
-    const [key, context, attachments] =
+    const [key, context, attachments, options] =
       vi.mocked(sendTemplatedMail).mock.calls[0]
     expect(key).toBe("deferred_exam_teacher_list")
     expect(context["teachers.email"]).toBe("ada@epfl.ch, alan@epfl.ch")
     expect(attachments).toHaveLength(1)
     expect(attachments?.[0].filename).toBe("CS-101_2026-07-06_students.csv")
     expect(attachments?.[0].content).toContain("333333,Grace,Hopper")
-
-    expect(saveTeacherEmail).toHaveBeenCalledWith({
-      examId: 7,
+    expect(options).toEqual({
       sentBy: 999999,
-      recipientsTo: ["ada@epfl.ch", "alan@epfl.ch"],
-      recipientsCc: ["cepro-exams@epfl.ch"],
-      subject: sentEmail.subject,
-      body: sentEmail.body,
-      attachmentCsv: attachments?.[0].content,
-      examCode: "CS-101",
-      examName: "Programming",
+      snapshot: { exam_code: "CS-101", exam_name: "Programming" },
+      links: {
+        deferred_session_exams: { create: { deferred_session_exam_id: 7 } },
+      },
     })
   })
 
@@ -152,9 +145,6 @@ describe("sendDeferredExamTeacherEmail", () => {
 
     expect(result).toEqual({ success: true })
     expect(vi.mocked(sendTemplatedMail).mock.calls[0][2]).toEqual([])
-    expect(saveTeacherEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ attachmentCsv: null }),
-    )
   })
 
   it("sends nothing when the emails are disabled", async () => {
@@ -165,7 +155,6 @@ describe("sendDeferredExamTeacherEmail", () => {
 
     expect(result.success).toBe(false)
     expect(sendTemplatedMail).not.toHaveBeenCalled()
-    expect(saveTeacherEmail).not.toHaveBeenCalled()
   })
 
   it("refuses an exam that is not in the active session", async () => {
@@ -233,8 +222,12 @@ describe("sendDeferredExamTeacherEmail", () => {
     expect(sendTemplatedMail).not.toHaveBeenCalled()
   })
 
-  it("keeps no trace when the email could not be sent", async () => {
-    vi.mocked(sendTemplatedMail).mockResolvedValue({ status: "failed" })
+  it("returns an error when the email could not be sent", async () => {
+    // A failed send is still recorded, but without the link to the exam
+    vi.mocked(sendTemplatedMail).mockResolvedValue({
+      status: "failed",
+      sentEmailId: 2,
+    })
 
     const result = await sendDeferredExamTeacherEmail(7)
 
@@ -242,11 +235,14 @@ describe("sendDeferredExamTeacherEmail", () => {
       success: false,
       error: "The email could not be sent. Please try again.",
     })
-    expect(saveTeacherEmail).not.toHaveBeenCalled()
   })
 
   it("warns when the email is sent but its trace is not saved", async () => {
-    vi.mocked(saveTeacherEmail).mockRejectedValue(new Error("DB down"))
+    vi.mocked(sendTemplatedMail).mockResolvedValue({
+      status: "sent",
+      mail: sentEmail,
+      sentEmailId: null,
+    })
 
     const result = await sendDeferredExamTeacherEmail(7)
 

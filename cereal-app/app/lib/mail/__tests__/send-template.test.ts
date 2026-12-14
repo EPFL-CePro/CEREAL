@@ -20,11 +20,17 @@ const context = {
   courseName: "Programming",
 }
 
+const LINKS = {
+  deferred_session_exams: { create: { deferred_session_exam_id: 7 } },
+}
+
 beforeEach(() => {
   vi.mocked(prisma.email_template.findUnique)
     .mockReset()
     .mockResolvedValue(null)
-  vi.mocked(sendMail).mockReset().mockResolvedValue({ status: "disabled" })
+  vi.mocked(sendMail)
+    .mockReset()
+    .mockResolvedValue({ status: "disabled", sentEmailId: 1 })
   vi.spyOn(console, "error").mockImplementation(() => {})
 })
 
@@ -35,6 +41,7 @@ describe("sendTemplatedMail", () => {
     await sendTemplatedMail("archiving_confirmation", context)
 
     expect(sendMail).toHaveBeenCalledWith({
+      kind: "archiving_confirmation",
       to: "ada@epfl.ch",
       subject: renderString(defaults.subject, context),
       body: renderString(defaults.body, context),
@@ -42,6 +49,9 @@ describe("sendTemplatedMail", () => {
       replyTo: undefined, // empty Reply-To: not set
       account: "default",
       attachments: [],
+      sentBy: null, // no record options: sent automatically
+      context: undefined,
+      links: undefined,
     })
   })
 
@@ -81,8 +91,26 @@ describe("sendTemplatedMail", () => {
 
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
+        kind: "absence_confirmation",
         account: "deferred_exams",
         attachments: [attachment],
+      }),
+    )
+  })
+
+  it("passes the record options to sendMail", async () => {
+    await sendTemplatedMail("archiving_confirmation", context, [], {
+      sentBy: 999999,
+      snapshot: { exam_code: "CS-101", exam_name: "Programming" },
+      links: LINKS,
+    })
+
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sentBy: 999999,
+        // the snapshot is saved as sent_email.context
+        context: { exam_code: "CS-101", exam_name: "Programming" },
+        links: LINKS,
       }),
     )
   })
@@ -91,6 +119,7 @@ describe("sendTemplatedMail", () => {
     const sent = {
       status: "sent",
       mail: { to: "ada@epfl.ch", cc: "", subject: "s", body: "b" },
+      sentEmailId: 1,
     } as const
     vi.mocked(sendMail).mockResolvedValue(sent)
 
@@ -104,8 +133,10 @@ describe("sendTemplatedMail", () => {
       new Error("DB down"),
     )
 
+    // Nothing was built, so nothing is sent or recorded
     expect(await sendTemplatedMail("archiving_confirmation", context)).toEqual({
       status: "failed",
+      sentEmailId: null,
     })
     expect(sendMail).not.toHaveBeenCalled()
     expect(console.error).toHaveBeenCalled()

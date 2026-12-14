@@ -14,6 +14,7 @@ import { type DeferredExamSlot } from "@/types/deferredSession"
 
 // DTO: everything the email needs, already resolved
 export type TeacherListEmail = {
+  examId: number // deferred_session_exam.id, linked to the recorded email
   examCode: string
   examName: string
   examDate: Date
@@ -21,8 +22,11 @@ export type TeacherListEmail = {
   teacherEmails: string[]
   registrations: StudentRegistration[]
   attachment: MailAttachment | null // null when no student is accepted
+  sentBy: number // sciper of the admin who sends it
 }
 
+// Sends the list of accepted students to the teachers of a scheduled exam.
+// sendMail records it; the link to the exam is only saved if it was sent.
 export async function sendTeacherListEmail(
   email: TeacherListEmail,
 ): Promise<MailResult> {
@@ -37,5 +41,14 @@ export async function sendTeacherListEmail(
       students: formatStudentsSummary(email.registrations),
     },
     email.attachment ? [email.attachment] : [],
+    {
+      sentBy: email.sentBy,
+      snapshot: { exam_code: email.examCode, exam_name: email.examName },
+      links: {
+        deferred_session_exams: {
+          create: { deferred_session_exam_id: email.examId },
+        },
+      },
+    },
   )
 }

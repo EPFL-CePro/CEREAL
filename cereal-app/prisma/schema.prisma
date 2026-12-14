@@ -58,16 +58,16 @@ model crep_file {
 }
 
 model crep_log {
-  id                Int                 @id @default(autoincrement())
-  action            String              @db.VarChar(8)
-  date_time         DateTime            @db.DateTime(0)
-  crep_id           Int
-  exam_name         String              @db.VarChar(256)
-  delivery_date     DateTime            @db.DateTime(0)
-  exam_date         DateTime            @db.DateTime(0)
-  contact           String              @db.VarChar(256)
-  exam_code         String              @db.VarChar(24)
-  changes           Json?
+  id            Int      @id @default(autoincrement())
+  action        String   @db.VarChar(8)
+  date_time     DateTime @db.DateTime(0)
+  crep_id       Int
+  exam_name     String   @db.VarChar(256)
+  delivery_date DateTime @db.DateTime(0)
+  exam_date     DateTime @db.DateTime(0)
+  contact       String   @db.VarChar(256)
+  exam_code     String   @db.VarChar(24)
+  changes       Json?
 }
 
 model deferred_exam_registration {
@@ -182,11 +182,11 @@ model service_level {
 }
 
 model deferred_session {
-  id               Int                    @id @default(autoincrement())
-  name             String                 @db.VarChar(200)
-  is_active        Boolean                @default(false)
-  created_at       DateTime               @default(now()) @db.DateTime(0)
-  days             deferred_session_day[]
+  id         Int                    @id @default(autoincrement())
+  name       String                 @db.VarChar(200)
+  is_active  Boolean                @default(false)
+  created_at DateTime               @default(now()) @db.DateTime(0)
+  days       deferred_session_day[]
 
   @@unique([name])
 }
@@ -203,32 +203,61 @@ model deferred_session_day {
 }
 
 model deferred_session_exam {
-  id         Int                  @id @default(autoincrement())
-  day_id     Int
-  session_id Int // copie de day.session_id, garantie par la FK composite
-  exam_code  String               @db.VarChar(30) // option.exam.code (OASIS)
-  exam_name  String               @db.VarChar(256) // option.exam.title (OASIS)
-  teachers   Json // option.exam.teachers : Teacher[]
-  slot       deferred_exam_slot
-  day        deferred_session_day @relation(fields: [day_id, session_id], references: [id, session_id], onDelete: Cascade)
-  teacher_email sent_email?
+  id            Int                               @id @default(autoincrement())
+  day_id        Int
+  session_id    Int // copy of day.session_id, guaranteed by the composite FK
+  exam_code     String                            @db.VarChar(30) // option.exam.code (OASIS)
+  exam_name     String                            @db.VarChar(256) // option.exam.title (OASIS)
+  teachers      Json // option.exam.teachers: Teacher[]
+  slot          deferred_exam_slot
+  day           deferred_session_day              @relation(fields: [day_id, session_id], references: [id, session_id], onDelete: Cascade)
+  teacher_email sent_email_deferred_session_exam?
 }
 
 model sent_email {
-  id                       Int                    @id @default(autoincrement())
-  deferred_session_exam_id Int?                   @unique // un seul envoi par examen planifié
-  sent_at                  DateTime               @default(now()) @db.DateTime(0)
-  sent_by                  Int // sciper de l'admin qui a envoyé
-  recipients_to            Json // string[]
-  recipients_cc            Json // string[]
-  subject                  String                 @db.VarChar(256)
-  body                     String                 @db.MediumText
-  attachment_csv           String?                @db.MediumText
-  exam_code                String                 @db.VarChar(30) // copie de deferred_session_exam.exam_code
-  exam_name                String                 @db.VarChar(256) // copie de deferred_session_exam.exam_name
-  exam                     deferred_session_exam? @relation(fields: [deferred_session_exam_id], references: [id], onDelete: SetNull)
+  id            Int               @id @default(autoincrement())
+  kind          String            @db.VarChar(64) // e.g. email_template.template_key
+  status        sent_email_status @default(sent)
+  sent_at       DateTime          @default(now()) @db.DateTime(0)
+  sent_by       Int? // admin's sciper, null = sent automatically
+  recipients_to Json // string[]
+  recipients_cc Json // string[]
+  subject       String            @db.VarChar(256)
+  body          String            @db.MediumText
+  error         String?           @db.Text
+  context       Json? // snapshot at send time, e.g. { exam_code, exam_name }
+
+  attachments            sent_email_attachment[]
+  deferred_session_exams sent_email_deferred_session_exam[]
+
+  @@index([kind])
+  @@index([sent_at])
 }
 
+enum sent_email_status {
+  sent
+  failed
+  disabled
+}
+
+model sent_email_attachment {
+  id            Int        @id @default(autoincrement())
+  sent_email_id Int
+  file_name     String     @db.VarChar(255)
+  content_type  String     @db.VarChar(100)
+  content       String     @db.MediumText
+  sent_email    sent_email @relation(fields: [sent_email_id], references: [id], onDelete: Cascade)
+}
+
+// one join table per feature
+model sent_email_deferred_session_exam {
+  sent_email_id            Int
+  deferred_session_exam_id Int                   @unique // one email per scheduled exam
+  sent_email               sent_email            @relation(fields: [sent_email_id], references: [id], onDelete: Cascade)
+  exam                     deferred_session_exam @relation(fields: [deferred_session_exam_id], references: [id], onDelete: Cascade)
+
+  @@id([sent_email_id, deferred_session_exam_id])
+}
 
 enum deferred_exam_slot {
   morning
