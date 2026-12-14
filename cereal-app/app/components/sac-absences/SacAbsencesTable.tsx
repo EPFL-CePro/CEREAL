@@ -4,12 +4,17 @@ import { useEffect, useMemo, useRef, useState } from "react"
 
 import {
   type ColumnDef,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
   type SortingState,
-  useReactTable,
+  columnFilteringFeature,
+  createFilteredRowModel,
+  createSortedRowModel,
+  flexRender,
+  globalFilteringFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_text,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table"
 import { toast } from "sonner"
 
@@ -25,6 +30,19 @@ import { type Absence } from "@/types/absence"
 
 import { SacStatusBadge } from "./SacStatusBadge"
 import TreatAbsenceModal from "./TreatAbsenceModal"
+
+// Each table declares the features it uses, with their row models.
+// columnFilteringFeature is required by global filtering.
+const absenceTableFeatures = tableFeatures({
+  columnFilteringFeature,
+  globalFilteringFeature,
+  rowSortingFeature,
+  filteredRowModel: createFilteredRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  // Picked automatically for text columns ("alphanumeric" when the text contains digits).
+  // Number and date columns (stored as timestamps) use the built-in basic sort.
+  sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
+})
 
 export function SacAbsencesTable() {
   const [absences, setAbsences] = useState<Absence[] | null>(null)
@@ -140,7 +158,7 @@ export function SacAbsencesTable() {
       .toLowerCase()
   }
 
-  const columns = useMemo<ColumnDef<Absence>[]>(
+  const columns = useMemo<ColumnDef<typeof absenceTableFeatures, Absence>[]>(
     () => [
       {
         accessorKey: "sciper",
@@ -192,9 +210,8 @@ export function SacAbsencesTable() {
     [],
   )
 
-  // TanStack Table can't be memoized by the React Compiler, which is not enabled in this project
-  // eslint-disable-next-line react-hooks/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: absenceTableFeatures,
     data: absences ?? [],
     columns,
     state: {
@@ -209,9 +226,6 @@ export function SacAbsencesTable() {
         .toLowerCase()
       return getAbsenceSearchText(row.original).includes(search)
     },
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   })
 
   return (

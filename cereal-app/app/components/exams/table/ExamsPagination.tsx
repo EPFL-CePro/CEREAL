@@ -1,12 +1,10 @@
-import { type Table } from "@tanstack/react-table"
-
-import { type Exam } from "@/types/exam"
+import { type ExamTable } from "@/app/components/exams/table/exam-table-features"
 
 const PAGE_SIZES = [10, 20, 30, 40, 50]
 
 // Rows shown, page size and previous / next page
-export default function ExamsPagination({ table }: { table: Table<Exam> }) {
-  const { pageIndex, pageSize } = table.getState().pagination
+export default function ExamsPagination({ table }: { table: ExamTable }) {
+  const { pageIndex, pageSize } = table.state.pagination
   const rowCount = table.getRowModel().rows.length
   const totalRows = table.getRowCount()
   const currentPage = pageIndex + 1

@@ -7,9 +7,8 @@ import {
   ViewColumnsIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline"
-import { type Table } from "@tanstack/react-table"
 
-import { type Exam } from "@/types/exam"
+import { type ExamTable } from "@/app/components/exams/table/exam-table-features"
 
 // Names shown in the column visibility menu
 const COLUMN_LABELS: Record<string, string> = {
@@ -31,7 +30,7 @@ const COLUMN_LABELS: Record<string, string> = {
 }
 
 type ExamsToolbarProps = {
-  table: Table<Exam>
+  table: ExamTable
   academicYear: string
   academicYears: string[]
   onExport: () => void
@@ -45,7 +44,7 @@ export default function ExamsToolbar({
   onExport,
 }: ExamsToolbarProps) {
   const router = useRouter()
-  const { globalFilter, columnFilters } = table.getState()
+  const { globalFilter, columnFilters } = table.state
   const activeFiltersCount =
     columnFilters.length + (String(globalFilter ?? "").trim() ? 1 : 0)
 

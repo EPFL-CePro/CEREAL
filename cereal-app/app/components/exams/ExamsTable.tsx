@@ -5,13 +5,9 @@ import * as React from "react"
 import {
   type ColumnDef,
   type ColumnFiltersState,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
+  type ColumnVisibilityState,
   type SortingState,
-  useReactTable,
-  type VisibilityState,
+  useTable,
 } from "@tanstack/react-table"
 import { toast } from "sonner"
 
@@ -20,6 +16,10 @@ import {
   labelOf,
   teacherNamesOf,
 } from "@/app/components/exams/table/exam-labels"
+import {
+  type ExamTableFeatures,
+  examTableFeatures,
+} from "@/app/components/exams/table/exam-table-features"
 import { getExamColumns } from "@/app/components/exams/table/ExamColumns"
 import ExamDetailsModal from "@/app/components/exams/table/ExamDetailsModal"
 import ExamsGrid from "@/app/components/exams/table/ExamsGrid"
@@ -79,7 +79,7 @@ export default function ExamsTable({
     [],
   )
   const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({})
+    React.useState<ColumnVisibilityState>({})
   const [isColumnVisibilityLoaded, setIsColumnVisibilityLoaded] =
     React.useState(false)
   const [pagination, setPagination] = React.useState({
@@ -186,7 +186,7 @@ export default function ExamsTable({
   )
 
   // UseMemo to prevent render to destroy and recreate all the cells (and make the focus of the remark textarea lost).
-  const columns = React.useMemo<ColumnDef<Exam>[]>(
+  const columns = React.useMemo<ColumnDef<ExamTableFeatures, Exam>[]>(
     () =>
       getExamColumns({
         lookups,
@@ -201,9 +201,8 @@ export default function ExamsTable({
   const goToFirstPage = () =>
     setPagination((current) => ({ ...current, pageIndex: 0 }))
 
-  // TanStack Table can't be memoized by the React Compiler, which is not enabled in this project
-  // eslint-disable-next-line react-hooks/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: examTableFeatures,
     autoResetPageIndex: false,
     data: exams,
     columns,
@@ -262,10 +261,6 @@ export default function ExamsTable({
         (!isNaN(searchedNumber) && numbers.includes(searchedNumber))
       )
     },
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   })
 
   React.useEffect(() => {
@@ -289,7 +284,7 @@ export default function ExamsTable({
           academicYears={academicYears}
           onExport={() =>
             exportExamsToCSV(
-              table.getPrePaginationRowModel().rows.map((row) => row.original),
+              table.getPrePaginatedRowModel().rows.map((row) => row.original),
               { lookups, teachersByCourse },
             )
           }

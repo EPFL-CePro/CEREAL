@@ -1,8 +1,10 @@
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
-import { type Column, type Row } from "@tanstack/react-table"
+import { type Column, type FilterFn } from "@tanstack/react-table"
 
 import DateRangeFilter from "@/app/components/exams/table/DateRangeFilter"
+import { type ExamTableFeatures } from "@/app/components/exams/table/exam-table-features"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
+import { type Exam } from "@/types/exam"
 
 export const NONE = "__none__"
 const FILTER_BASE =
@@ -14,22 +16,21 @@ const FILTER_WIDTH = {
   dateRange: "w-44",
 } as const
 
-export function idEqualsFilter<TData>(
-  row: Row<TData>,
-  columnId: string,
-  selectedValue: unknown,
-) {
+type ExamFilterFn = FilterFn<ExamTableFeatures, Exam>
+
+// Select filter: the exact id, or NONE for the rows without a value
+export const idEqualsFilter: ExamFilterFn = (row, columnId, selectedValue) => {
   if (!selectedValue) return true
   const rowValue = row.getValue(columnId)
   if (selectedValue === NONE) return rowValue === null || rowValue === undefined
   return String(rowValue) === selectedValue
 }
 
-export function numberEqualsFilter<TData>(
-  row: Row<TData>,
-  columnId: string,
-  searchValue: unknown,
-) {
+export const numberEqualsFilter: ExamFilterFn = (
+  row,
+  columnId,
+  searchValue,
+) => {
   const search = String(searchValue ?? "").trim()
   if (!search) return true
   const rowValue = row.getValue(columnId)
@@ -37,11 +38,8 @@ export function numberEqualsFilter<TData>(
   return Number(rowValue) === Number(search)
 }
 
-export function dateRangeFilter<TData>(
-  row: Row<TData>,
-  columnId: string,
-  range: unknown,
-) {
+// Date range filter: [from, to] as YYYY-MM-DD, either side optional
+export const dateRangeFilter: ExamFilterFn = (row, columnId, range) => {
   const [from, to] = (range ?? []) as [string?, string?]
   if (!from && !to) return true
   const date = formatDateOnlyValue(
@@ -52,10 +50,10 @@ export function dateRangeFilter<TData>(
   return !(to && date > to)
 }
 
-export function ColumnFilter<TData>({
+export function ColumnFilter({
   column,
 }: {
-  column: Column<TData, unknown>
+  column: Column<ExamTableFeatures, Exam>
 }) {
   const meta = column.columnDef.meta
   const value = (column.getFilterValue() ?? "") as string
@@ -76,9 +74,9 @@ export function ColumnFilter<TData>({
         className={`${FILTER_BASE} ${FILTER_WIDTH.select} px-2.5`}
       >
         <option value="">All</option>
-        {meta.filterOptions?.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
+        {meta.filterOptions?.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>

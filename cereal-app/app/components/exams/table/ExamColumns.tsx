@@ -2,7 +2,7 @@ import * as React from "react"
 
 import Link from "next/link"
 
-import { type ColumnDef, type SortingFn } from "@tanstack/react-table"
+import { type ColumnDef, type SortFn } from "@tanstack/react-table"
 
 import {
   dateRangeFilter,
@@ -16,6 +16,7 @@ import {
   labelOf,
   teacherNamesOf,
 } from "@/app/components/exams/table/exam-labels"
+import { type ExamTableFeatures } from "@/app/components/exams/table/exam-table-features"
 import {
   type LookupOption,
   LookupSelect,
@@ -32,7 +33,9 @@ const COMPACT_INPUT_CLASS =
 
 // Sorts an id column by the label of each id (case-insensitive), not by the id itself
 const sortByLabel =
-  (getLabel: (id: unknown) => string | undefined): SortingFn<Exam> =>
+  (
+    getLabel: (id: unknown) => string | undefined,
+  ): SortFn<ExamTableFeatures, Exam> =>
   (rowA, rowB, columnId) =>
     (getLabel(rowA.getValue(columnId))?.toLowerCase() ?? "").localeCompare(
       getLabel(rowB.getValue(columnId))?.toLowerCase() ?? "",
@@ -104,7 +107,7 @@ export function getExamColumns({
   saveExam,
   onOpenDetails,
   onDelete,
-}: ExamColumnsOptions): ColumnDef<Exam>[] {
+}: ExamColumnsOptions): ColumnDef<ExamTableFeatures, Exam>[] {
   return [
     {
       accessorKey: "code",
@@ -170,7 +173,7 @@ export function getExamColumns({
           </span>
         </div>
       ),
-      sortingFn: (firstRow, secondRow) =>
+      sortFn: (firstRow, secondRow) =>
         getContactSearchText(firstRow.original.contact).localeCompare(
           getContactSearchText(secondRow.original.contact),
         ),
@@ -192,7 +195,7 @@ export function getExamColumns({
         filterVariant: "select",
         filterOptions: toFilterOptions(lookups.serviceLevel),
       },
-      sortingFn: sortByLabel((id) => labelOf(lookups.serviceLevel, id)),
+      sortFn: sortByLabel((id) => labelOf(lookups.serviceLevel, id)),
     },
     {
       accessorKey: "service_id",
@@ -211,7 +214,7 @@ export function getExamColumns({
         filterVariant: "select",
         filterOptions: toFilterOptions(lookups.service),
       },
-      sortingFn: sortByLabel((id) => labelOf(lookups.service, id)),
+      sortFn: sortByLabel((id) => labelOf(lookups.service, id)),
     },
     {
       accessorKey: "exam_type_id",
@@ -230,7 +233,7 @@ export function getExamColumns({
         filterVariant: "select",
         filterOptions: toFilterOptions(lookups.examType),
       },
-      sortingFn: sortByLabel((id) => labelOf(lookups.examType, id)),
+      sortFn: sortByLabel((id) => labelOf(lookups.examType, id)),
     },
     {
       accessorKey: "exam_status_id",
@@ -249,7 +252,7 @@ export function getExamColumns({
         filterVariant: "select",
         filterOptions: toFilterOptions(lookups.examStatus),
       },
-      sortingFn: sortByLabel((id) => labelOf(lookups.examStatus, id)),
+      sortFn: sortByLabel((id) => labelOf(lookups.examStatus, id)),
     },
     {
       accessorKey: "exam_date",
@@ -268,7 +271,7 @@ export function getExamColumns({
       ),
       meta: { filterVariant: "dateRange" },
       filterFn: dateRangeFilter,
-      sortingFn: (firstRow, secondRow, columnId) => {
+      sortFn: (firstRow, secondRow, columnId) => {
         const examDateA = firstRow.getValue(columnId)
         const examDateB = secondRow.getValue(columnId)
 
@@ -370,7 +373,7 @@ export function getExamColumns({
           ...toFilterOptions(lookups.responsible),
         ],
       },
-      sortingFn: sortByLabel((id) => labelOf(lookups.responsible, id)),
+      sortFn: sortByLabel((id) => labelOf(lookups.responsible, id)),
     },
     {
       accessorKey: "actions",
