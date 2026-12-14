@@ -18,6 +18,7 @@ const attachment = {
 
 function email(overrides: Partial<TeacherListEmail> = {}): TeacherListEmail {
   return {
+    examId: 7,
     examCode: "CS-101",
     examName: "Programming",
     examDate: new Date("2026-07-06T00:00:00.000Z"),
@@ -32,12 +33,15 @@ function email(overrides: Partial<TeacherListEmail> = {}): TeacherListEmail {
       },
     ],
     attachment,
+    sentBy: 999999,
     ...overrides,
   }
 }
 
 beforeEach(() => {
-  vi.mocked(sendTemplatedMail).mockReset()
+  vi.mocked(sendTemplatedMail)
+    .mockReset()
+    .mockResolvedValue({ status: "disabled", sentEmailId: 1 })
 })
 
 describe("sendTeacherListEmail", () => {
@@ -56,7 +60,20 @@ describe("sendTeacherListEmail", () => {
           "1 student is registered to this deferred exam: you will find the list in the attached CSV file.",
       },
       [attachment],
+      expect.anything(),
     )
+  })
+
+  it("records who sent it, a snapshot of the exam and the link to it", async () => {
+    await sendTeacherListEmail(email())
+
+    expect(vi.mocked(sendTemplatedMail).mock.calls[0][3]).toEqual({
+      sentBy: 999999,
+      snapshot: { exam_code: "CS-101", exam_name: "Programming" },
+      links: {
+        deferred_session_exams: { create: { deferred_session_exam_id: 7 } },
+      },
+    })
   })
 
   it("sends no attachment when there is none", async () => {
@@ -66,10 +83,14 @@ describe("sendTeacherListEmail", () => {
   })
 
   it("returns the result of the send", async () => {
-    vi.mocked(sendTemplatedMail).mockResolvedValue({ status: "failed" })
+    vi.mocked(sendTemplatedMail).mockResolvedValue({
+      status: "failed",
+      sentEmailId: 2,
+    })
 
     await expect(sendTeacherListEmail(email())).resolves.toEqual({
       status: "failed",
+      sentEmailId: 2,
     })
   })
 })

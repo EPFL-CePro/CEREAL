@@ -9,19 +9,10 @@ import {
   TEACHER_EMAIL_BLOCK_MESSAGES,
   getTeacherEmailEligibility,
 } from "@/app/lib/deferred-session/teacher-email-eligibility"
-import { saveTeacherEmail } from "@/app/lib/deferred-session/teacher-email-queries"
 import { fetchMultiplePersonsBySciper } from "@/app/lib/epfl/epfl-api"
 import { isMailEnabled } from "@/app/lib/mail/send-template"
 import { type ActionResult } from "@/types/actionResult"
 import { type Teacher } from "@/types/teacher"
-
-// "a@epfl.ch, b@epfl.ch" -> ["a@epfl.ch", "b@epfl.ch"]
-function splitRecipients(recipients: string): string[] {
-  return recipients
-    .split(",")
-    .map((recipient) => recipient.trim())
-    .filter(Boolean)
-}
 
 // Email of each teacher, or the teachers whose email could not be found
 async function fetchTeacherEmails(
@@ -109,6 +100,7 @@ export async function sendDeferredExamTeacherEmail(
   )
 
   const result = await sendTeacherListEmail({
+    examId: exam.id,
     examCode: exam.exam_code,
     examName: exam.exam_name,
     examDate: day.date,
@@ -116,6 +108,7 @@ export async function sendDeferredExamTeacherEmail(
     teacherEmails,
     registrations: exam.registrations,
     attachment,
+    sentBy: Number(admin.sciper),
   })
   if (result.status === "disabled") {
     return { success: false, error: MAIL_DISABLED_ERROR }
@@ -126,30 +119,11 @@ export async function sendDeferredExamTeacherEmail(
       error: "The email could not be sent. Please try again.",
     }
   }
-  const sent = result.mail
-
-  // The email is sent: a failure here only loses the trace
-  try {
-    await saveTeacherEmail({
-      examId,
-      sentBy: Number(admin.sciper),
-      recipientsTo: splitRecipients(sent.to),
-      recipientsCc: splitRecipients(sent.cc),
-      subject: sent.subject,
-      body: sent.body,
-      attachmentCsv: attachment?.content ?? null,
-      examCode: exam.exam_code,
-      examName: exam.exam_name,
-    })
-  } catch (err) {
-    console.error(
-      `[sendDeferredExamTeacherEmail] Email sent but not saved for exam ${examId}`,
-      err,
-    )
+  if (result.sentEmailId === null) {
     return {
       success: true,
       warning:
-        "The email has been sent, but could not be saved: the page will still show the button.",
+        "The email was sent, but its record could not be saved. Do not send it again.",
     }
   }
 
