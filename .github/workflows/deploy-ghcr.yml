@@ -33,7 +33,7 @@ jobs:
       - name: Set image name, tag and Node version
         run: |
           echo "IMAGE_NAME=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
-          echo "IMAGE_TAG=$(jq -r '.version' package.json)" >> "$GITHUB_ENV"
+          echo "IMAGE_TAG=$(jq -r '.version' cereal-app/package.json)" >> "$GITHUB_ENV"
           echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
 
       - name: Log in to the container registry
@@ -63,6 +63,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
+          file: cereal-app.Dockerfile
           target: prod
           push: true
           platforms: linux/amd64

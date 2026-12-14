@@ -11,18 +11,26 @@ jobs:
     name: Typecheck, lint and test
     runs-on: ubuntu-latest
 
+    # The app (package.json, lockfile, sources) lives in cereal-app/
+    defaults:
+      run:
+        working-directory: cereal-app
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
+        with:
+          package_json_file: cereal-app/package.json
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
+          cache-dependency-path: cereal-app/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -37,4 +45,4 @@ jobs:
         run: pnpm lint
 
       - name: Run unit tests
-        run: pnpm test
+        run: pnpm vitest run
