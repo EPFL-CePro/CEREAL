@@ -43,13 +43,15 @@ services:
     stdin_open: true
     tty: true
     # NODE_OPTIONS only on next: set globally, pnpm itself would take the inspector port
-    command: /bin/sh -c "pnpm install --store-dir /pnpm-store && NODE_OPTIONS=--inspect=0.0.0.0:9229 node_modules/.bin/next dev"
+    command: /bin/sh -c "pnpm install && NODE_OPTIONS=--inspect=0.0.0.0:9229 node_modules/.bin/next dev"
     depends_on:
       cereal-app-db:
         condition: service_healthy
     # The rest of the variables come from .env
     environment:
       - NODE_ENV=development
+      # pnpm store on the pnpm-store volume, for every pnpm command run in this container
+      - pnpm_config_store_dir=/pnpm-store
     env_file: .env
     networks:
       - cereal-app-network

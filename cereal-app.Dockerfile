@@ -19,7 +19,7 @@ EXPOSE 3000 9229
 # Deps: download every package listed in the lockfile (and the pinned pnpm)
 # into the store. Only reruns when pnpm-lock.yaml or pnpm-workspace.yaml change.
 FROM pnpm-base AS deps
-COPY ./cereal-app/pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY ./cereal-app/pnpm-lock.yaml ./cereal-app/pnpm-workspace.yaml ./
 RUN pnpm fetch
 
 # Build: all dependencies (dev included) + source
