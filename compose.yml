@@ -25,7 +25,7 @@ services:
       dockerfile: cereal-app.Dockerfile
       target: dev
       args:
-        NODE_VERSION: ${NODE_VERSION:?Run it with make up, or set NODE_VERSION}
+        NODE_VERSION: ${NODE_VERSION}
     container_name: cereal-app
     restart: unless-stopped
     working_dir: /app
