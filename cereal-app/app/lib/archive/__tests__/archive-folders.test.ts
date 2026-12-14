@@ -105,10 +105,7 @@ describe("describeArchiveError", () => {
   it.each([
     [nodeError("EROFS"), "The NAS folder is mounted read-only"],
     [nodeError("EACCES"), "The server cannot write inside the NAS folder"],
-    [
-      nodeError("ENOENT", "spawn unzip"),
-      "The unzip command is not available",
-    ],
+    [nodeError("ENOENT", "spawn unzip"), "The unzip command is not available"],
   ])("explains the known server errors (%s)", (err, expected) => {
     expect(describeArchiveError(err)).toBe(expected)
   })

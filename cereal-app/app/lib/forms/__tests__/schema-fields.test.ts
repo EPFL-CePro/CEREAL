@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { futureDate, numericId, sciper } from "@/app/lib/forms/schema-fields"
 
 // Error message, or undefined when the value is valid
-function errorOf(schema: { safeParse: (v: unknown) => unknown }, value: unknown) {
+function errorOf(
+  schema: { safeParse: (v: unknown) => unknown },
+  value: unknown,
+) {
   const result = schema.safeParse(value) as {
     error?: { issues: { message: string }[] }
   }

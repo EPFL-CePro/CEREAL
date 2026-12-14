@@ -9,7 +9,10 @@ import { getPrintDurationMinutes } from "@/app/lib/crep/print-duration"
 import { prisma } from "@/app/lib/prisma"
 import { type CrepExam, type CrepFileSpecs } from "@/types/crepExam"
 
-export type CrepExamPrintTiming = Pick<CrepExam, "print_date" | "print_duration">
+export type CrepExamPrintTiming = Pick<
+  CrepExam,
+  "print_date" | "print_duration"
+>
 
 // DTO of one exam registered for printing
 export type NewCrepExam = {

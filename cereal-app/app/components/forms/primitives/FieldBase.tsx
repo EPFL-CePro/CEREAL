@@ -115,7 +115,7 @@ export default function FieldBase({
   // A fieldset is named with aria-labelledby rather than a <legend>, because a
   // legend must be the fieldset's first child and can't sit next to the tooltip
   const showHeader = labelPlacement === "top" && (labelContent || helpTooltip)
-  
+
   const header = showHeader ? (
     <div className="flex items-center gap-1">
       {labelContent && as === "fieldset" && (

@@ -8,7 +8,6 @@ import {
 
 import type { CrepExam } from "@/types/crepExam"
 
-
 // All printings happen on the same day: only the time matters in these tests
 const DAY = "2026-12-01"
 
