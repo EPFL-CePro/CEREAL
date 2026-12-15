@@ -179,8 +179,11 @@ CePro team
       body: `
 Hello,
 
-The exam {{description}} has been finished printing and is ready to be picked up at the Repro.
+The exam {{description}} has been printed and is ready to be picked up at the Repro.
 Number of boxes : {{boxes}}
+
+We recommend you check them as soon as possible, so that any potential printing issues can be spotted and fixed well before the exam.
+You will find the main checking guidelines here: https://exadoc.epfl.ch/docs/printing/getting-your-exam-copies-at-the-reprography
 
 Click on this link to find where the Repro is located : https://plan.epfl.ch/?room=%253DBP%200243
 Click on this link to see the Repro's opening hours : https://www.epfl.ch/campus/services/repro/fr/contacts/#ancre2
