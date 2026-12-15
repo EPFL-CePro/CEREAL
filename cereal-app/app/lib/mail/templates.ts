@@ -234,7 +234,7 @@ Best
 CePro
 `,
       to: "{{registrant.email}}",
-      cc: "annonce-absence-examen@groupes.epfl.ch, ged-etu@epfl.ch",
+      cc: "annonce-absence-examen@groupes.epfl.ch, ged-etu@epfl.ch, sac-examen@epfl.ch",
       replyTo: "services.etudiants@epfl.ch",
     },
   },
