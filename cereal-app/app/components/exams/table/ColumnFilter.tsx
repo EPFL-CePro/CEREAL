@@ -10,9 +10,10 @@ export const NONE = "__none__"
 const FILTER_BASE =
   "h-10 rounded-xl border border-slate-200 bg-white text-sm font-normal text-slate-700 shadow-sm outline-none transition focus-within:border-red-300 focus-within:ring-4 focus-within:ring-red-100"
 
+// Text and select follow the width of the column (set by its header and cells), so short columns stay narrow
 const FILTER_WIDTH = {
-  text: "w-44",
-  select: "w-44",
+  text: "w-full min-w-24",
+  select: "w-full min-w-24",
   dateRange: "w-44",
 } as const
 
@@ -96,7 +97,8 @@ export function ColumnFilter({
         type="text"
         value={value}
         onChange={(e) => column.setFilterValue(e.target.value)}
-        placeholder={`Filter ${String(column.columnDef.header).toLowerCase()}...`}
+        // The column name is already in the header, and a longer text would be cut in narrow columns
+        placeholder="Filter..."
         className="w-full min-w-0 border-none bg-transparent outline-none placeholder:text-slate-400"
       />
     </label>
