@@ -50,6 +50,8 @@ services:
     # The rest of the variables come from .env
     environment:
       - NODE_ENV=development
+      # Same root password as cereal-app-db: used by the Prisma commands of the Makefile
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-secret}
       # pnpm store on the pnpm-store volume, for every pnpm command run in this container
       - pnpm_config_store_dir=/pnpm-store
     env_file: .env
