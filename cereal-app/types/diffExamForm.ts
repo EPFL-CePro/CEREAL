@@ -1,9 +1,9 @@
-import { type BoFileForUser } from "./boFile"
+import { type BoExam } from "./boFile"
 
 export type DiffExamFormInputs = {
   startingAbsenceDate: string
   endingAbsenceDate: string
   absenceFile: File[]
-  diffExams: BoFileForUser[]
+  diffExams: BoExam[]
   comment: string
 }

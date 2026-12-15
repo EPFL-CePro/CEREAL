@@ -28,7 +28,7 @@ import { formatDateInputValue } from "@/app/lib/dates/date-time"
 import { submitAbsence } from "@/app/lib/diff-exam-subscribe/actions"
 import { preventEnterSubmit } from "@/app/lib/forms/prevent-enter-submit"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
-import { type BoFileForUser, type BoUserResponse } from "@/types/boFile"
+import { type BoExam, type BoUserResponse } from "@/types/boFile"
 import { type DiffExamFormInputs } from "@/types/diffExamForm"
 
 function getStartOfDay(date: Date) {
@@ -45,9 +45,9 @@ function parseDateInputValue(value: string) {
 }
 
 export default function DiffExamForm() {
-  const [boFileForUser, setBoFileForUser] = React.useState<
-    BoFileForUser[] | null
-  >(null)
+  const [boFileForUser, setBoFileForUser] = React.useState<BoExam[] | null>(
+    null,
+  )
   const [isBoFileLoading, setIsBoFileLoading] = React.useState(true)
   const [boFileError, setBoFileError] = React.useState("")
   // Rights of the student read from the BO file, null when none to show
@@ -101,11 +101,11 @@ export default function DiffExamForm() {
     })
   }, [beginAbsenceDate, boFileForUser, endAbsenceDate])
 
-  function getExamKey(exam: BoFileForUser) {
+  function getExamKey(exam: BoExam) {
     return `${exam["codification matière (indépendant du plan)"]}-${exam["date séance"]}`
   }
 
-  function handleDiffExamChange(exam: BoFileForUser, isChecked: boolean) {
+  function handleDiffExamChange(exam: BoExam, isChecked: boolean) {
     const examKey = getExamKey(exam)
     const nextDiffExams = isChecked
       ? [...selectedDiffExams, exam]
@@ -232,11 +232,15 @@ export default function DiffExamForm() {
       }
       const { boFile, accommodations } = (await res.json()) as BoUserResponse
 
-      // null when no BO file is uploaded
+      /* null when no BO file is uploaded. The rows without a date (no exam,
+      or a date the server could not read) cannot be deferred. */
+      const exams = boFile?.filter(
+        (row): row is BoExam => row["date séance"] !== null,
+      )
       const uniqueBoFile =
-        boFile?.filter(
+        exams?.filter(
           (exam, index) =>
-            boFile.findIndex(
+            exams.findIndex(
               (otherExam) =>
                 otherExam["codification matière (indépendant du plan)"] ===
                   exam["codification matière (indépendant du plan)"] &&

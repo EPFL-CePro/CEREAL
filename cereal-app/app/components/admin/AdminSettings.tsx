@@ -6,6 +6,7 @@ import { ArrowUpTrayIcon, DocumentTextIcon } from "@heroicons/react/24/outline"
 import { toast } from "sonner"
 import * as XLSX from "xlsx"
 
+import BoFileIssues from "@/app/components/admin/BoFileIssues"
 import { useConfirm } from "@/app/components/ui/ConfirmProvider"
 import { startImpersonation } from "@/app/lib/auth/impersonation"
 import {
@@ -27,7 +28,7 @@ import {
 } from "@/app/lib/mail/template-actions"
 import { EMAIL_TEMPLATES, type TemplateContent } from "@/app/lib/mail/templates"
 import { reloadIfOutdatedAction } from "@/app/lib/server-actions/outdated-action"
-import { type XLSXFile } from "@/types/boFile"
+import { type BOFileReadIssue, type XLSXFile } from "@/types/boFile"
 import { type ExamStatus } from "@/types/examStatus"
 import { type Service } from "@/types/service"
 import { type ServiceLevel } from "@/types/serviceLevel"
@@ -120,6 +121,10 @@ export default function AdminSettings() {
   const [selectedBoFile, setSelectedBoFile] = React.useState<File>()
   const [alreadyExistingBo, setAlreadyExistingBo] =
     React.useState<XLSXFile | null>(null)
+  // Dates and times of the BO file that cannot be read, null when unknown
+  const [boFileIssues, setBoFileIssues] = React.useState<
+    BOFileReadIssue[] | null
+  >(null)
 
   function toggleSection(section: string) {
     setCollapsedSections((prev) => ({ ...prev, [section]: !prev[section] }))
@@ -225,7 +230,13 @@ export default function AdminSettings() {
       return
     }
 
-    await refreshExistingBoFile()
+    const issues = await refreshExistingBoFile()
+    if (issues && issues.length > 0) {
+      toast.warning("BO file uploaded with problems", {
+        description:
+          "Some exam dates or times cannot be read: see the list under the file.",
+      })
+    }
   }
 
   const handleBoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -360,7 +371,8 @@ export default function AdminSettings() {
     }
   }
 
-  async function refreshExistingBoFile() {
+  // Gives back the problems of the BO file, null when unknown
+  async function refreshExistingBoFile(): Promise<BOFileReadIssue[] | null> {
     const res = await fetch(
       "/api/cereal/diff-exams/check-existing-xlsx?folder_name=BO",
       {
@@ -369,11 +381,16 @@ export default function AdminSettings() {
     )
     if (!res.ok) {
       console.error(await res.text())
-      return
+      return null
     }
-    const responseJson = await res.json()
+    const responseJson = (await res.json()) as {
+      file: XLSXFile | null
+      issues: BOFileReadIssue[] | null
+    }
 
     setAlreadyExistingBo(responseJson.file)
+    setBoFileIssues(responseJson.issues)
+    return responseJson.issues
   }
 
   React.useEffect(() => {
@@ -921,6 +938,11 @@ export default function AdminSettings() {
                       {alreadyExistingBo.rowCount.toLocaleString()}
                     </dd>
                   </dl>
+                  {boFileIssues && boFileIssues.length > 0 && (
+                    <div className="border-t border-slate-200 p-3">
+                      <BoFileIssues issues={boFileIssues} />
+                    </div>
+                  )}
                 </div>
               ) : (
                 <p className="rounded-md border border-dashed border-slate-300 px-3 py-4 text-center text-sm text-slate-500">

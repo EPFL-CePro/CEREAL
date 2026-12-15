@@ -1,7 +1,10 @@
 // app/api/cereal/diff-exams/check-existing-xlsx/route.ts
 import { type NextRequest, NextResponse } from "next/server"
 
-import { getExistingXLSXFileMetadata } from "@/app/lib/files/deferred-exams-files"
+import {
+  getBOFileReadIssues,
+  getExistingXLSXFileMetadata,
+} from "@/app/lib/files/deferred-exams-files"
 import { auth } from "@/auth"
 
 // ensure Node.js runtime (needed for fs / NAS)
@@ -21,9 +24,19 @@ export async function GET(req: NextRequest) {
 
   try {
     const file = await getExistingXLSXFileMetadata(folderName)
+    /* Only the BO file is checked: its dates and times are shown to the
+    students. If the check fails, the file is still shown (issues unknown). */
+    const issues =
+      file && folderName === "BO"
+        ? await getBOFileReadIssues().catch((error: unknown) => {
+            console.error(error)
+            return null
+          })
+        : null
 
     return NextResponse.json({
       file,
+      issues,
     })
   } catch (err) {
     console.error(err)

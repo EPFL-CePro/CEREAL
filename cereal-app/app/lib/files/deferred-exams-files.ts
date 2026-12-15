@@ -13,8 +13,19 @@ import path from "path"
 
 import * as XLSX from "xlsx"
 
+import {
+  type BODateSystem,
+  describeBOCell,
+  isEmptyBOCell,
+  parseBODate,
+  parseBOTime,
+} from "@/app/lib/files/bo-cell-values"
 import { safeJoinPath } from "@/app/lib/files/safe-path"
-import { type BoFileForUser, type XLSXFile } from "@/types/boFile"
+import {
+  type BOFileReadIssue,
+  type BoFileForUser,
+  type XLSXFile,
+} from "@/types/boFile"
 
 const DEFFERED_EXAMS_DIR = process.env.DEFFERED_EXAMS_DIR
 
@@ -25,8 +36,20 @@ function getDeferredExamsDir(): string {
   return DEFFERED_EXAMS_DIR
 }
 
+// Columns of the BO file read as a date and as times, whatever the cell holds
+const BO_DATE_COLUMN = "date séance"
+const BO_TIME_COLUMNS = ["heure séance", "heure fin séance"]
+
+// Date system of a workbook: Excel for Mac files may count days from 1904
+function getDateSystem(workbook: XLSX.WorkBook): BODateSystem {
+  return { date1904: workbook.Workbook?.WBProps?.date1904 === true }
+}
+
 // date-formatted cells are converted to an ISO string.
-function dateCellToIso(cell: XLSX.CellObject | undefined): string | null {
+function dateCellToIso(
+  cell: XLSX.CellObject | undefined,
+  dateSystem: BODateSystem,
+): string | null {
   if (
     cell?.t !== "n" ||
     typeof cell.v !== "number" ||
@@ -34,7 +57,7 @@ function dateCellToIso(cell: XLSX.CellObject | undefined): string | null {
   )
     return null
 
-  const parsedDate = XLSX.SSF.parse_date_code(cell.v)
+  const parsedDate = XLSX.SSF.parse_date_code(cell.v, dateSystem)
   if (!parsedDate) return null
 
   return new Date(
@@ -42,12 +65,17 @@ function dateCellToIso(cell: XLSX.CellObject | undefined): string | null {
   ).toISOString()
 }
 
+/* Headers of the first row. Spaces around them are removed, and accents are
+written in one form (NFC): "é" can also be "e" followed by an accent, as in
+some files saved on a Mac, and the column would then not be found. */
 function getSheetHeaders(sheet: XLSX.WorkSheet, range: XLSX.Range): string[] {
   return Array.from({ length: range.e.c - range.s.c + 1 }, (_, index) => {
     const cell =
       sheet[XLSX.utils.encode_cell({ r: range.s.r, c: range.s.c + index })]
     const value = cell?.v
-    return value === undefined || value === null ? "" : String(value)
+    return value === undefined || value === null
+      ? ""
+      : String(value).trim().normalize("NFC")
   })
 }
 
@@ -122,6 +150,7 @@ export async function getExistingXLSXFile(
     readFile(filePath),
   ])
   const workbook = XLSX.read(buffer, { type: "buffer", cellNF: true })
+  const dateSystem = getDateSystem(workbook)
   const firstSheetName = workbook.SheetNames[0] ?? ""
   const firstSheet = firstSheetName
     ? workbook.Sheets[firstSheetName]
@@ -151,6 +180,7 @@ export async function getExistingXLSXFile(
 
         const isoDate = dateCellToIso(
           firstSheet[XLSX.utils.encode_cell({ r: row, c: col })],
+          dateSystem,
         )
         if (isoDate) contentRow[header] = isoDate
       }
@@ -195,8 +225,13 @@ export async function getExistingXLSXFileMetadata(
   }
 }
 
+type BOFirstSheet = {
+  sheet: XLSX.WorkSheet | undefined
+  dateSystem: BODateSystem
+}
+
 // First sheet of the uploaded BO file (null if no BO file is uploaded)
-async function readBOFirstSheet(): Promise<XLSX.WorkSheet | undefined | null> {
+async function readBOFirstSheet(): Promise<BOFirstSheet | null> {
   const name = await checkExistingXLSXFile("BO")
   if (!name) return null
 
@@ -204,14 +239,42 @@ async function readBOFirstSheet(): Promise<XLSX.WorkSheet | undefined | null> {
   const buffer = await readFile(filePath)
   const workbook = XLSX.read(buffer, { type: "buffer", cellNF: true })
   const firstSheetName = workbook.SheetNames[0] ?? ""
-  return firstSheetName ? workbook.Sheets[firstSheetName] : undefined
+  return {
+    sheet: firstSheetName ? workbook.Sheets[firstSheetName] : undefined,
+    dateSystem: getDateSystem(workbook),
+  }
+}
+
+/* Value of a cell of the BO file: the date and time columns are read whatever
+the cell holds, the other date-formatted cells are converted to an ISO string */
+function readBOCell(
+  header: string,
+  cell: XLSX.CellObject | undefined,
+  dateSystem: BODateSystem,
+): unknown {
+  if (header === BO_DATE_COLUMN) return parseBODate(cell, dateSystem)
+  if (BO_TIME_COLUMNS.includes(header)) return parseBOTime(cell, dateSystem)
+  return dateCellToIso(cell, dateSystem) ?? cell?.v ?? null
+}
+
+// True when a date or time cell holds something that cannot be read
+function isUnreadableBOCell(
+  header: string,
+  cell: XLSX.CellObject | undefined,
+  dateSystem: BODateSystem,
+): boolean {
+  if (header !== BO_DATE_COLUMN && !BO_TIME_COLUMNS.includes(header)) {
+    return false
+  }
+  return !isEmptyBOCell(cell) && readBOCell(header, cell, dateSystem) === null
 }
 
 export async function getBOFileRowsForSciper(
   sciper: string,
 ): Promise<BoFileForUser[] | null> {
-  const firstSheet = await readBOFirstSheet()
-  if (firstSheet === null) return null
+  const bo = await readBOFirstSheet()
+  if (bo === null) return null
+  const { sheet: firstSheet, dateSystem } = bo
   if (!firstSheet?.["!ref"]) return []
 
   const range = XLSX.utils.decode_range(firstSheet["!ref"])
@@ -248,7 +311,14 @@ export async function getBOFileRowsForSciper(
       const header = headers[headerIndex]
 
       const cell = firstSheet[XLSX.utils.encode_cell({ r: row, c: col })]
-      rowContent[header] = dateCellToIso(cell) ?? cell?.v ?? null
+      rowContent[header] = readBOCell(header, cell, dateSystem)
+
+      // The row stays, without its date or time: the admins see the same warning
+      if (isUnreadableBOCell(header, cell, dateSystem)) {
+        console.warn(
+          `[BO file] Unreadable "${header}" on row ${row + 1} for sciper ${sciper}: "${describeBOCell(cell)}"`,
+        )
+      }
     }
 
     rows.push(rowContent as BoFileForUser)
@@ -263,8 +333,9 @@ export async function getBOFileDecisionsBySciper(): Promise<Map<
   string,
   (string | null)[]
 > | null> {
-  const firstSheet = await readBOFirstSheet()
-  if (firstSheet === null) return null
+  const bo = await readBOFirstSheet()
+  if (bo === null) return null
+  const firstSheet = bo.sheet
 
   const decisions = new Map<string, (string | null)[]>()
   if (!firstSheet?.["!ref"]) return decisions
@@ -293,6 +364,54 @@ export async function getBOFileDecisionsBySciper(): Promise<Map<
   return decisions
 }
 
+/* Problems of the BO file that hide exams from the students: a date or time
+column missing, or a date or time cell that cannot be read. An empty cell is
+not a problem: many rows hold a decision without exam. null when no BO file is
+uploaded. */
+export async function getBOFileReadIssues(): Promise<BOFileReadIssue[] | null> {
+  const bo = await readBOFirstSheet()
+  if (bo === null) return null
+  const { sheet: firstSheet, dateSystem } = bo
+
+  const checkedColumns = [BO_DATE_COLUMN, ...BO_TIME_COLUMNS]
+  if (!firstSheet?.["!ref"]) {
+    return checkedColumns.map((column) => ({ kind: "missingColumn", column }))
+  }
+
+  const range = XLSX.utils.decode_range(firstSheet["!ref"])
+  const headers = getSheetHeaders(firstSheet, range)
+  const issues: BOFileReadIssue[] = []
+
+  for (const column of checkedColumns) {
+    const index = headers.indexOf(column)
+    if (index === -1) {
+      issues.push({ kind: "missingColumn", column })
+      continue
+    }
+
+    for (let row = range.s.r + 1; row <= range.e.r; row++) {
+      const cell =
+        firstSheet[XLSX.utils.encode_cell({ r: row, c: range.s.c + index })]
+      if (isUnreadableBOCell(column, cell, dateSystem)) {
+        issues.push({
+          kind: "unreadableValue",
+          column,
+          row: row + 1,
+          value: describeBOCell(cell),
+        })
+      }
+    }
+  }
+
+  // In the order of the file: row by row, then column by column
+  return issues.sort(
+    (a, b) =>
+      (a.kind === "unreadableValue" ? a.row : 0) -
+        (b.kind === "unreadableValue" ? b.row : 0) ||
+      checkedColumns.indexOf(a.column) - checkedColumns.indexOf(b.column),
+  )
+}
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 const getAbsencesDir = () => safeJoinPath(getDeferredExamsDir(), "certificates")
 const ALLOWED_FILE_TYPES: Record<string, string> = {
@@ -308,23 +427,25 @@ export async function getBOFileOrdinaryExamDates(): Promise<
   Map<string, string>
 > {
   const dates = new Map<string, string>()
-  const firstSheet = await readBOFirstSheet()
-  if (!firstSheet?.["!ref"]) return dates
+  const bo = await readBOFirstSheet()
+  const firstSheet = bo?.sheet
+  if (!bo || !firstSheet?.["!ref"]) return dates
 
   const range = XLSX.utils.decode_range(firstSheet["!ref"])
   const headers = getSheetHeaders(firstSheet, range)
   const codeIndex = headers.indexOf(
     "codification matière (indépendant du plan)",
   )
-  const dateIndex = headers.indexOf("date séance")
+  const dateIndex = headers.indexOf(BO_DATE_COLUMN)
   if (codeIndex === -1 || dateIndex === -1) return dates
 
   for (let row = range.s.r + 1; row <= range.e.r; row++) {
     const code =
       firstSheet[XLSX.utils.encode_cell({ r: row, c: range.s.c + codeIndex })]
         ?.v
-    const date = dateCellToIso(
+    const date = parseBODate(
       firstSheet[XLSX.utils.encode_cell({ r: row, c: range.s.c + dateIndex })],
+      bo.dateSystem,
     )
     if (!code || !date) continue
 
