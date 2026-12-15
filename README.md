@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="./public/cereal.svg" width="400" alt="CEREAL's logo">
+    <img src="./ceral-app/public/cereal.svg" width="400" alt="CEREAL's logo">
 </p>
 <hr>
 
