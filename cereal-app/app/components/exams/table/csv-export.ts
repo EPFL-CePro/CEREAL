@@ -30,6 +30,14 @@ const CSV_COLUMNS: CsvColumn[] = [
         ? teacherNamesOf(teachersByCourse, exam.code).join(" | ")
         : "No teacher",
   },
+  {
+    header: "Emails enseignants",
+    value: (exam, { teachersByCourse }) =>
+      (teachersByCourse[exam.code] ?? [])
+        .map((t) => t.email)
+        .filter(Boolean)
+        .join(";"),
+  },
   { header: "Contact", value: (exam) => parseContact(exam.contact)?.email },
   {
     header: "Date examen",
