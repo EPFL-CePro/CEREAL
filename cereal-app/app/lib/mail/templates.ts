@@ -392,7 +392,7 @@ Your registration for the following deferred examination(s) has also been accept
 
 The official examination convocations will be sent to you in due course.
 
-Please note that registration for a deferred examination is final and binding. As stated on the page Deferred Examinations 2026–2027 for CMS, BA1 and BA2, any absence from a deferred examination will result in the grade "NA" (Not Acquired) being awarded.
+Please note that registration for a deferred examination is final and binding. As stated on the page: https://go.epfl.ch/absence-examen-prope, any absence from a deferred examination will result in the grade "NA" (Not Acquired) being awarded.
 
 If you are unable to attend one or more deferred examinations for medical reasons, we kindly ask you to provide a new medical certificate covering all the examination dates concerned. Please note that no second deferred examination session will be organized.
 
