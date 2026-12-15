@@ -142,6 +142,39 @@ export async function fetchMultiplePersonsBySciper(
   return data.persons
 }
 
+const EMAILS_BATCH_SIZE = 10
+
+// Email of each sciper, in batches so the URL stays short. Cached if revalidate (seconds) is given
+export async function fetchEmailsBySciper(
+  scipers: string[],
+  revalidate?: number,
+): Promise<Record<string, string>> {
+  // Sorted so the same scipers give the same URLs, and so the same cache entries
+  const validScipers = [...new Set(scipers)]
+    .filter((sciper) => SCIPER_REGEX.test(sciper))
+    .sort()
+
+  const batches: string[][] = []
+  for (let i = 0; i < validScipers.length; i += EMAILS_BATCH_SIZE) {
+    batches.push(validScipers.slice(i, i + EMAILS_BATCH_SIZE))
+  }
+
+  const results = await Promise.all(
+    batches.map(async (batch) => {
+      const url = `${EPFL_API_BASE}/persons?ids=${encodeURIComponent(batch.join(","))}`
+      const res = await epflFetch(url, revalidate)
+      return res.ok ? ((await res.json()).persons as EPFLUser[]) : []
+    }),
+  )
+
+  return Object.fromEntries(
+    results
+      .flat()
+      .filter((person) => person.email)
+      .map((person) => [String(person.id), person.email]),
+  )
+}
+
 export async function fetchCeproAdminsIT(): Promise<GroupUser[]> {
   const url = `${EPFL_API_BASE}/groups/CePro_admin_IT/members`
   const res = await epflFetch(url, 60 * 60 * 24) // Cached 1 day

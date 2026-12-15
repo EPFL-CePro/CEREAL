@@ -10,6 +10,7 @@ import {
 } from "@/app/lib/database"
 import { fetchCeproAdminsIT } from "@/app/lib/epfl/epfl-api"
 import { fetchTeachersByCourseCode } from "@/app/lib/epfl/oasis-api"
+import { enrichTeachersWithEmails } from "@/app/lib/exams/enrich-teachers"
 import { auth } from "@/auth"
 import { type GroupUser } from "@/types/groupUser"
 import { type Teacher } from "@/types/teacher"
@@ -66,6 +67,13 @@ export default async function Page({
     ),
   ])
 
+  // Cached 24 hours
+  const teachersWithEmails = await enrichTeachersWithEmails(
+    teachersByCourse,
+    exams.map((exam) => exam.code),
+    60 * 60 * 24,
+  )
+
   return (
     <main>
       <ExamsTable
@@ -80,7 +88,7 @@ export default async function Page({
         // Most recent year at the top of the select
         academicYears={allAcademicYears.toReversed()}
         ceproAdminsIT={ceproAdminsIT}
-        teachersByCourse={teachersByCourse}
+        teachersByCourse={teachersWithEmails}
       />
     </main>
   )
