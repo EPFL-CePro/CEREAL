@@ -1,11 +1,24 @@
 import { hasAccommodationsToOrganise } from "@/app/lib/accommodations/display"
-import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
+import {
+  formatDateOnlyValue,
+  fromDatabaseDateTime,
+} from "@/app/lib/dates/date-time"
 import { toCsv } from "@/app/lib/files/csv"
 import { type MailAttachment } from "@/app/lib/mail/send-template"
 import { type TrackedRegistration } from "@/types/deferredSessionTracking"
 
-export const NO_STUDENT_MESSAGE =
-  "No student is registered to this deferred exam."
+// Sentences of the email body, French then English: the list itself is in the attached CSV file
+export const STUDENTS_LIST_MESSAGES = {
+  fr: "Cf liste en pièce jointe.",
+  en: "Please find the list attached.",
+}
+export const NO_STUDENT_MESSAGES = {
+  fr: "Aucun·e étudiant·e n’est inscrit·e à cet examen différé.",
+  en: "No student is registered to this deferred exam.",
+}
+
+// The teachers must submit the PDF of the exam one week before it
+const SUBMISSION_DEADLINE_DAYS_BEFORE_EXAM = 7
 
 export type StudentRegistration = Pick<
   TrackedRegistration,
@@ -65,13 +78,30 @@ export function buildStudentsAttachment(
   }
 }
 
-// Sentence of the email body: the list itself is in the attached CSV file
-export function formatStudentsSummary(
-  registrations: StudentRegistration[],
-): string {
-  const count = getAcceptedStudents(registrations).length
-  if (count === 0) return NO_STUDENT_MESSAGE
+// French and English sentences saying where the list is, or that nobody is registered
+export function formatStudentsSummary(registrations: StudentRegistration[]): {
+  fr: string
+  en: string
+} {
+  return getAcceptedStudents(registrations).length === 0
+    ? NO_STUDENT_MESSAGES
+    : STUDENTS_LIST_MESSAGES
+}
 
-  const students = count === 1 ? "1 student is" : `${count} students are`
-  return `${students} registered to this deferred exam: you will find the list in the attached CSV file.`
+/* Deadline to submit the PDF of the exam: 7 calendar days before the deferred
+exam (weekends included). The date is computed on the local calendar day, so
+that a change of time between both dates does not shift it. */
+export function getSubmissionDeadline(examDate: Date): Date {
+  const day = fromDatabaseDateTime(examDate)
+  return new Date(
+    day.getFullYear(),
+    day.getMonth(),
+    day.getDate() - SUBMISSION_DEADLINE_DAYS_BEFORE_EXAM,
+  )
+}
+
+// 2027-07-10 -> "10.07.2027"
+export function formatDottedDate(value: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${pad(value.getDate())}.${pad(value.getMonth() + 1)}.${value.getFullYear()}`
 }

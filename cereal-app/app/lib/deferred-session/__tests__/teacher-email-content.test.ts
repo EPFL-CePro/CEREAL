@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest"
 
 import { type AccommodationDisplay } from "@/app/lib/accommodations/display"
 import {
-  NO_STUDENT_MESSAGE,
+  NO_STUDENT_MESSAGES,
+  STUDENTS_LIST_MESSAGES,
   buildStudentsAttachment,
   buildStudentsCsv,
+  formatDottedDate,
   formatStudentsSummary,
   getStudentsCsvFilename,
+  getSubmissionDeadline,
 } from "@/app/lib/deferred-session/teacher-email-content"
 import { type SacStatus } from "@/types/sacStatus"
 
@@ -135,25 +138,53 @@ describe("buildStudentsAttachment", () => {
 })
 
 describe("formatStudentsSummary", () => {
-  it("gives the number of accepted students", () => {
+  it("says in French and English that the list is attached", () => {
     expect(
       formatStudentsSummary([
         student(111111, "Ada", "Lovelace"),
-        student(222222, "Alan", "Turing"),
         student(333333, "Grace", "Hopper", "not_accepted"),
       ]),
-    ).toBe(
-      "2 students are registered to this deferred exam: you will find the list in the attached CSV file.",
-    )
-    expect(formatStudentsSummary([student(1, "Ada", "Lovelace")])).toBe(
-      "1 student is registered to this deferred exam: you will find the list in the attached CSV file.",
-    )
+    ).toEqual(STUDENTS_LIST_MESSAGES)
   })
 
   it("says that nobody is registered when no student is accepted", () => {
-    expect(formatStudentsSummary([])).toBe(NO_STUDENT_MESSAGE)
+    expect(formatStudentsSummary([])).toEqual(NO_STUDENT_MESSAGES)
     expect(
       formatStudentsSummary([student(1, "Ada", "Lovelace", "not_accepted")]),
-    ).toBe(NO_STUDENT_MESSAGE)
+    ).toEqual(NO_STUDENT_MESSAGES)
+  })
+})
+
+describe("getSubmissionDeadline", () => {
+  it("is 7 calendar days before the exam, weekends included", () => {
+    // Monday 2026-07-06 -> Monday 2026-06-29
+    expect(
+      formatDottedDate(
+        getSubmissionDeadline(new Date("2026-07-06T00:00:00.000Z")),
+      ),
+    ).toBe("29.06.2026")
+  })
+
+  it("goes back across a month and a year", () => {
+    expect(
+      formatDottedDate(
+        getSubmissionDeadline(new Date("2027-01-03T00:00:00.000Z")),
+      ),
+    ).toBe("27.12.2026")
+  })
+
+  it("is not shifted by a change of time", () => {
+    // Switch to summer time on 2027-03-28
+    expect(
+      formatDottedDate(
+        getSubmissionDeadline(new Date("2027-04-01T00:00:00.000Z")),
+      ),
+    ).toBe("25.03.2027")
+  })
+})
+
+describe("formatDottedDate", () => {
+  it("formats the date as DD.MM.YYYY", () => {
+    expect(formatDottedDate(new Date(2027, 6, 10))).toBe("10.07.2027")
   })
 })

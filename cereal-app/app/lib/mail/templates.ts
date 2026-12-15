@@ -510,25 +510,69 @@ CePro
       { token: "examDate", desc: "Date of the deferred exam" },
       { token: "slot", desc: "Morning or afternoon" },
       {
-        token: "students",
-        desc: "Number of accepted students (their list is the attached CSV file), or a sentence saying that nobody is registered",
+        token: "studentsListFr",
+        desc: "French sentence saying that the list is attached, or that nobody is registered",
+      },
+      {
+        token: "studentsListEn",
+        desc: "English sentence saying that the list is attached, or that nobody is registered",
+      },
+      {
+        token: "submissionDeadline",
+        desc: "Deadline to submit the PDF of the exam: deferred exam date minus 7 days (DD.MM.YYYY)",
       },
     ],
     defaults: {
-      subject: "[CePro] {{examCode}} - Deferred exam on {{examDate}}",
+      subject:
+        "[CePro] {{examCode}} - Examen différé du {{examDate}} / Deferred exam on {{examDate}}",
       body: `
-Hello,
+---English below---
 
-Here is the final registration status for your deferred exam:
+Chères enseignantes, chers enseignants,
 
-- Exam : {{examCode}} - {{examName}}
-- Date : {{examDate}} ({{slot}})
+Des étudiant.e.s absent.e.s à l’examen ordinaire et ayant justifié.e.s leur absence selon la procédure, se sont inscrit.e.s pour passer l’examen différé. {{studentsListFr}}
+Merci de vous assurer que parmi les étudiant.e.s inscrit.e.s à l’examen différé aucun n’ait passé l’examen ordinaire car cela n’est pas autorisé. Si vous constatez un tel cas merci de prévenir le CePro.
 
-{{students}}
+Dépôt de l’examen différé :
+Afin de permettre le dépôt de l’examen différé, géré par le CePro, nous vous remercions de bien vouloir compléter le formulaire ci-dessous et de soumettre le fichier PDF de l’examen selon les modalités précisées dans ce formulaire.
+https://forms.office.com/e/9JfMpQXq7c (connexion gaspar et VPN)
 
-Best
+Le délai est fixé au {{submissionDeadline}} à midi.
 
-CePro
+Une fois le pdf soumis, le CePro se chargera de l’impression, de la convocation des étudiants, de la surveillance (y compris pour les aménagements). Vous recevrez dans l’après midi de l’examen un email avec le scan des copies des étudiant.es présent.e.s pour correction.
+
+Procédure de soumission des notes :
+Lors de la saisie des notes de l'examen ordinaire, nous vous remercions de laisser le champ « Note » vide et de cocher « absent » pour tous les étudiant·e·s absent·e·s figurant sur la liste des inscrits à l’examen différé.
+Après l’examen différé, vous disposez d’un délai maximal de 5 jours pour soumettre les notes correspondantes. Lors de la saisie de la note, merci d’indiquer le commentaire « Note examen différé » dans le champ Commentaire note, afin de permettre au Service académique d’identifier clairement l’origine de la note.
+Si un·e étudiant·e inscrit·e à l’examen différé ne s’y présente pas, merci de saisir « NA » dans le champ note et d’ajouter le commentaire « Absent·e examen différé » dans le champ Commentaire note.
+
+En cas de questions, n’hésitez pas à nous contacter !
+Cordialement,
+L’équipe du CePro
+
+////////////////////
+
+Dear teachers,
+
+Students who were absent from the ordinary exam and who justified their absence according to the procedure have registered to take the deferred exam. {{studentsListEn}}
+Please make sure that none of the students registered for the deferred exam took the ordinary exam, as this is not allowed. If you notice such a case, please inform the CePro.
+
+Submission of the deferred exam:
+To allow the submission of the deferred exam, managed by the CePro, please fill in the form below and submit the PDF file of the exam as specified in this form.
+https://forms.office.com/e/9JfMpQXq7c (GASPAR login and VPN)
+
+The deadline is {{submissionDeadline}} at noon.
+
+Once the PDF is submitted, the CePro will take care of the printing, the convocation of the students and the invigilation (including for accommodations). On the afternoon of the exam, you will receive an email with the scans of the papers of the students present, for grading.
+
+Grade submission procedure:
+When entering the grades of the ordinary exam, please leave the "Grade" field empty and tick "absent" for all the absent students who appear on the list of students registered for the deferred exam.
+After the deferred exam, you have a maximum of 5 days to submit the corresponding grades. When entering the grade, please write the comment "Note examen différé" in the grade comment field, so that the Registrar's Office can clearly identify the origin of the grade.
+If a student registered for the deferred exam does not attend it, please enter "NA" in the grade field and add the comment "Absent·e examen différé" in the grade comment field.
+
+If you have any questions, do not hesitate to contact us!
+Best regards,
+The CePro team
 `,
       to: "{{teachers.email}}",
       cc: "cepro-exams@epfl.ch",

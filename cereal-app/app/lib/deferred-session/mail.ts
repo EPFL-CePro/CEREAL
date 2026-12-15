@@ -3,7 +3,9 @@ import "server-only"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import {
   type StudentRegistration,
+  formatDottedDate,
   formatStudentsSummary,
+  getSubmissionDeadline,
 } from "@/app/lib/deferred-session/teacher-email-content"
 import {
   type MailAttachment,
@@ -30,6 +32,7 @@ export type TeacherListEmail = {
 export async function sendTeacherListEmail(
   email: TeacherListEmail,
 ): Promise<MailResult> {
+  const summary = formatStudentsSummary(email.registrations)
   return sendTemplatedMail(
     "deferred_exam_teacher_list",
     {
@@ -38,7 +41,11 @@ export async function sendTeacherListEmail(
       examName: email.examName,
       examDate: formatDateOnlyValue(email.examDate),
       slot: email.slot,
-      students: formatStudentsSummary(email.registrations),
+      studentsListFr: summary.fr,
+      studentsListEn: summary.en,
+      submissionDeadline: formatDottedDate(
+        getSubmissionDeadline(email.examDate),
+      ),
     },
     email.attachment ? [email.attachment] : [],
     {
