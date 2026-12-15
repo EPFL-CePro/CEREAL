@@ -252,3 +252,285 @@ describe("getBOFileDecisionsBySciper", () => {
     expect(await getBOFileDecisionsBySciper()).toEqual(new Map())
   })
 })
+
+describe("dates and times of the BO file", () => {
+  const HEADERS = [
+    "SCIPER",
+    "Détails décision commission",
+    "codification matière (indépendant du plan)",
+    "date séance",
+    "heure séance",
+    "heure fin séance",
+  ]
+
+  async function loadModule() {
+    vi.resetModules()
+    return import("@/app/lib/files/deferred-exams-files")
+  }
+
+  /* BO file with the given rows, the first one being the headers. A cell can
+  be given as a SheetJS cell to choose its type and format. */
+  async function writeBOFile(
+    rows: unknown[][],
+    { date1904 = false }: { date1904?: boolean } = {},
+  ) {
+    const sheet = XLSX.utils.aoa_to_sheet(
+      rows.map((row) =>
+        row.map((value) =>
+          value !== null && typeof value === "object" && "t" in value
+            ? null
+            : value,
+        ),
+      ),
+    )
+    rows.forEach((row, r) =>
+      row.forEach((value, c) => {
+        if (value !== null && typeof value === "object" && "t" in value) {
+          sheet[XLSX.utils.encode_cell({ r, c })] = value as XLSX.CellObject
+        }
+      }),
+    )
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, sheet, "BO")
+    if (date1904) workbook.Workbook = { WBProps: { date1904: true } }
+
+    await mkdir(path.join(baseDir, "BO"))
+    await writeFile(
+      path.join(baseDir, "BO", "bo.xlsx"),
+      XLSX.write(workbook, { type: "buffer", bookType: "xlsx" }) as Buffer,
+    )
+  }
+
+  const textCell = (v: string): XLSX.CellObject => ({ t: "s", v, z: "@" })
+  const dateCell = (v: number): XLSX.CellObject => ({
+    t: "n",
+    v,
+    z: "dd/mm/yyyy",
+  })
+
+  beforeEach(async () => {
+    baseDir = await mkdtemp(path.join(os.tmpdir(), "cereal-bo-dates-"))
+    vi.stubEnv("DEFFERED_EXAMS_DIR", baseDir)
+  })
+
+  afterEach(async () => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+    await rm(baseDir, { recursive: true, force: true })
+  })
+
+  describe("getBOFileRowsForSciper", () => {
+    it("reads a date and times written as texts (issue: exam never shown)", async () => {
+      await writeBOFile([
+        HEADERS,
+        [
+          348084,
+          "Tiers temps",
+          "MATH-101(f)",
+          textCell("15/12/2026"),
+          textCell("09:15"),
+          textCell("12:45"),
+        ],
+      ])
+      const { getBOFileRowsForSciper } = await loadModule()
+
+      const [row] = (await getBOFileRowsForSciper("348084")) ?? []
+
+      expect(row["date séance"]).toBe("2026-12-15T00:00:00.000Z")
+      expect(row["heure séance"]).toBe("09:15")
+      expect(row["heure fin séance"]).toBe("12:45")
+    })
+
+    it("reads a real Excel date and real Excel times", async () => {
+      await writeBOFile([
+        HEADERS,
+        [
+          111111,
+          null,
+          "CS-101",
+          dateCell(46371),
+          { t: "n", v: 9.25 / 24, z: "hh:mm" },
+          { t: "n", v: 12.75 / 24, z: "hh:mm" },
+        ],
+      ])
+      const { getBOFileRowsForSciper } = await loadModule()
+
+      const [row] = (await getBOFileRowsForSciper("111111")) ?? []
+
+      expect(row["date séance"]).toBe("2026-12-15T00:00:00.000Z")
+      expect(row["heure séance"]).toBe("09:15")
+      expect(row["heure fin séance"]).toBe("12:45")
+    })
+
+    it("reads a date number without date format", async () => {
+      await writeBOFile([
+        HEADERS,
+        [111111, null, "CS-101", 46371, textCell("09:15"), textCell("12:45")],
+      ])
+      const { getBOFileRowsForSciper } = await loadModule()
+
+      const [row] = (await getBOFileRowsForSciper("111111")) ?? []
+
+      expect(row["date séance"]).toBe("2026-12-15T00:00:00.000Z")
+    })
+
+    it("reads the dates of a file in the 1904 date system", async () => {
+      await writeBOFile(
+        [HEADERS, [111111, null, "CS-101", dateCell(46371 - 1462)]],
+        { date1904: true },
+      )
+      const { getBOFileRowsForSciper } = await loadModule()
+
+      const [row] = (await getBOFileRowsForSciper("111111")) ?? []
+
+      expect(row["date séance"]).toBe("2026-12-15T00:00:00.000Z")
+    })
+
+    it("finds the columns despite spaces and accents written in two characters", async () => {
+      await writeBOFile([
+        [
+          " SCIPER ",
+          "codification matière (indépendant du plan)",
+          "date séance ",
+        ],
+        [111111, "CS-101", textCell("15.12.2026")],
+      ])
+      const { getBOFileRowsForSciper } = await loadModule()
+
+      const [row] = (await getBOFileRowsForSciper("111111")) ?? []
+
+      expect(row["date séance"]).toBe("2026-12-15T00:00:00.000Z")
+    })
+
+    it("keeps a row whose date cannot be read, without date, and logs it", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      await writeBOFile([
+        HEADERS,
+        [
+          111111,
+          "Tiers temps",
+          "CS-101",
+          textCell("12/31/2026"),
+          textCell("9h15"),
+          textCell("midi"),
+        ],
+      ])
+      const { getBOFileRowsForSciper } = await loadModule()
+
+      const [row] = (await getBOFileRowsForSciper("111111")) ?? []
+
+      // The row still gives the decision of the commission
+      expect(row["Détails décision commission"]).toBe("Tiers temps")
+      expect(row["date séance"]).toBeNull()
+      expect(row["heure séance"]).toBe("09:15")
+      expect(row["heure fin séance"]).toBeNull()
+      expect(warn).toHaveBeenCalledTimes(2)
+      expect(warn).toHaveBeenCalledWith(
+        '[BO file] Unreadable "date séance" on row 2 for sciper 111111: "12/31/2026"',
+      )
+      expect(warn).toHaveBeenCalledWith(
+        '[BO file] Unreadable "heure fin séance" on row 2 for sciper 111111: "midi"',
+      )
+    })
+
+    it("does not log the empty cells of a row without exam", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      await writeBOFile([
+        HEADERS,
+        [111111, "Tiers temps", null, null, null, ""],
+      ])
+      const { getBOFileRowsForSciper } = await loadModule()
+
+      const [row] = (await getBOFileRowsForSciper("111111")) ?? []
+
+      expect(row["date séance"]).toBeNull()
+      expect(row["heure séance"]).toBeNull()
+      expect(row["heure fin séance"]).toBeNull()
+      expect(warn).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("getBOFileOrdinaryExamDates", () => {
+    it("reads the dates whatever their type, and skips the unreadable ones", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {})
+      await writeBOFile([
+        HEADERS,
+        [111111, null, "MATH-101", textCell("15/12/2026")],
+        [222222, null, "CS-101", dateCell(46360)],
+        [333333, null, "PHYS-101", textCell("bientôt")],
+      ])
+      const { getBOFileOrdinaryExamDates } = await loadModule()
+
+      expect(await getBOFileOrdinaryExamDates()).toEqual(
+        new Map([
+          ["MATH-101", "2026-12-15T00:00:00.000Z"],
+          ["CS-101", "2026-12-04T00:00:00.000Z"],
+        ]),
+      )
+    })
+  })
+
+  describe("getBOFileReadIssues", () => {
+    it("returns null when no BO file is uploaded", async () => {
+      const { getBOFileReadIssues } = await loadModule()
+
+      expect(await getBOFileReadIssues()).toBeNull()
+    })
+
+    it("returns no issue for readable or empty cells", async () => {
+      await writeBOFile([
+        HEADERS,
+        [111111, null, "MATH-101", textCell("15/12/2026"), "09:15", "12:45"],
+        [111111, null, "CS-101", dateCell(46371), 0.5, null],
+        [222222, "Tiers temps", null, null, null, null],
+      ])
+      const { getBOFileReadIssues } = await loadModule()
+
+      expect(await getBOFileReadIssues()).toEqual([])
+    })
+
+    it("lists the unreadable cells in the order of the file", async () => {
+      await writeBOFile([
+        HEADERS,
+        [111111, null, "MATH-101", textCell("15/12/2026"), "09:15", "12:45"],
+        [111111, null, "CS-101", textCell("12/31/2026"), "25:00", "12:45"],
+        [222222, null, "PHYS-101", textCell("TBD"), "09:15", "12:45"],
+      ])
+      const { getBOFileReadIssues } = await loadModule()
+
+      expect(await getBOFileReadIssues()).toEqual([
+        {
+          kind: "unreadableValue",
+          column: "date séance",
+          row: 3,
+          value: "12/31/2026",
+        },
+        {
+          kind: "unreadableValue",
+          column: "heure séance",
+          row: 3,
+          value: "25:00",
+        },
+        {
+          kind: "unreadableValue",
+          column: "date séance",
+          row: 4,
+          value: "TBD",
+        },
+      ])
+    })
+
+    it("lists the missing date and time columns", async () => {
+      await writeBOFile([
+        ["SCIPER", "date séance"],
+        [111111, null],
+      ])
+      const { getBOFileReadIssues } = await loadModule()
+
+      expect(await getBOFileReadIssues()).toEqual([
+        { kind: "missingColumn", column: "heure séance" },
+        { kind: "missingColumn", column: "heure fin séance" },
+      ])
+    })
+  })
+})
