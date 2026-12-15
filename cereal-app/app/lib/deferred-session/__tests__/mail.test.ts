@@ -4,6 +4,7 @@ import {
   type TeacherListEmail,
   sendTeacherListEmail,
 } from "@/app/lib/deferred-session/mail"
+import { STUDENTS_LIST_MESSAGES } from "@/app/lib/deferred-session/teacher-email-content"
 import { sendTemplatedMail } from "@/app/lib/mail/send-template"
 
 vi.mock("@/app/lib/mail/send-template", () => ({
@@ -30,6 +31,14 @@ function email(overrides: Partial<TeacherListEmail> = {}): TeacherListEmail {
         first_name: "Ada",
         last_name: "Lovelace",
         sac_status: "accepted",
+        accommodations: {
+          status: "reviewed",
+          source: "bo",
+          extraTimePercent: null,
+          breaksCapPercent: null,
+          tablet: false,
+          badges: [],
+        },
       },
     ],
     attachment,
@@ -56,8 +65,9 @@ describe("sendTeacherListEmail", () => {
         examName: "Programming",
         examDate: "2026-07-06",
         slot: "afternoon",
-        students:
-          "1 student is registered to this deferred exam: you will find the list in the attached CSV file.",
+        studentsListFr: STUDENTS_LIST_MESSAGES.fr,
+        studentsListEn: STUDENTS_LIST_MESSAGES.en,
+        submissionDeadline: "29.06.2026",
       },
       [attachment],
       expect.anything(),
