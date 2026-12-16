@@ -34,7 +34,6 @@ import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
 import { getContactSearchText, parseContact } from "@/app/lib/exams/contact"
 import { type ExamChanges } from "@/app/lib/exams/schema"
 import { type Exam } from "@/types/exam"
-import { type ExamStatus } from "@/types/examStatus"
 import { type Teacher } from "@/types/teacher"
 
 // Base look shared by the inputs, selects and textarea of the table
@@ -134,7 +133,6 @@ type ExamColumnsOptions = {
   // Data shown in the cells
   lookups: ExamLookups
   teachersByCourse: Record<string, Teacher[]>
-  examStatus: ExamStatus[]
   // Actions of the cells, handled by ExamsTable
   saveExam: SaveExam
   onOpenDetails: (exam: Exam) => void
@@ -145,7 +143,6 @@ type ExamColumnsOptions = {
 export function getExamColumns({
   lookups,
   teachersByCourse,
-  examStatus,
   saveExam,
   onOpenDetails,
   onDelete,
@@ -164,18 +161,11 @@ export function getExamColumns({
       accessorKey: "name",
       header: "Course",
       cell: ({ row }) => (
-        <div className="flex min-w-0 max-w-56 items-center gap-2 text-sm font-semibold text-slate-950 md:text-base">
-          <span
-            className="size-2 shrink-0 rounded-full"
-            style={{
-              backgroundColor: examStatus.find(
-                (status) => status.id === row.original.exam_status_id,
-              )?.color,
-            }}
-          />
-          <span className="truncate" title={row.original.name}>
-            {row.original.name}
-          </span>
+        <div
+          className="min-w-0 max-w-56 truncate text-sm font-semibold text-slate-950 md:text-base"
+          title={row.original.name}
+        >
+          {row.original.name}
         </div>
       ),
     },
@@ -262,6 +252,7 @@ export function getExamColumns({
     {
       accessorKey: "exam_status_id",
       header: "Status",
+      // Pill in the color of the status (colors given by lookups.examStatus)
       cell: ({ row }) => (
         <LookupSelect
           value={row.original.exam_status_id}

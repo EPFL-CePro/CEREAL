@@ -176,7 +176,11 @@ export default function ExamsTable({
       serviceLevel: serviceLevels.map((s) => ({ id: s.id, label: s.name })),
       service: services.map((s) => ({ id: s.id, label: s.code })),
       examType: examTypes.map((t) => ({ id: t.id, label: t.code })),
-      examStatus: examStatus.map((s) => ({ id: s.id, label: s.code })),
+      examStatus: examStatus.map((s) => ({
+        id: s.id,
+        label: s.code,
+        color: s.color,
+      })),
       responsible: ceproAdminsIT.map((a) => ({
         id: Number(a.id),
         label: a.display,
@@ -191,12 +195,11 @@ export default function ExamsTable({
       getExamColumns({
         lookups,
         teachersByCourse,
-        examStatus,
         saveExam,
         onOpenDetails: setSelectedExam,
         onDelete: handleDelete,
       }),
-    [lookups, teachersByCourse, examStatus, saveExam, handleDelete],
+    [lookups, teachersByCourse, saveExam, handleDelete],
   )
   const goToFirstPage = () =>
     setPagination((current) => ({ ...current, pageIndex: 0 }))
