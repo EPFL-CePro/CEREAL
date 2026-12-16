@@ -21,6 +21,7 @@ import {
   examTableFeatures,
 } from "@/app/components/exams/table/exam-table-features"
 import { getExamColumns } from "@/app/components/exams/table/ExamColumns"
+import ExamCommentsModal from "@/app/components/exams/table/ExamCommentsModal"
 import ExamDetailsModal from "@/app/components/exams/table/ExamDetailsModal"
 import ExamsGrid from "@/app/components/exams/table/ExamsGrid"
 import ExamsPagination from "@/app/components/exams/table/ExamsPagination"
@@ -75,6 +76,7 @@ export default function ExamsTable({
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [exams, setExams] = React.useState<Exam[]>(initialExams)
   const [selectedExam, setSelectedExam] = React.useState<Exam | null>(null)
+  const [commentsExam, setCommentsExam] = React.useState<Exam | null>(null)
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     [],
   )
@@ -198,6 +200,7 @@ export default function ExamsTable({
         saveExam,
         onOpenDetails: setSelectedExam,
         onDelete: handleDelete,
+        onOpenComments: setCommentsExam,
       }),
     [lookups, teachersByCourse, saveExam, handleDelete],
   )
@@ -304,6 +307,22 @@ export default function ExamsTable({
             examTypes={examTypes}
             examStatus={examStatus}
             onClose={() => setSelectedExam(null)}
+          />
+        )}
+
+        {commentsExam && (
+          <ExamCommentsModal
+            exam={commentsExam}
+            onClose={() => setCommentsExam(null)}
+            onCountChange={(count) =>
+              setExams((currentExams) =>
+                currentExams.map((exam) =>
+                  exam.id === commentsExam.id
+                    ? { ...exam, comments_count: count }
+                    : exam,
+                ),
+              )
+            }
           />
         )}
       </div>
