@@ -4,12 +4,10 @@ import Link from "next/link"
 
 import {
   ChatBubbleLeftRightIcon,
-  ClipboardDocumentIcon,
   InformationCircleIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline"
 import { type ColumnDef, type SortFn } from "@tanstack/react-table"
-import { toast } from "sonner"
 
 import {
   dateRangeFilter,
@@ -28,8 +26,12 @@ import {
   type LookupOption,
   LookupSelect,
 } from "@/app/components/exams/table/LookupSelect"
+import {
+  type Person,
+  PeopleCell,
+} from "@/app/components/exams/table/PeopleCell"
 import { formatDateOnlyValue } from "@/app/lib/dates/date-time"
-import { formatContact, getContactSearchText } from "@/app/lib/exams/contact"
+import { getContactSearchText, parseContact } from "@/app/lib/exams/contact"
 import { type ExamChanges } from "@/app/lib/exams/schema"
 import { type Exam } from "@/types/exam"
 import { type ExamStatus } from "@/types/examStatus"
@@ -41,9 +43,6 @@ const FIELD_CLASS =
 const COMPACT_INPUT_CLASS = `${FIELD_CLASS} h-9 px-2.5`
 // Without the browser's up/down arrows, which take most of the width
 const NUMBER_INPUT_CLASS = `${COMPACT_INPUT_CLASS} w-16 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`
-const TEXT_CELL_CLASS = "min-w-0 text-sm text-slate-700"
-const LINK_CLASS =
-  "underline decoration-slate-300 decoration-dotted underline-offset-2 hover:text-blue-700 hover:decoration-solid hover:decoration-blue-700"
 
 const ICON_ACTION_CLASS =
   "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg transition"
@@ -112,63 +111,23 @@ function RemarkTextarea({ defaultValue, onSave }: RemarkTextareaProps) {
   )
 }
 
-function CopyEmailsButton({ emails }: { emails: string[] }) {
-  return (
-    <button
-      type="button"
-      onClick={() =>
-        navigator.clipboard
-          // "; " is the separator Outlook expects when pasting into the To field
-          .writeText(emails.join("; "))
-          .then(() => toast.success("Emails copied"))
-          .catch(() => toast.error("Could not copy the emails"))
-      }
-      className="-ml-1 mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-xs text-slate-500 hover:bg-slate-100 hover:text-blue-700"
-    >
-      <ClipboardDocumentIcon className="size-3.5 shrink-0" aria-hidden="true" />
-      {emails.length > 1 ? `Copy ${emails.length} emails` : "Copy email"}
-    </button>
-  )
-}
+// Two teachers can have the same name: keyed by sciper, or by position when it's missing
+const teachersToPeople = (teachers: Teacher[]): Person[] =>
+  teachers.map((teacher, index) => ({
+    key: teacher.sciper ?? index,
+    name: formatTeacherName(teacher),
+    email: teacher.email,
+  }))
 
-function TeachersCell({ teachers }: { teachers: Teacher[] }) {
-  const emails = teachers.flatMap((teacher) =>
-    teacher.email ? [teacher.email] : [],
-  )
-
-  return (
-    <div className={`${TEXT_CELL_CLASS} max-w-56`}>
-      {teachers.length === 0 ? (
-        "—"
-      ) : (
-        <>
-          <ul className="space-y-0.5">
-            {/* Two teachers can have the same name: keyed by sciper, or by position when it's missing */}
-            {teachers.map((teacher, index) => {
-              const name = formatTeacherName(teacher)
-              return (
-                // pl-3 -indent-3: the second line of a long name is indented, so it doesn't look like another teacher
-                <li
-                  key={teacher.sciper ?? index}
-                  className="pl-3 -indent-3"
-                  title={teacher.email ? `${name} (${teacher.email})` : name}
-                >
-                  {teacher.email ? (
-                    <a href={`mailto:${teacher.email}`} className={LINK_CLASS}>
-                      {name}
-                    </a>
-                  ) : (
-                    <span className="italic text-slate-500">{name}</span>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-          {emails.length > 0 && <CopyEmailsButton emails={emails} />}
-        </>
-      )}
-    </div>
-  )
+const contactToPeople = (rawContact: Exam["contact"]): Person[] => {
+  const contact = parseContact(rawContact)
+  if (!contact) return []
+  const name =
+    [contact.firstname, contact.lastname].filter(Boolean).join(" ") ||
+    contact.email ||
+    contact.sciper ||
+    "Unknown contact"
+  return [{ key: contact.email ?? name, name, email: contact.email }]
 }
 
 type ExamColumnsOptions = {
@@ -226,24 +185,18 @@ export function getExamColumns({
       // Joined string so that the default text filtering and sorting apply
       accessorFn: (row) => teacherNamesOf(teachersByCourse, row.code).join(","),
       cell: ({ row }) => (
-        <TeachersCell teachers={teachersByCourse[row.original.code] ?? []} />
+        <PeopleCell
+          people={teachersToPeople(teachersByCourse[row.original.code] ?? [])}
+        />
       ),
     },
     {
       id: "contact",
       header: "Contact",
       accessorFn: (row) => getContactSearchText(row.contact),
-      cell: ({ row }) => {
-        const contact = formatContact(row.original.contact)
-        return (
-          <div
-            className={`${TEXT_CELL_CLASS} max-w-[12rem] line-clamp-2`}
-            title={contact}
-          >
-            {contact}
-          </div>
-        )
-      },
+      cell: ({ row }) => (
+        <PeopleCell people={contactToPeople(row.original.contact)} />
+      ),
       sortFn: (firstRow, secondRow) =>
         getContactSearchText(firstRow.original.contact).localeCompare(
           getContactSearchText(secondRow.original.contact),
