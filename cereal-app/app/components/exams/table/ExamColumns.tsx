@@ -1,7 +1,5 @@
 import * as React from "react"
 
-import Link from "next/link"
-
 import {
   ChatBubbleLeftRightIcon,
   InformationCircleIcon,
@@ -137,6 +135,7 @@ type ExamColumnsOptions = {
   saveExam: SaveExam
   onOpenDetails: (exam: Exam) => void
   onDelete: (exam: Exam) => void
+  onOpenComments: (exam: Exam) => void
 }
 
 // The columns of the exams table: cell, filter and sorting of each
@@ -146,6 +145,7 @@ export function getExamColumns({
   saveExam,
   onOpenDetails,
   onDelete,
+  onOpenComments,
 }: ExamColumnsOptions): ColumnDef<ExamTableFeatures, Exam>[] {
   return [
     {
@@ -399,12 +399,12 @@ export function getExamColumns({
           >
             <TrashIcon className="size-5" aria-hidden="true" />
           </button>
-          <Link
-            href={`/exams/comments/${row.original.id}`}
-            target="_blank"
-            title={`Comments: ${row.original.comments_count ?? 0} (new tab)`}
-            aria-label={`Comments: ${row.original.comments_count ?? 0} (opens in a new tab)`}
+          <button
+            type="button"
+            title={`Comments: ${row.original.comments_count ?? 0}`}
+            aria-label={`Comments: ${row.original.comments_count ?? 0}`}
             className={`${ICON_ACTION_CLASS} ${ICON_ACTION_COLORS.green} relative`}
+            onClick={() => onOpenComments(row.original)}
           >
             <ChatBubbleLeftRightIcon className="size-5" aria-hidden="true" />
             {/* Notification badge when there are comments */}
@@ -418,7 +418,7 @@ export function getExamColumns({
                   : row.original.comments_count}
               </span>
             )}
-          </Link>
+          </button>
         </div>
       ),
       enableSorting: false,

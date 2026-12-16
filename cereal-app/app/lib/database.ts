@@ -165,13 +165,6 @@ export async function getAllExams(): Promise<Exam[]> {
   return (await prisma.exam.findMany()) as unknown as Exam[]
 }
 
-export async function getExamById(examId: string): Promise<Exam[]> {
-  await requirePermission(Permission.ADMIN)
-  return (await prisma.exam.findMany({
-    where: { id: Number(examId) },
-  })) as unknown as Exam[]
-}
-
 export async function getExamsByAcademicYear(
   academicYear: string,
 ): Promise<Exam[]> {
@@ -310,14 +303,19 @@ export async function getAllCommentsForExam(
 }
 
 export async function insertComment(
-  comment: Omit<Comment, "id" | "created_at">,
+  examId: number,
+  content: string,
 ): Promise<number> {
-  await requirePermission(Permission.ADMIN)
+  const user = await requirePermission(Permission.ADMIN)
   const created = await prisma.comments.create({
     data: {
-      exam_id: comment.exam_id,
-      content: comment.content,
-      registered_by: comment.registered_by,
+      exam_id: examId,
+      content,
+      registered_by: {
+        name: user.name ?? "",
+        email: user.email ?? "",
+        sciper: user.sciper,
+      },
     },
   })
   return created.id
