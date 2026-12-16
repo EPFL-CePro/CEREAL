@@ -16,6 +16,8 @@ export type Exam = {
   // deadline_repro: string | Date;
   remark?: string | null
   responsible_id: number | null
+  // Only given by getExamsByAcademicYear (exams table)
+  comments_count?: number
   contact: {
     sciper: string
     email: string

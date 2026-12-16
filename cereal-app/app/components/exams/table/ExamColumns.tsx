@@ -402,11 +402,22 @@ export function getExamColumns({
           <Link
             href={`/exams/comments/${row.original.id}`}
             target="_blank"
-            title="Comments (new tab)"
-            aria-label="Comments (opens in a new tab)"
-            className={`${ICON_ACTION_CLASS} ${ICON_ACTION_COLORS.green}`}
+            title={`Comments: ${row.original.comments_count ?? 0} (new tab)`}
+            aria-label={`Comments: ${row.original.comments_count ?? 0} (opens in a new tab)`}
+            className={`${ICON_ACTION_CLASS} ${ICON_ACTION_COLORS.green} relative`}
           >
             <ChatBubbleLeftRightIcon className="size-5" aria-hidden="true" />
+            {/* Notification badge when there are comments */}
+            {!!row.original.comments_count && (
+              <span
+                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[0.625rem] font-semibold leading-none text-white"
+                aria-hidden="true"
+              >
+                {row.original.comments_count > 9
+                  ? "9+"
+                  : row.original.comments_count}
+              </span>
+            )}
           </Link>
         </div>
       ),
