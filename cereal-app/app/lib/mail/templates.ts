@@ -578,7 +578,7 @@ Best regards,
 The CePro team
 `,
       to: "{{teachers.email}}",
-      cc: "cepro-exams@epfl.ch",
+      cc: "cepro-exams@epfl.ch, sac-etudes@epfl.ch",
       replyTo: "",
     },
   },
