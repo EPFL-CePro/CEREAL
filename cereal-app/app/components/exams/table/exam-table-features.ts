@@ -12,6 +12,7 @@ import {
   sortFn_datetime,
   sortFn_text,
   tableFeatures,
+  filterFn_includesString,
 } from "@tanstack/react-table"
 
 import { type Exam } from "@/types/exam"
@@ -39,6 +40,9 @@ export const examTableFeatures = tableFeatures({
     alphanumeric: sortFn_alphanumeric,
     datetime: sortFn_datetime,
     text: sortFn_text,
+  },
+  filterFns: {
+    includesString: filterFn_includesString,
   },
   // Type of `columnDef.meta` in every column of this table
   columnMeta: {} as ExamColumnMeta,
