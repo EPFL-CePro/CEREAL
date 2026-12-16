@@ -176,8 +176,14 @@ export async function getExamsByAcademicYear(
   academicYear: string,
 ): Promise<Exam[]> {
   await requirePermission(Permission.ADMIN)
-  return (await prisma.exam.findMany({
+  const exams = await prisma.exam.findMany({
     where: { academic_year_id: academicYear },
+    include: { _count: { select: { comments: true } } },
+  })
+  // Number of comments, for the badge of the comments icon
+  return exams.map(({ _count, ...exam }) => ({
+    ...exam,
+    comments_count: _count.comments,
   })) as unknown as Exam[]
 }
 
