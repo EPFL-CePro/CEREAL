@@ -248,7 +248,7 @@ CePro
     placeholders: ABSENCE_TREATED_PLACEHOLDERS,
     defaults: {
       subject:
-        "Inscription à un examen différé non acceptée / Deferred Exam Registration Not Accepted",
+        "Justificatif d'absence non accepté / Absence justification not accepted",
       body: `
 Veuillez noter qu’il s’agit d’un message automatique/ Please note that this is an automated message.
 
