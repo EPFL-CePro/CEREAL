@@ -1,5 +1,6 @@
 import "server-only"
 
+import { logger } from "@/app/lib/logger"
 import { prisma } from "@/app/lib/prisma"
 
 import { type TemplateContext, renderString, resolveTemplate } from "./render"
@@ -25,6 +26,8 @@ export type MailRecordOptions = {
   links?: SentEmailLinks // feature join rows, only saved if the email was actually sent
 }
 
+const log = logger.child({ module: "mail" })
+
 // Sends the template customized by an admin if there is one, otherwise the default of the code.
 // The SMTP account always comes from the code. Never throws, like sendMail.
 export async function sendTemplatedMail(
@@ -43,11 +46,7 @@ export async function sendTemplatedMail(
     })
     content = resolveTemplate(key, customizedTemplate)
   } catch (error) {
-    console.error(
-      '[sendTemplatedMail] Template "%s" could not be read',
-      key,
-      error,
-    )
+    log.error({ err: error, template: key }, "Email template not read")
     // Nothing was built, so there is nothing to record
     return { status: "failed", sentEmailId: null }
   }

@@ -1,6 +1,8 @@
 import "server-only"
 import nodemailer from "nodemailer"
 
+import { logger } from "@/app/lib/logger"
+
 import { type MailAccount, getMailAccountConfig } from "./accounts"
 import {
   type SentEmailLinks,
@@ -16,6 +18,8 @@ export type MailAttachment = {
   content: string
   contentType: string
 }
+
+const log = logger.child({ module: "mail" })
 
 // Emails are always sent outside development, and in development only if MAIL_ENABLED=true
 export function isMailEnabled() {
@@ -93,7 +97,7 @@ export async function sendMail({
 
       status = "sent"
     } catch (err) {
-      console.error('[sendMail] "%s" to %s failed', subject, to, err)
+      log.error({ err: error, subject, to, account }, "Email not sent")
       status = "failed"
       error = err instanceof Error ? err.message : String(err)
     }

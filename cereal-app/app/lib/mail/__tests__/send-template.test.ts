@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { logger } from "@/app/lib/logger"
 import { prisma } from "@/app/lib/prisma"
 
 import { renderString } from "../render"
@@ -31,7 +32,7 @@ beforeEach(() => {
   vi.mocked(sendMail)
     .mockReset()
     .mockResolvedValue({ status: "disabled", sentEmailId: 1 })
-  vi.spyOn(console, "error").mockImplementation(() => {})
+  vi.spyOn(logger, "error").mockImplementation(() => {})
 })
 
 describe("sendTemplatedMail", () => {
@@ -139,6 +140,6 @@ describe("sendTemplatedMail", () => {
       sentEmailId: null,
     })
     expect(sendMail).not.toHaveBeenCalled()
-    expect(console.error).toHaveBeenCalled()
+    expect(logger.error).toHaveBeenCalled()
   })
 })
