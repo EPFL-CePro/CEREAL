@@ -1,4 +1,4 @@
-// app/api/upload-exam-files/route.ts
+// TODO - No caller in src/ (still in the proxy.ts matcher): delete the route and its matcher entry if no external client uses it
 import { type NextRequest, NextResponse } from "next/server"
 
 import { getCrepExamById } from "@/areas/crep/shared/actions"
