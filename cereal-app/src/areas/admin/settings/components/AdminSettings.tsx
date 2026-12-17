@@ -1,4 +1,6 @@
 "use client"
+// TODO - Must not import the feature deferred-exams/sessions: let app/admin/page.tsx render DeferredSessionManager next to the settings
+// TODO - Split into one component per tab (services, service levels, exam statuses, email templates, deferred exams)
 
 import React from "react"
 
@@ -22,7 +24,7 @@ import {
   type Service,
   type ServiceLevel,
 } from "@/areas/exams/shared/types"
-import BoFileIssues from "@/components/admin/BoFileIssues"
+import BoFileIssues from "@/areas/admin/settings/components/BoFileIssues"
 import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { startImpersonation } from "@/lib/auth/impersonation"
 import {
