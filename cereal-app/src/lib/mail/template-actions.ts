@@ -1,4 +1,5 @@
 "use server"
+// TODO - Admin actions (editing the templates): move to areas/admin/settings/actions.ts once lib/mail exposes resolveTemplate
 
 import { requirePermission } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
