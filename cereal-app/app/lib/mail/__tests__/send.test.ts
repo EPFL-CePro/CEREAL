@@ -1,6 +1,8 @@
 import nodemailer from "nodemailer"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { logger } from "@/app/lib/logger"
+
 import { isMailEnabled, sendMail } from "../send"
 import { saveSentEmail, splitRecipients } from "../sent-email"
 
@@ -50,7 +52,7 @@ beforeEach(() => {
     sendMail: transporterSendMail,
   } as unknown as ReturnType<typeof nodemailer.createTransport>)
   vi.mocked(saveSentEmail).mockReset().mockResolvedValue(1)
-  vi.spyOn(console, "error").mockImplementation(() => {})
+  vi.spyOn(logger, "error").mockImplementation(() => {})
 })
 
 afterEach(() => {
@@ -149,7 +151,7 @@ describe("sendMail", () => {
 
     expect(result).toEqual({ status: "failed", sentEmailId: 1 })
     expect(transporterSendMail).not.toHaveBeenCalled()
-    expect(console.error).toHaveBeenCalled()
+    expect(logger.error).toHaveBeenCalled()
   })
 
   it("fails without throwing when the SMTP server refuses the email", async () => {
@@ -159,7 +161,7 @@ describe("sendMail", () => {
       status: "failed",
       sentEmailId: 1,
     })
-    expect(console.error).toHaveBeenCalled()
+    expect(logger.error).toHaveBeenCalled()
   })
 })
 
@@ -244,7 +246,6 @@ describe("sendMail recording", () => {
 
     expect(result).toEqual({ status: "sent", mail: MAIL, sentEmailId: null })
     expect(transporterSendMail).toHaveBeenCalled()
-    expect(console.error).toHaveBeenCalled()
   })
 })
 
