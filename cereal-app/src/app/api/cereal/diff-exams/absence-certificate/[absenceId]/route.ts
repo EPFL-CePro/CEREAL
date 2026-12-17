@@ -4,7 +4,7 @@ import path from "path"
 import { type NextRequest, NextResponse } from "next/server"
 
 import { auth } from "@/auth"
-import { getAbsenceCertificateFileNameById } from "@/lib/database"
+import { getAbsenceCertificateFileNameById } from "@/areas/deferred-exams/shared/database"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({

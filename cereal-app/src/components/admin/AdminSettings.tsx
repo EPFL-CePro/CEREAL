@@ -33,9 +33,12 @@ import {
 } from "@/lib/mail/template-actions"
 import { EMAIL_TEMPLATES, type TemplateContent } from "@/lib/mail/templates"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
-import { type BOFileReadIssue, type XLSXFile } from "@/types/bo-file"
+import {
+  type BOFileReadIssue,
+  type XLSXFile,
+} from "@/areas/deferred-exams/shared/types/bo-file"
 
-import DeferredSessionManager from "./deferred-sessions/DeferredSessionManager"
+import DeferredSessionManager from "@/areas/deferred-exams/sessions/components/DeferredSessionManager"
 
 type Tab =
   "service" | "serviceLevel" | "examStatus" | "emailTemplate" | "defferedExams"

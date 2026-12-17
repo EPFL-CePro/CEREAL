@@ -1,5 +1,5 @@
 import Callout from "@/components/ui/Callout"
-import { type BOFileReadIssue } from "@/types/bo-file"
+import { type BOFileReadIssue } from "@/areas/deferred-exams/shared/types/bo-file"
 
 // Beyond this, the list is cut: the admin fixes the file and uploads it again
 const MAX_ISSUES_SHOWN = 10

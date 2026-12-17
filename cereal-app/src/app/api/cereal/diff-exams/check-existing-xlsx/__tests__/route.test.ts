@@ -8,10 +8,10 @@ import { auth } from "@/auth"
 import {
   getBOFileReadIssues,
   getExistingXLSXFileMetadata,
-} from "@/lib/bo-file/deferred-exams-files"
+} from "@/areas/deferred-exams/shared/server/files"
 
 vi.mock("@/auth", () => ({ auth: vi.fn() }))
-vi.mock("@/lib/bo-file/deferred-exams-files", () => ({
+vi.mock("@/areas/deferred-exams/shared/server/files", () => ({
   getBOFileReadIssues: vi.fn(),
   getExistingXLSXFileMetadata: vi.fn(),
 }))
