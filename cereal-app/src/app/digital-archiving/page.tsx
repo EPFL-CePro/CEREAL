@@ -1,5 +1,5 @@
 import { auth } from "@/auth"
-import DigitalForm from "@/components/digital-archiving/DigitalArchivingForm"
+import DigitalForm from "@/features/digital-archiving/components/DigitalArchivingForm"
 
 export const metadata = {
   title: "Register your exam",

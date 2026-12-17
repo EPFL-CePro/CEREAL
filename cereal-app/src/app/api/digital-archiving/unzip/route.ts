@@ -13,20 +13,20 @@ import {
   createUploadDir,
   describeArchiveError,
   removeFailedUpload,
-} from "@/lib/archive/archive-folders"
+} from "@/features/digital-archiving/server/folders"
 import {
   giveToArchiveOwner,
   grantTeachersFullControl,
-} from "@/lib/archive/archive-permissions"
+} from "@/features/digital-archiving/server/permissions"
 import {
   checkZipEntries,
   extractPdfs,
   listZipEntries,
   listZipSymlinks,
   saveZip,
-} from "@/lib/archive/archive-zip"
-import { sendArchivingConfirmationEmail } from "@/lib/archive/mail"
-import { digitalArchiveUploadSchema } from "@/lib/archive/schema"
+} from "@/features/digital-archiving/server/zip"
+import { sendArchivingConfirmationEmail } from "@/features/digital-archiving/mail"
+import { digitalArchiveUploadSchema } from "@/features/digital-archiving/schema"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/digital-archiving/unzip" })

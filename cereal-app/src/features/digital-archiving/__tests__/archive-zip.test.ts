@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { checkZipEntries, symlinksFromZipInfo } from "@/lib/archive/archive-zip"
+import { checkZipEntries, symlinksFromZipInfo } from "@/features/digital-archiving/server/zip"
 
 describe("checkZipEntries", () => {
   it("accepts a ZIP with one PDF per copy, ignoring folders, macOS metadata and other files", () => {

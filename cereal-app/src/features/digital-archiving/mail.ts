@@ -3,7 +3,7 @@ import "server-only"
 import {
   formatPapersManagement,
   type PapersManagement,
-} from "@/lib/archive/archive-papers-management"
+} from "@/features/digital-archiving/utils/papers-management"
 import { type MailResult, sendTemplatedMail } from "@/lib/mail/send-template"
 
 export async function sendArchivingConfirmationEmail(archive: {

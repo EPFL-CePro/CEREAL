@@ -9,18 +9,18 @@ import {
   createCourseDir,
   createUploadDir,
   removeFailedUpload,
-} from "@/lib/archive/archive-folders"
+} from "@/features/digital-archiving/server/folders"
 import {
   giveToArchiveOwner,
   grantTeachersFullControl,
-} from "@/lib/archive/archive-permissions"
+} from "@/features/digital-archiving/server/permissions"
 import {
   extractPdfs,
   listZipEntries,
   listZipSymlinks,
   saveZip,
-} from "@/lib/archive/archive-zip"
-import { sendArchivingConfirmationEmail } from "@/lib/archive/mail"
+} from "@/features/digital-archiving/server/zip"
+import { sendArchivingConfirmationEmail } from "@/features/digital-archiving/mail"
 
 // Read by the route when it is imported
 vi.hoisted(() => {
@@ -36,14 +36,14 @@ vi.mock("@/lib/archive/archive-permissions", () => ({
   giveToArchiveOwner: vi.fn(),
   grantTeachersFullControl: vi.fn(),
 }))
-vi.mock(import("@/lib/archive/archive-folders"), async (importOriginal) => ({
+vi.mock(import("@/features/digital-archiving/server/folders"), async (importOriginal) => ({
   ...(await importOriginal()),
   createCourseDir: vi.fn(),
   createUploadDir: vi.fn(),
   removeFailedUpload: vi.fn(),
 }))
 
-vi.mock(import("@/lib/archive/archive-zip"), async (importOriginal) => ({
+vi.mock(import("@/features/digital-archiving/server/zip"), async (importOriginal) => ({
   ...(await importOriginal()),
   saveZip: vi.fn(),
   listZipEntries: vi.fn(),

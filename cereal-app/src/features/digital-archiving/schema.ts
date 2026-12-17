@@ -3,7 +3,7 @@ import z from "zod"
 import {
   PAPERS_MANAGEMENT_MESSAGES,
   type PapersManagement,
-} from "@/lib/archive/archive-papers-management"
+} from "@/features/digital-archiving/utils/papers-management"
 
 /** A folder name that cannot escape its parent */
 export function isSafePathSegment(segment: string): boolean {
