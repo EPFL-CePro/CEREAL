@@ -1,7 +1,10 @@
 "use server"
+import { logger } from "@/app/lib/logger"
 import { type GroupUser } from "@/types/groupUser"
 import { type SelectOption } from "@/types/selectOption"
 import { type EPFLUser } from "@/types/user"
+
+const log = logger.child({ module: "epfl-api" })
 
 const EPFL_API_ORIGIN = "https://api.epfl.ch"
 const EPFL_API_BASE = `${EPFL_API_ORIGIN}/v1`
@@ -29,7 +32,18 @@ function epflFetch(url: string | URL, revalidate?: number) {
     method: "GET",
     headers,
     ...(revalidate && { next: { revalidate } }),
-  })
+  }).then(
+    (res) => {
+      if (!res.ok) {
+        log.warn({ url: String(url), status: res.status }, "EPFL API error")
+      }
+      return res
+    },
+    (err: unknown) => {
+      log.error({ err, url: String(url) }, "EPFL API unreachable")
+      throw err
+    },
+  )
 }
 
 // Null if the EPFL API answers with an error
