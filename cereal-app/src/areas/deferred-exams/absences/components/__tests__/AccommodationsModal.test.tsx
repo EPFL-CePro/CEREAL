@@ -9,13 +9,13 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import AccommodationsModal from "@/areas/deferred-exams/absences/components/AccommodationsModal"
-import { NO_ACCOMMODATIONS } from "@/areas/deferred-exams/shared/utils/commission-decision"
 import {
   type AbsenceAccommodations,
   getAbsenceAccommodations,
   saveSaeAccommodations,
 } from "@/areas/deferred-exams/absences/sae-actions"
 import { type Absence } from "@/areas/deferred-exams/absences/types/absence"
+import { NO_ACCOMMODATIONS } from "@/areas/deferred-exams/shared/utils/commission-decision"
 
 vi.mock("@/areas/deferred-exams/absences/sae-actions", () => ({
   getAbsenceAccommodations: vi.fn(),

@@ -1,5 +1,5 @@
-import { auth } from "@/auth"
 import AdminSettings from "@/areas/admin/settings/components/AdminSettings"
+import { auth } from "@/auth"
 
 export const metadata = {
   title: "CEREAL - Admin",

@@ -7,14 +7,14 @@ import { useRouter } from "next/navigation"
 import { EnvelopeIcon } from "@heroicons/react/24/outline"
 import { toast } from "sonner"
 
-import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { sendDeferredExamTeacherEmail } from "@/areas/deferred-exams/tracking/actions"
+import { type TeacherEmailSent } from "@/areas/deferred-exams/tracking/types"
 import {
   TEACHER_EMAIL_BLOCK_MESSAGES,
   type TeacherEmailEligibility,
 } from "@/areas/deferred-exams/tracking/utils/teacher-email-eligibility"
+import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { type Teacher } from "@/lib/epfl/types"
-import { type TeacherEmailSent } from "@/areas/deferred-exams/tracking/types"
 
 const formatSentDate = (date: Date) =>
   new Date(date).toLocaleDateString("fr-CH", { timeZone: "Europe/Zurich" })

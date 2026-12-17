@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { type DeferredSessionDaySlot } from "@/areas/deferred-exams/shared/types/deferred-session"
 import { type AccommodationDisplay } from "@/areas/deferred-exams/shared/utils/accommodation-display"
 import {
   type ExamScheduleRegistration,
@@ -7,7 +8,6 @@ import {
   getOrdinaryDuration,
   getStudentExamTimes,
 } from "@/areas/deferred-exams/tracking/utils/exam-schedule"
-import { type DeferredSessionDaySlot } from "@/areas/deferred-exams/shared/types/deferred-session"
 
 const BEFORE: DeferredSessionDaySlot = {
   slot: "morning",

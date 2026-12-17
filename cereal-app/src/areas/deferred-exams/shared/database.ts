@@ -2,28 +2,28 @@
 // TODO - Split by feature: absences → absences/actions.ts, session CRUD → sessions/actions.ts, getActiveDeferredSessionTracking → tracking/server/queries.ts
 // TODO - Reads only used by pages and API routes must leave this "use server" file for server-only files (import "server-only")
 // TODO - shared/ must not import a feature: the imports of tracking/ and sessions/ go away with the split
-import { type Prisma } from "@/generated/prisma/client"
-import {
-  analyzeStudentDecisions,
-  type CommissionDecisionAnalysis,
-} from "@/areas/deferred-exams/shared/utils/commission-decision"
-import { toSaeDecision } from "@/areas/deferred-exams/shared/utils/accommodation-display"
-import { requirePermission } from "@/lib/auth/require-permission"
-import { Permission } from "@/lib/auth/route-access"
+import { getSessionScheduleError } from "@/areas/deferred-exams/sessions/utils/session-schedule"
 import {
   getBOFileDecisionsBySciper,
   getBOFileOrdinaryExamDates,
 } from "@/areas/deferred-exams/shared/server/files"
-import { groupRegistrationsBySession } from "@/areas/deferred-exams/tracking/utils/group-registrations"
-import { getSessionScheduleError } from "@/areas/deferred-exams/sessions/utils/session-schedule"
-import { getTeacherEmailsByExam } from "@/areas/deferred-exams/tracking/server/queries"
-import { type Teacher } from "@/lib/epfl/types"
-import { prisma } from "@/lib/prisma"
 import {
   type DeferredSession,
   type NewDeferredSession,
 } from "@/areas/deferred-exams/shared/types/deferred-session"
+import { toSaeDecision } from "@/areas/deferred-exams/shared/utils/accommodation-display"
+import {
+  analyzeStudentDecisions,
+  type CommissionDecisionAnalysis,
+} from "@/areas/deferred-exams/shared/utils/commission-decision"
+import { getTeacherEmailsByExam } from "@/areas/deferred-exams/tracking/server/queries"
 import { type DeferredSessionTracking } from "@/areas/deferred-exams/tracking/types"
+import { groupRegistrationsBySession } from "@/areas/deferred-exams/tracking/utils/group-registrations"
+import { type Prisma } from "@/generated/prisma/client"
+import { requirePermission } from "@/lib/auth/require-permission"
+import { Permission } from "@/lib/auth/route-access"
+import { type Teacher } from "@/lib/epfl/types"
+import { prisma } from "@/lib/prisma"
 
 import type { Absence } from "@/areas/deferred-exams/absences/types/absence"
 

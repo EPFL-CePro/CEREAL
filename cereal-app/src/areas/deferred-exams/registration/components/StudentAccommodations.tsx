@@ -1,7 +1,7 @@
 import React from "react"
 
-import Callout from "@/components/ui/Callout"
 import { type Accommodations } from "@/areas/deferred-exams/shared/utils/commission-decision"
+import Callout from "@/components/ui/Callout"
 
 // "2026-07-20" => "20.07.2026", read as text to avoid any time zone shift
 function formatDate(date: string): string {

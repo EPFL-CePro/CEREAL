@@ -1,7 +1,5 @@
 "use server"
 
-import { requirePermission } from "@/lib/auth/require-permission"
-import { Permission } from "@/lib/auth/route-access"
 import { getActiveDeferredSessionTracking } from "@/areas/deferred-exams/shared/database"
 import { sendTeacherListEmail } from "@/areas/deferred-exams/tracking/mail"
 import { buildStudentsAttachment } from "@/areas/deferred-exams/tracking/utils/teacher-email-content"
@@ -9,6 +7,8 @@ import {
   TEACHER_EMAIL_BLOCK_MESSAGES,
   getTeacherEmailEligibility,
 } from "@/areas/deferred-exams/tracking/utils/teacher-email-eligibility"
+import { requirePermission } from "@/lib/auth/require-permission"
+import { Permission } from "@/lib/auth/route-access"
 import { fetchMultiplePersonsBySciper } from "@/lib/epfl/epfl-api"
 import { type Teacher } from "@/lib/epfl/types"
 import { isMailEnabled } from "@/lib/mail/send-template"

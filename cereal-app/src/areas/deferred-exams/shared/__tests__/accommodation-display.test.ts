@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  type Accommodations,
-  NO_ACCOMMODATIONS,
-  THIRD_TIME_PERCENT,
-} from "@/areas/deferred-exams/shared/utils/commission-decision"
-import {
   type AccommodationDisplayInput,
   getAccommodationDisplay,
   hasAccommodationsToOrganise,
   type SaeDecision,
   toSaeDecision,
 } from "@/areas/deferred-exams/shared/utils/accommodation-display"
+import {
+  type Accommodations,
+  NO_ACCOMMODATIONS,
+  THIRD_TIME_PERCENT,
+} from "@/areas/deferred-exams/shared/utils/commission-decision"
 
 const DEFERRED_EXAM_DATE = "2027-01-20"
 

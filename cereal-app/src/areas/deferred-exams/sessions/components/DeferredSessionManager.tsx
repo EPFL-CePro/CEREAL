@@ -9,20 +9,19 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/outline"
 
+import ClearDeferredExamsDataButton from "@/areas/deferred-exams/sessions/components/ClearDeferredExamsDataButton"
+import CreateDeferredSessionModal from "@/areas/deferred-exams/sessions/components/CreateDeferredSessionModal"
+import { SLOT_LABELS } from "@/areas/deferred-exams/sessions/utils/session-schedule-form"
 import {
   deleteDeferredSession,
   getAllDeferredSessions,
   insertDeferredSession,
   updateDeferredSession,
 } from "@/areas/deferred-exams/shared/database"
-import { SLOT_LABELS } from "@/areas/deferred-exams/sessions/utils/session-schedule-form"
 import {
   type DeferredSession,
   type NewDeferredSession,
 } from "@/areas/deferred-exams/shared/types/deferred-session"
-
-import ClearDeferredExamsDataButton from "@/areas/deferred-exams/sessions/components/ClearDeferredExamsDataButton"
-import CreateDeferredSessionModal from "@/areas/deferred-exams/sessions/components/CreateDeferredSessionModal"
 
 const summaryClass =
   "flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden"

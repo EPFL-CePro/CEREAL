@@ -3,6 +3,7 @@
 
 const fs = require("fs")
 const path = require("path")
+
 const mariadb = require("mariadb")
 const nodemailer = require("nodemailer")
 
@@ -110,10 +111,10 @@ function parseFolderName(folderName) {
 async function fetchPersonBySciper(sciper) {
   const url = `https://api.epfl.ch/v1/persons/${encodeURIComponent(sciper)}`
   const auth =
-    "Basic " +
+    `Basic ${ 
     Buffer.from(
       `${process.env.EPFL_API_USERNAME}:${process.env.EPFL_API_PASSWORD}`,
-    ).toString("base64")
+    ).toString("base64")}`
   const res = await fetch(url, { headers: { Authorization: auth } })
   if (!res.ok) return null
   const data = await res.json()

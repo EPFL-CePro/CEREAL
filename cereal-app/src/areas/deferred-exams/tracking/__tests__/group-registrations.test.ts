@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest"
 
-import { NO_ACCOMMODATIONS } from "@/areas/deferred-exams/shared/utils/commission-decision"
-import { groupRegistrationsBySession } from "@/areas/deferred-exams/tracking/utils/group-registrations"
 import {
   type DeferredExamSlot,
   type DeferredSession,
   type DeferredSessionDaySlot,
   type DeferredSessionExam,
 } from "@/areas/deferred-exams/shared/types/deferred-session"
+import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
+import { NO_ACCOMMODATIONS } from "@/areas/deferred-exams/shared/utils/commission-decision"
 import {
   type RegistrationToTrack,
   type TeacherEmailSent,
 } from "@/areas/deferred-exams/tracking/types"
-import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
+import { groupRegistrationsBySession } from "@/areas/deferred-exams/tracking/utils/group-registrations"
 
 function exam(
   id: number,

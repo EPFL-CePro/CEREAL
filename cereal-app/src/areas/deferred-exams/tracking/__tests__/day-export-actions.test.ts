@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { requirePermission } from "@/lib/auth/require-permission"
 import { getActiveDeferredSessionTracking } from "@/areas/deferred-exams/shared/database"
-import { exportDeferredSessionDay } from "@/areas/deferred-exams/tracking/day-export-actions"
-import { fetchMultiplePersonsBySciper } from "@/lib/epfl/epfl-api"
 import { type DeferredExamSlot } from "@/areas/deferred-exams/shared/types/deferred-session"
+import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
+import { exportDeferredSessionDay } from "@/areas/deferred-exams/tracking/day-export-actions"
 import {
   type DeferredSessionTracking,
   type TrackedExam,
   type TrackedRegistration,
 } from "@/areas/deferred-exams/tracking/types"
-import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
+import { requirePermission } from "@/lib/auth/require-permission"
+import { fetchMultiplePersonsBySciper } from "@/lib/epfl/epfl-api"
 
 // Everything around the action is replaced: only its logic is tested
 vi.mock("@/lib/auth/require-permission", () => ({

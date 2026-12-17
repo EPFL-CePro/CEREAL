@@ -1,8 +1,8 @@
 // app/api/cereal/diff-exams/upload-xlsx/route.ts
 import { type NextRequest, NextResponse } from "next/server"
 
-import { auth } from "@/auth"
 import { uploadXLSXFile } from "@/areas/deferred-exams/shared/server/files"
+import { auth } from "@/auth"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/cereal/diff-exams/upload-xlsx" })

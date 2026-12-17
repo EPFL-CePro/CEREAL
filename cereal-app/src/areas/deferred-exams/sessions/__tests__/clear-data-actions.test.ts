@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { clearDeferredExamsData } from "@/areas/deferred-exams/sessions/actions"
 import { requirePermission } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
-import { clearDeferredExamsData } from "@/areas/deferred-exams/sessions/actions"
 import { prisma } from "@/lib/prisma"
 
 // Everything around the action is replaced: only its logic is tested

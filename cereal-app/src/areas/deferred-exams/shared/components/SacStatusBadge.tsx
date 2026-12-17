@@ -1,5 +1,5 @@
-import { SAC_STATUS_LABELS } from "@/areas/deferred-exams/shared/utils/sac-status"
 import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
+import { SAC_STATUS_LABELS } from "@/areas/deferred-exams/shared/utils/sac-status"
 
 const SAC_STATUS_CLASSES: Record<SacStatus, string> = {
   not_treated: "bg-gray-100 text-gray-700",

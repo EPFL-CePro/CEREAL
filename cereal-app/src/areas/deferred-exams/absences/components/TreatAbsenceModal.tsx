@@ -4,14 +4,14 @@ import { useState } from "react"
 
 import { toast } from "sonner"
 
-import { formatExamSchedule } from "@/areas/deferred-exams/absences/utils/format-exam-schedule"
 import {
   type AbsenceDecision,
   type SacDecision,
   treatAbsence,
 } from "@/areas/deferred-exams/absences/actions"
-import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 import { type Absence } from "@/areas/deferred-exams/absences/types/absence"
+import { formatExamSchedule } from "@/areas/deferred-exams/absences/utils/format-exam-schedule"
+import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 
 type Props = {
   absence: Absence

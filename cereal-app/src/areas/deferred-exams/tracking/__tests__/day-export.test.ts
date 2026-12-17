@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
 
+import {
+  type DeferredExamSlot,
+  type DeferredSessionDaySlot,
+} from "@/areas/deferred-exams/shared/types/deferred-session"
+import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
 import { type AccommodationDisplay } from "@/areas/deferred-exams/shared/utils/accommodation-display"
 import {
   buildDayExportCsv,
@@ -7,11 +12,6 @@ import {
   getDayExportRows,
   getDayExportTimeWarnings,
 } from "@/areas/deferred-exams/tracking/utils/day-export"
-import {
-  type DeferredExamSlot,
-  type DeferredSessionDaySlot,
-} from "@/areas/deferred-exams/shared/types/deferred-session"
-import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
 
 const BOM = "﻿"
 const HEADER =

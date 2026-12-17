@@ -5,14 +5,14 @@ import {
   getAbsenceIdsToReview,
   saveSaeAccommodations,
 } from "@/areas/deferred-exams/absences/sae-actions"
-import { requirePermission } from "@/lib/auth/require-permission"
-import { Permission } from "@/lib/auth/route-access"
 import {
   getBOFileDecisionsBySciper,
   getBOFileRowsForSciper,
 } from "@/areas/deferred-exams/shared/server/files"
-import { prisma } from "@/lib/prisma"
 import { type BoFileForUser } from "@/areas/deferred-exams/shared/types/bo-file"
+import { requirePermission } from "@/lib/auth/require-permission"
+import { Permission } from "@/lib/auth/route-access"
+import { prisma } from "@/lib/prisma"
 
 // The database, the BO file and the session are replaced: the analyzer runs for real
 vi.mock("@/lib/auth/require-permission", () => ({

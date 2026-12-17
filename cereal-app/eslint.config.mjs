@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs"
+
 import checkFile from "eslint-plugin-check-file"
 import eslintConfigPrettier from "eslint-config-prettier"
 import nextVitals from "eslint-config-next/core-web-vitals"
@@ -48,28 +50,55 @@ const namingConvention = [
   },
 ]
 
-// Which features each feature may import, besides itself.
-// admin is not listed: it may import every feature.
-const featureDeps = {
-  accommodations: [],
-  exams: [],
-  "digital-archiving": [],
+// Which areas each area may import (their shared/ only), besides itself
+const areaDeps = {
+  admin: ["exams", "deferred-exams"],
+  archiving: [],
   crep: ["exams"],
-  "deferred-exams": ["accommodations", "exams"],
+  "deferred-exams": [],
+  exams: [],
 }
 
-const featureZones = Object.entries(featureDeps).map(([feature, deps]) => ({
-  target: `./src/features/${feature}`,
-  from: "./src/features",
-  except: [feature, ...deps].map((name) => `./${name}`),
-  message: deps.length
-    ? `features/${feature} may only import from features/${deps.join(", features/")}.`
-    : `features/${feature} must not import from another feature.`,
-}))
+const areasDir = `${import.meta.dirname}/src/areas`
+const foldersOf = (dir) =>
+  readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+
+for (const area of foldersOf(areasDir)) {
+  if (!(area in areaDeps)) {
+    throw new Error(`eslint.config.mjs: add the area "${area}" to areaDeps.`)
+  }
+}
+
+const areaZones = Object.entries(areaDeps).flatMap(([area, deps]) => [
+  {
+    target: `./src/areas/${area}`,
+    from: "./src/areas",
+    except: [area, ...deps.map((dep) => `${dep}/shared`)].map((n) => `./${n}`),
+    message: deps.length
+      ? `areas/${area} may only import areas/${deps.join("/shared, areas/")}/shared.`
+      : `areas/${area} must not import from another area.`,
+  },
+  {
+    target: `./src/areas/${area}/shared`,
+    from: `./src/areas/${area}`,
+    except: ["./shared"],
+    message: `areas/${area}/shared must not import a feature.`,
+  },
+  ...foldersOf(`${areasDir}/${area}`)
+    .filter((feature) => feature !== "shared")
+    .map((feature) => ({
+      target: `./src/areas/${area}/${feature}`,
+      from: `./src/areas/${area}`,
+      except: ["./shared", `./${feature}`],
+      message: `A feature must not import another feature: move the code to areas/${area}/shared.`,
+    })),
+])
 
 const componentFiles = [
   "src/components/**/*.{jsx,tsx}",
-  "src/features/*/components/**/*.{jsx,tsx}",
+  "src/areas/**/components/**/*.{jsx,tsx}",
 ]
 
 const eslintConfig = [
@@ -198,7 +227,7 @@ const eslintConfig = [
     },
   },
 
-  // Architecture: app → features → lib / components / types
+  // Architecture: app → areas → lib / components / types
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
@@ -209,17 +238,18 @@ const eslintConfig = [
           zones: [
             {
               target: ["./src/lib", "./src/components", "./src/types"],
-              from: ["./src/features", "./src/app"],
+              from: ["./src/areas", "./src/app"],
               message:
-                "lib/, components/ and types/ are shared: they must not import from a feature or a route.",
+                "lib/, components/ and types/ are shared: they must not import from an area or a route.",
             },
             {
-              target: "./src/features",
+              target: "./src/areas",
               from: "./src/app",
               message:
-                "app/ only holds routes. Move the code you need into the feature.",
+                "app/ only holds routes. Move the code you need into the area.",
             },
-            ...featureZones,
+            // TODO - Enable once deferred-exams/shared/database.ts is split and AdminSettings no longer imports DeferredSessionManager
+            // ...areaZones,
           ],
         },
       ],

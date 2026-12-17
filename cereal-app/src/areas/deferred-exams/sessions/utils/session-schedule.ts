@@ -1,10 +1,10 @@
-import { formatDateOnlyValue } from "@/lib/dates/date-time"
-import { parseTimeOfDay } from "@/lib/dates/time-of-day"
 import {
   type DeferredExamSlot,
   type DeferredSessionDaySlot,
   type NewDeferredSession,
 } from "@/areas/deferred-exams/shared/types/deferred-session"
+import { formatDateOnlyValue } from "@/lib/dates/date-time"
+import { parseTimeOfDay } from "@/lib/dates/time-of-day"
 
 /* Hours of a day of a deferred session. Each day has a morning, an afternoon
 or both: a slot that is not given is not used that day. Each slot has a start

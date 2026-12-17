@@ -1,18 +1,18 @@
 import "server-only"
 
-import { formatDateOnlyValue } from "@/lib/dates/date-time"
+import { type DeferredExamSlot } from "@/areas/deferred-exams/shared/types/deferred-session"
 import {
   type StudentRegistration,
   formatDottedDate,
   formatStudentsSummary,
   getSubmissionDeadline,
 } from "@/areas/deferred-exams/tracking/utils/teacher-email-content"
+import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import {
   type MailAttachment,
   type MailResult,
   sendTemplatedMail,
 } from "@/lib/mail/send-template"
-import { type DeferredExamSlot } from "@/areas/deferred-exams/shared/types/deferred-session"
 
 // DTO: everything the email needs, already resolved
 export type TeacherListEmail = {

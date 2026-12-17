@@ -1,6 +1,6 @@
+import { type DeferredSessionDaySlot } from "@/areas/deferred-exams/shared/types/deferred-session"
 import { type AccommodationDisplay } from "@/areas/deferred-exams/shared/utils/accommodation-display"
 import { formatTimeOfDay, parseTimeOfDay } from "@/lib/dates/time-of-day"
-import { type DeferredSessionDaySlot } from "@/areas/deferred-exams/shared/types/deferred-session"
 
 /* Start and end times of each student at a deferred exam.
 

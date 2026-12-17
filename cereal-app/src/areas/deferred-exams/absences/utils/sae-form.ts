@@ -1,5 +1,5 @@
-import { THIRD_TIME_PERCENT } from "@/areas/deferred-exams/shared/utils/commission-decision"
 import { type AbsenceAccommodations } from "@/areas/deferred-exams/absences/sae-actions"
+import { THIRD_TIME_PERCENT } from "@/areas/deferred-exams/shared/utils/commission-decision"
 
 /* Values of the form where the SAE corrects the accommodations of an absence.
 The percents are kept as typed: an empty field means "no right". */
