@@ -1,6 +1,6 @@
 import { auth } from "@/auth"
-import { ExamsManageFilesTable } from "@/components/crep/exams/ExamsManageFilesTable"
 import { Footer } from "@/components/layout/Footer"
+import { ExamsManageFilesTable } from "@/features/crep/components/exams/ExamsManageFilesTable"
 import {
   getAllCrepExams,
   getAllCrepExamsForRepro,

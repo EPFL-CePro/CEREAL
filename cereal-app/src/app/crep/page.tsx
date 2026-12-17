@@ -1,7 +1,7 @@
 import { auth } from "@/auth"
-import Calendar from "@/components/crep/calendar/CrepCalendar"
-import { CrepNavBar } from "@/components/crep/CrepNavBar"
 import { Footer } from "@/components/layout/Footer"
+import Calendar from "@/features/crep/components/calendar/CrepCalendar"
+import { CrepNavBar } from "@/features/crep/components/CrepNavBar"
 
 export const metadata = {
   title: "CREP - Calendar",

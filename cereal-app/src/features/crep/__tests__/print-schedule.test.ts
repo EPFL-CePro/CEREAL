@@ -10,7 +10,7 @@ import {
   findPrintStartInDay,
   getRegistrationStatus,
   schedulePrint,
-} from "@/lib/crep/print-schedule"
+} from "@/features/crep/utils/print-schedule"
 import {
   type CrepExamPrintTiming,
   getBlockingExamsBetweenDates,

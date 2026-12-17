@@ -11,7 +11,7 @@ import { type FileSpecsErrors } from "@/lib/crep/file-specs"
 import { type CrepSubscription } from "@/lib/crep-subscription/schema"
 
 import { FileSpecsFields } from "./FileSpecsFields"
-import FileDropzone from "../../forms/FileDropZone"
+import FileDropzone from "../../../../components/forms/FileDropZone"
 
 interface FilesAndPrintSettingsProps {
   hideFiles: boolean

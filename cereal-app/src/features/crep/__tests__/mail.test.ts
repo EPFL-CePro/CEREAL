@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   type CrepSubscriptionEmail,
   sendCrepSubscriptionConfirmationEmail,
-} from "@/lib/crep-subscription/mail"
+} from "@/features/crep/mail"
 import { sendTemplatedMail } from "@/lib/mail/send-template"
 
 vi.mock("@/lib/mail/send-template", () => ({

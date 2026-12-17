@@ -22,8 +22,8 @@ import { type CrepFileSpecs } from "@/types/crep-exam"
 
 import bindings from "./bindings.png"
 import PrintPreview from "./PrintPreview"
-import Checkbox from "../../forms/Checkbox"
-import ChoiceCards from "../../forms/ChoiceCards"
+import Checkbox from "../../../../components/forms/Checkbox"
+import ChoiceCards from "../../../../components/forms/ChoiceCards"
 
 // Above this many pages, the user probably entered the total page count instead of pages per exam
 const PAGES_WARNING_THRESHOLD = 32

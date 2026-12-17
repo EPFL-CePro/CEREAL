@@ -4,8 +4,8 @@ import { useState } from "react"
 
 import { useRouter } from "next/navigation"
 
-import { FileSpecsFields } from "@/components/crep/register/FileSpecsFields"
 import { useConfirm } from "@/components/ui/ConfirmProvider"
+import { FileSpecsFields } from "@/features/crep/components/register/FileSpecsFields"
 import {
   defaultFileSpecs,
   pickFileSpecs,

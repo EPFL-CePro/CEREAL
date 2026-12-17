@@ -5,9 +5,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { POST } from "@/app/api/crep/route"
 import { auth } from "@/auth"
+import { sendCrepSubscriptionConfirmationEmail } from "@/features/crep/mail"
+import { schedulePrint } from "@/features/crep/utils/print-schedule"
 import { deleteExamFolder, uploadExamFiles } from "@/lib/crep/exam-files"
-import { schedulePrint } from "@/lib/crep/print-schedule"
-import { sendCrepSubscriptionConfirmationEmail } from "@/lib/crep-subscription/mail"
 import { insertExamForPrint } from "@/lib/crep-subscription/queries"
 import {
   fetchMultiplePersonsBySciper,
@@ -27,7 +27,7 @@ vi.mock("@/lib/crep/print-schedule", () => ({ schedulePrint: vi.fn() }))
 vi.mock("@/lib/crep-subscription/queries", () => ({
   insertExamForPrint: vi.fn(),
 }))
-vi.mock("@/lib/crep-subscription/mail", () => ({
+vi.mock("@/features/crep/mail", () => ({
   sendCrepSubscriptionConfirmationEmail: vi.fn(),
 }))
 vi.mock("@/lib/crep/exam-files", () => ({

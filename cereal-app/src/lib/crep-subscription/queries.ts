@@ -1,11 +1,11 @@
 import "server-only"
 
+import { getPrintDurationMinutes } from "@/features/crep/utils/print-duration"
 import {
   examBlockingPrintStatus,
   type RegisteredStatus,
 } from "@/lib/crep/exam-status"
 import { getTotalCopies, pickFileSpecs } from "@/lib/crep/file-specs"
-import { getPrintDurationMinutes } from "@/lib/crep/print-duration"
 import { prisma } from "@/lib/prisma"
 import { type CrepExam, type CrepFileSpecs } from "@/types/crep-exam"
 

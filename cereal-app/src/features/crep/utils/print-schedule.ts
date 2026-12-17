@@ -1,9 +1,9 @@
-import { type RegisteredStatus } from "@/lib/crep/exam-status"
 import {
   computePrintGaps,
   getPrintDurationMinutes,
   getPrintEndDate,
-} from "@/lib/crep/print-duration"
+} from "@/features/crep/utils/print-duration"
+import { type RegisteredStatus } from "@/lib/crep/exam-status"
 import {
   type CrepExamPrintTiming,
   getBlockingExamsBetweenDates,
