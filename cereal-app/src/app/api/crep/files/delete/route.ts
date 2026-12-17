@@ -1,9 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server"
 
 import { auth } from "@/auth"
-import { deleteCrepFile } from "@/lib/crep/database"
-import { deleteExamFile, getExamFolderName } from "@/lib/crep/exam-files"
-import { checkCrepFileAccess } from "@/lib/crep/file-access"
+import { deleteCrepFile } from "@/features/crep/actions"
+import {
+  deleteExamFile,
+  getExamFolderName,
+} from "@/features/crep/server/exam-files"
+import { checkCrepFileAccess } from "@/features/crep/server/file-access"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/crep/files/delete" })

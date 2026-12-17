@@ -3,12 +3,15 @@ import { notFound } from "next/navigation"
 
 import { auth } from "@/auth"
 import { Footer } from "@/components/layout/Footer"
+import {
+  getAllCrepExamsForRepro,
+  getCrepExamById,
+} from "@/features/crep/actions"
 import { ExamFilesManager } from "@/features/crep/components/exams/ExamFilesManager"
-import { getAllCrepExamsForRepro, getCrepExamById } from "@/lib/crep/database"
-import { examPrePrintStatus } from "@/lib/crep/exam-status"
+import { examPrePrintStatus } from "@/features/crep/utils/exam-status"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 
-import type { CrepExam } from "@/types/crep-exam"
+import type { CrepExam } from "@/features/crep/types"
 
 export const metadata = {
   title: "CREP - Exam files",

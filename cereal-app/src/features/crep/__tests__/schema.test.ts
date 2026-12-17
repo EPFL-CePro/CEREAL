@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { crepSubscriptionSchema } from "@/lib/crep-subscription/schema"
+import { crepSubscriptionSchema } from "@/features/crep/schema"
 
 const specs = {
   exam_students: 120,

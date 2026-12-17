@@ -1,6 +1,6 @@
 import z from "zod"
 
-import { fileSpecsSchema } from "@/lib/crep/file-specs"
+import { fileSpecsSchema } from "@/features/crep/utils/file-specs"
 import { futureDate, numericId, sciper } from "@/lib/forms/schema-fields"
 
 /** One file to print with its print settings. `file` is null for a reserved exam (not uploaded yet) */

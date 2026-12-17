@@ -1,13 +1,13 @@
 import "server-only"
 
-import { getExamContact } from "@/lib/crep/exam-files"
-import { type RegisteredStatus } from "@/lib/crep/exam-status"
-import { describeFile } from "@/lib/crep/file-specs"
+import { getExamContact } from "@/features/crep/server/exam-files"
+import { type CrepExam, type CrepFileSpecs } from "@/features/crep/types"
+import { type RegisteredStatus } from "@/features/crep/utils/exam-status"
+import { describeFile } from "@/features/crep/utils/file-specs"
 import { MIN_BUSINESS_DAYS_BEFORE_DELIVERY } from "@/lib/dates/business-days"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import { type AuthorizedPersons } from "@/lib/epfl/types"
 import { type MailResult, sendTemplatedMail } from "@/lib/mail/send-template"
-import { type CrepExam, type CrepFileSpecs } from "@/types/crep-exam"
 
 // The exam must be saved first: the email uses its data
 export async function sendExamReadyToPickUpEmail(

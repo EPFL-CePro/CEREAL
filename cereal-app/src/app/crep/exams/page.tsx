@@ -1,12 +1,12 @@
 import { auth } from "@/auth"
 import { Footer } from "@/components/layout/Footer"
-import { ExamsManageFilesTable } from "@/features/crep/components/exams/ExamsManageFilesTable"
 import {
   getAllCrepExams,
   getAllCrepExamsForRepro,
   getCrepExamsByContactEmail,
-} from "@/lib/crep/database"
-import { type CrepExam } from "@/types/crep-exam"
+} from "@/features/crep/actions"
+import { ExamsManageFilesTable } from "@/features/crep/components/exams/ExamsManageFilesTable"
+import { type CrepExam } from "@/features/crep/types"
 
 export const metadata = {
   title: "CREP - My exams",

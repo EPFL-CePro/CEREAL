@@ -6,13 +6,13 @@ import { useRouter } from "next/navigation"
 
 import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { FileSpecsFields } from "@/features/crep/components/register/FileSpecsFields"
+import { type CrepFile, type CrepFileSpecs } from "@/features/crep/types"
 import {
   defaultFileSpecs,
   pickFileSpecs,
   validateFilesSpecs,
-} from "@/lib/crep/file-specs"
-import { countPdfPages } from "@/lib/crep/pdf-pages"
-import { type CrepFile, type CrepFileSpecs } from "@/types/crep-exam"
+} from "@/features/crep/utils/file-specs"
+import { countPdfPages } from "@/features/crep/utils/pdf-pages"
 
 type Props = {
   examId: number

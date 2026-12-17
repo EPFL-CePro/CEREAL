@@ -1,13 +1,13 @@
 import "server-only"
 
-import { getPrintDurationMinutes } from "@/features/crep/utils/print-duration"
+import { type CrepExam, type NewCrepFile } from "@/features/crep/types"
 import {
   examBlockingPrintStatus,
   type RegisteredStatus,
-} from "@/lib/crep/exam-status"
-import { getTotalCopies, pickFileSpecs } from "@/lib/crep/file-specs"
+} from "@/features/crep/utils/exam-status"
+import { getTotalCopies, pickFileSpecs } from "@/features/crep/utils/file-specs"
+import { getPrintDurationMinutes } from "@/features/crep/utils/print-duration"
 import { prisma } from "@/lib/prisma"
-import { type CrepExam, type CrepFileSpecs } from "@/types/crep-exam"
 
 export type CrepExamPrintTiming = Pick<
   CrepExam,
@@ -30,7 +30,6 @@ export type NewCrepExam = {
 }
 
 // One file of the exam, `file_name` is null for a reserved exam (not uploaded yet)
-export type NewCrepFile = CrepFileSpecs & { file_name: string | null }
 
 /**
  * Printings that occupy the printer between @from and @until (excluded)

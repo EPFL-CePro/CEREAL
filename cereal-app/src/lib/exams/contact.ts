@@ -1,5 +1,5 @@
 // TODO - Normalize the contact parsing: other files parse their own contact the same way
-// (lib/crep/exam-files.ts getExamContact, features/crep/components/calendar/ExamSearch.tsx,
+// (features/crep/server/exam-files.ts getExamContact, features/crep/components/calendar/ExamSearch.tsx,
 // features/crep/components/exams/ExamsManageFilesTable.tsx, features/crep/components/calendar/CrepCalendar.tsx,
 // app/crep/exams/[examId]/page.tsx), and the "firstname lastname (email)" format is built inline
 // in features/crep/mail.ts and features/crep/components/calendar/CrepExamModal.tsx.

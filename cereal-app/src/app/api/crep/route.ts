@@ -4,11 +4,14 @@ import { z } from "zod"
 
 import { auth } from "@/auth"
 import { sendCrepSubscriptionConfirmationEmail } from "@/features/crep/mail"
+import { crepSubscriptionSchema } from "@/features/crep/schema"
+import {
+  deleteExamFolder,
+  uploadExamFiles,
+} from "@/features/crep/server/exam-files"
+import { insertExamForPrint } from "@/features/crep/server/queries"
+import { getTotalCopies } from "@/features/crep/utils/file-specs"
 import { schedulePrint } from "@/features/crep/utils/print-schedule"
-import { deleteExamFolder, uploadExamFiles } from "@/lib/crep/exam-files"
-import { getTotalCopies } from "@/lib/crep/file-specs"
-import { insertExamForPrint } from "@/lib/crep-subscription/queries"
-import { crepSubscriptionSchema } from "@/lib/crep-subscription/schema"
 import {
   fetchMultiplePersonsBySciper,
   fetchPersonBySciper,

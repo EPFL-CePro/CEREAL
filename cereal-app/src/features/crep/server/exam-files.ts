@@ -2,11 +2,10 @@
 import { mkdir, rm, unlink, writeFile } from "fs/promises"
 import path from "path"
 
+import { type CrepExam } from "@/features/crep/types"
+import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import { safeJoinPath } from "@/lib/files/safe-path"
-import { type CrepExam } from "@/types/crep-exam"
 import { type Exam } from "@/types/exam"
-
-import { formatDateOnlyValue } from "../dates/date-time"
 
 const EXAM_FILES_UPLOAD_FOLDER = process.env.EXAM_FILES_UPLOAD_FOLDER
 

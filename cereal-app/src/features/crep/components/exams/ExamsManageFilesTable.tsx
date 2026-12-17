@@ -4,9 +4,9 @@ import { useDeferredValue, useMemo, useState } from "react"
 
 import Link from "next/link"
 
-import { examStatus } from "@/lib/crep/exam-status"
+import { type CrepExam } from "@/features/crep/types"
+import { examStatus } from "@/features/crep/utils/exam-status"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
-import { type CrepExam } from "@/types/crep-exam"
 
 type ExamsTableProps = {
   exams: CrepExam[]

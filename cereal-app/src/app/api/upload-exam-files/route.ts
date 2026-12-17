@@ -2,9 +2,12 @@
 import { type NextRequest, NextResponse } from "next/server"
 
 import { auth } from "@/auth"
-import { getCrepExamById } from "@/lib/crep/database"
-import { getExamFolderName, uploadExamFiles } from "@/lib/crep/exam-files"
-import { examPrePrintStatus } from "@/lib/crep/exam-status"
+import { getCrepExamById } from "@/features/crep/actions"
+import {
+  getExamFolderName,
+  uploadExamFiles,
+} from "@/features/crep/server/exam-files"
+import { examPrePrintStatus } from "@/features/crep/utils/exam-status"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/upload-exam-files" })

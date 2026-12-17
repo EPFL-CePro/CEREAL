@@ -1,4 +1,4 @@
-import { type CrepExamPrintTiming } from "@/lib/crep-subscription/queries"
+import { type CrepExamPrintTiming } from "@/features/crep/server/queries"
 
 const EXAMS_PRINTED_PER_HOUR = 100
 // Durations are rounded up to the next multiple of this value
