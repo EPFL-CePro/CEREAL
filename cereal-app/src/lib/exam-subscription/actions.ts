@@ -13,7 +13,7 @@ import {
   type SubscribedExam,
 } from "@/lib/exam-subscription/queries"
 import { examSubscriptionSchema } from "@/lib/exam-subscription/schema"
-import { type ActionResult } from "@/types/actionResult"
+import { type ActionResult } from "@/types/action-result"
 import { type Exam } from "@/types/exam"
 
 // TODO - Silver by default for everyone

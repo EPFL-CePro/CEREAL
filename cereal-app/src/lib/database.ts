@@ -7,16 +7,17 @@ import {
 import { toSaeDecision } from "@/lib/accommodations/display"
 import { requirePermission, requireUser } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
-import { groupRegistrationsBySession } from "@/lib/deferred-session/group-registrations"
-import { getSessionScheduleError } from "@/lib/deferred-session/session-schedule"
-import { getTeacherEmailsByExam } from "@/lib/deferred-session/teacher-email-queries"
-import { type ExamChanges, examChangesSchema } from "@/lib/exams/schema"
 import {
   getBOFileDecisionsBySciper,
   getBOFileOrdinaryExamDates,
-} from "@/lib/files/deferred-exams-files"
+} from "@/lib/bo-file/deferred-exams-files"
+import { groupRegistrationsBySession } from "@/lib/deferred-session/group-registrations"
+import { getSessionScheduleError } from "@/lib/deferred-session/session-schedule"
+import { getTeacherEmailsByExam } from "@/lib/deferred-session/teacher-email-queries"
+import { type Teacher } from "@/lib/epfl/types"
+import { type ExamChanges, examChangesSchema } from "@/lib/exams/schema"
 import { prisma } from "@/lib/prisma"
-import { type ActionResult } from "@/types/actionResult"
+import { type ActionResult } from "@/types/action-result"
 import { type Comment } from "@/types/comment"
 import {
   type DeferredSession,
@@ -28,7 +29,6 @@ import { type ExamStatus } from "@/types/examStatus"
 import { type ExamType } from "@/types/examType"
 import { type Service } from "@/types/service"
 import { type ServiceLevel } from "@/types/serviceLevel"
-import { type Teacher } from "@/types/teacher"
 
 import type { Absence } from "@/types/absence"
 

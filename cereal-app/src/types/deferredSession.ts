@@ -1,4 +1,4 @@
-import { type Teacher } from "./teacher"
+import { type Teacher } from "@/lib/epfl/types"
 
 export type DeferredExamSlot = "morning" | "afternoon"
 

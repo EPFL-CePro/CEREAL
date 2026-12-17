@@ -1,4 +1,34 @@
-import { type Teacher } from "./teacher"
+export type EPFLUser = {
+  id: string
+  firstname: string
+  lastname: string
+  email: string
+  account: {
+    username: string
+  }
+}
+
+export type AuthorizedPersons = {
+  id: string
+  email: string
+  name: string
+}
+
+export type GroupUser = {
+  id: string
+  display: string
+  email: string
+  username: string
+  isadmin: boolean
+  type: string
+}
+
+export type Teacher = {
+  firstname: string
+  name: string
+  sciper?: string
+  email?: string
+}
 
 export type PersonSelectOption = {
   value: number | string

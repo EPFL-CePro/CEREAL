@@ -3,7 +3,7 @@ import { NextResponse } from "next/server"
 
 import { auth } from "@/auth"
 import { analyzeStudentBORows } from "@/lib/accommodations/student-accommodations"
-import { getBOFileRowsForSciper } from "@/lib/files/deferred-exams-files"
+import { getBOFileRowsForSciper } from "@/lib/bo-file/deferred-exams-files"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/cereal/diff-exams/get-bo-user" })

@@ -10,7 +10,7 @@ import { Permission } from "@/lib/auth/route-access"
 import {
   getBOFileDecisionsBySciper,
   getBOFileRowsForSciper,
-} from "@/lib/files/deferred-exams-files"
+} from "@/lib/bo-file/deferred-exams-files"
 import { prisma } from "@/lib/prisma"
 import { type BoFileForUser } from "@/types/boFile"
 
@@ -18,7 +18,7 @@ import { type BoFileForUser } from "@/types/boFile"
 vi.mock("@/lib/auth/require-permission", () => ({
   requirePermission: vi.fn(),
 }))
-vi.mock("@/lib/files/deferred-exams-files", () => ({
+vi.mock("@/lib/bo-file/deferred-exams-files", () => ({
   getBOFileRowsForSciper: vi.fn(),
   getBOFileDecisionsBySciper: vi.fn(),
 }))

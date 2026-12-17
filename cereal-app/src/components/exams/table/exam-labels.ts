@@ -1,5 +1,5 @@
 import { type LookupOption } from "@/components/exams/table/LookupSelect"
-import { type Teacher } from "@/types/teacher"
+import { type Teacher } from "@/lib/epfl/types"
 
 // The options of each lookup column of the exams table
 export type ExamLookups = Record<

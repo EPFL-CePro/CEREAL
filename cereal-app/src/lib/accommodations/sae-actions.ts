@@ -14,11 +14,11 @@ import {
 import { analyzeStudentBORows } from "@/lib/accommodations/student-accommodations"
 import { requirePermission } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
-import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import {
   getBOFileDecisionsBySciper,
   getBOFileRowsForSciper,
-} from "@/lib/files/deferred-exams-files"
+} from "@/lib/bo-file/deferred-exams-files"
+import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import { prisma } from "@/lib/prisma"
 
 export type RegistrationAccommodations = {

@@ -2,9 +2,9 @@ import "server-only"
 
 import { getExamContact } from "@/lib/crep/exam-files"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
+import { type AuthorizedPersons } from "@/lib/epfl/types"
 import { type MailResult, sendTemplatedMail } from "@/lib/mail/send-template"
 import { type CrepExam } from "@/types/crepExam"
-import { type AuthorizedPersons } from "@/types/user"
 
 // The exam must be saved first: the email uses its data
 export async function sendExamReadyToPickUpEmail(

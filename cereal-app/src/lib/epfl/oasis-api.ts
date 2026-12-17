@@ -1,9 +1,8 @@
 "use server"
 import { getCurrentAcademicYear } from "@/lib/dates/academic-year"
 import { fetchPersonBySciper } from "@/lib/epfl/epfl-api"
+import { type CourseSelectOption, type Teacher } from "@/lib/epfl/types"
 import { logger } from "@/lib/logger"
-import { type CourseSelectOption } from "@/types/selectOption"
-import { type Teacher } from "@/types/teacher"
 
 const log = logger.child({ module: "oasis-api" })
 
