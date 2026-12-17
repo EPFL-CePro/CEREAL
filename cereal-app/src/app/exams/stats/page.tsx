@@ -2,18 +2,20 @@ import { redirect } from "next/navigation"
 
 import { type Metadata } from "next"
 
-import { auth } from "@/auth"
-import ExamsByServiceChart, {
-  type ExamsByServiceSeries,
-} from "@/components/exams/stats/ExamsByServiceChart"
-import SemesterSelect from "@/components/exams/stats/SemesterSelect"
-import YearlyTotalChart from "@/components/exams/stats/YearlyTotalChart"
 import {
   getAcademicYearsFromExams,
   getAllServices,
+} from "@/areas/exams/shared/actions"
+import {
   getCopyAndPageCountsByAcademicYear,
   getExamCountsByAcademicYearAndService,
-} from "@/lib/database"
+} from "@/areas/exams/stats/actions"
+import ExamsByServiceChart, {
+  type ExamsByServiceSeries,
+} from "@/areas/exams/stats/components/ExamsByServiceChart"
+import SemesterSelect from "@/areas/exams/stats/components/SemesterSelect"
+import YearlyTotalChart from "@/areas/exams/stats/components/YearlyTotalChart"
+import { auth } from "@/auth"
 
 export const metadata: Metadata = {
   title: "Exams - Stats",

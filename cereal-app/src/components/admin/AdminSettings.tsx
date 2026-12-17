@@ -6,9 +6,6 @@ import { ArrowUpTrayIcon, DocumentTextIcon } from "@heroicons/react/24/outline"
 import { toast } from "sonner"
 import * as XLSX from "xlsx"
 
-import BoFileIssues from "@/components/admin/BoFileIssues"
-import { useConfirm } from "@/components/ui/ConfirmProvider"
-import { startImpersonation } from "@/lib/auth/impersonation"
 import {
   deleteExamStatus,
   deleteService,
@@ -19,7 +16,15 @@ import {
   insertExamStatus,
   insertService,
   insertServiceLevel,
-} from "@/lib/database"
+} from "@/areas/exams/shared/actions"
+import {
+  type ExamStatus,
+  type Service,
+  type ServiceLevel,
+} from "@/areas/exams/shared/types"
+import BoFileIssues from "@/components/admin/BoFileIssues"
+import { useConfirm } from "@/components/ui/ConfirmProvider"
+import { startImpersonation } from "@/lib/auth/impersonation"
 import {
   type EmailTemplateSettings,
   getAllEmailTemplates,
@@ -29,9 +34,6 @@ import {
 import { EMAIL_TEMPLATES, type TemplateContent } from "@/lib/mail/templates"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 import { type BOFileReadIssue, type XLSXFile } from "@/types/bo-file"
-import { type ExamStatus } from "@/types/exam-status"
-import { type Service } from "@/types/service"
-import { type ServiceLevel } from "@/types/service-level"
 
 import DeferredSessionManager from "./deferred-sessions/DeferredSessionManager"
 

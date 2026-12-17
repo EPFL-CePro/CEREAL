@@ -1,5 +1,5 @@
+import RegisterForm from "@/areas/crep/register/components/RegisterForm"
 import { auth } from "@/auth"
-import RegisterForm from "@/features/crep/components/register/RegisterForm"
 
 export const metadata = {
   title: "CREP - Register",

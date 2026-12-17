@@ -4,14 +4,14 @@ import { type NextRequest } from "next/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { POST } from "@/app/api/crep/route"
-import { auth } from "@/auth"
-import { sendCrepSubscriptionConfirmationEmail } from "@/features/crep/mail"
+import { schedulePrint } from "@/areas/crep/register/utils/print-schedule"
+import { sendCrepSubscriptionConfirmationEmail } from "@/areas/crep/shared/mail"
 import {
   deleteExamFolder,
   uploadExamFiles,
-} from "@/features/crep/server/exam-files"
-import { insertExamForPrint } from "@/features/crep/server/queries"
-import { schedulePrint } from "@/features/crep/utils/print-schedule"
+} from "@/areas/crep/shared/server/exam-files"
+import { insertExamForPrint } from "@/areas/crep/shared/server/queries"
+import { auth } from "@/auth"
 import {
   fetchMultiplePersonsBySciper,
   fetchPersonBySciper,
@@ -26,16 +26,16 @@ vi.mock("@/lib/epfl/epfl-api", () => ({
   fetchMultiplePersonsBySciper: vi.fn(),
   fetchPersonBySciper: vi.fn(),
 }))
-vi.mock("@/features/crep/utils/print-schedule", () => ({
+vi.mock("@/areas/crep/register/utils/print-schedule", () => ({
   schedulePrint: vi.fn(),
 }))
-vi.mock("@/features/crep/server/queries", () => ({
+vi.mock("@/areas/crep/shared/server/queries", () => ({
   insertExamForPrint: vi.fn(),
 }))
-vi.mock("@/features/crep/mail", () => ({
+vi.mock("@/areas/crep/shared/mail", () => ({
   sendCrepSubscriptionConfirmationEmail: vi.fn(),
 }))
-vi.mock("@/features/crep/server/exam-files", () => ({
+vi.mock("@/areas/crep/shared/server/exam-files", () => ({
   uploadExamFiles: vi.fn(),
   deleteExamFolder: vi.fn(),
 }))

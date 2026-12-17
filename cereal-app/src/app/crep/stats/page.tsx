@@ -1,20 +1,20 @@
 import { redirect } from "next/navigation"
 
-import { auth } from "@/auth"
 import {
   getCrepExamsByAcademicYear,
   getOldestCrepExamDate,
-} from "@/features/crep/actions"
-import AcademicYearSelect from "@/features/crep/components/stats/AcademicYearSelect"
+} from "@/areas/crep/shared/actions"
+import { type CrepExam } from "@/areas/crep/shared/types"
+import AcademicYearSelect from "@/areas/crep/stats/components/AcademicYearSelect"
 import DeliveryDelayHistogram, {
   type DeliveryDelayBucket,
-} from "@/features/crep/components/stats/DeliveryDelayHistogram"
-import ExamPrintStatsTable from "@/features/crep/components/stats/ExamPrintStatsTable"
+} from "@/areas/crep/stats/components/DeliveryDelayHistogram"
+import ExamPrintStatsTable from "@/areas/crep/stats/components/ExamPrintStatsTable"
 import PrintingDurationHistogram, {
   type PrintingDurationBucket,
-} from "@/features/crep/components/stats/PrintingDurationHistogram"
-import WhoWasLateChart from "@/features/crep/components/stats/WhoWasLateChart"
-import { type CrepExam } from "@/features/crep/types"
+} from "@/areas/crep/stats/components/PrintingDurationHistogram"
+import WhoWasLateChart from "@/areas/crep/stats/components/WhoWasLateChart"
+import { auth } from "@/auth"
 import {
   getAcademicYearOptions,
   getCurrentAcademicYear,
