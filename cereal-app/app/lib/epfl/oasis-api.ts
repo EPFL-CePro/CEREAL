@@ -1,8 +1,11 @@
 "use server"
 import { getCurrentAcademicYear } from "@/app/lib/dates/academic-year"
 import { fetchPersonBySciper } from "@/app/lib/epfl/epfl-api"
+import { logger } from "@/app/lib/logger"
 import { type CourseSelectOption } from "@/types/selectOption"
 import { type Teacher } from "@/types/teacher"
+
+const log = logger.child({ module: "oasis-api" })
 
 function getOasisBaseUrl(): string {
   if (process.env.OASIS_BASE_URL) {
@@ -46,9 +49,15 @@ async function fetchOasisTeacherCourses(
     method: "GET",
     headers,
     ...(revalidate && { next: { revalidate } }),
+  }).catch((err: unknown) => {
+    log.error({ err, url }, "Oasis API unreachable")
+    throw err
   })
 
-  if (!res.ok) return []
+  if (!res.ok) {
+    log.warn({ url, status: res.status }, "Oasis API error")
+    return []
+  }
   const rows = (await res.json()) as OasisTeacherCourse[]
   return rows.filter(
     (row) => !row.enseignantRole || row.enseignantRole === "Enseignement",
