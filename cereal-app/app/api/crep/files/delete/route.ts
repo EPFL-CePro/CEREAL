@@ -3,7 +3,10 @@ import { type NextRequest, NextResponse } from "next/server"
 import { deleteCrepFile } from "@/app/lib/crep/database"
 import { deleteExamFile, getExamFolderName } from "@/app/lib/crep/exam-files"
 import { checkCrepFileAccess } from "@/app/lib/crep/file-access"
+import { logger } from "@/app/lib/logger"
 import { auth } from "@/auth"
+
+const log = logger.child({ route: "/api/crep/files/delete" })
 
 export const runtime = "nodejs"
 
@@ -50,7 +53,10 @@ export async function POST(req: NextRequest) {
     try {
       await deleteExamFile(getExamFolderName(exam), file.file_name)
     } catch (err) {
-      console.error(err)
+      log.error(
+        { err, examId: exam.id, file: file.file_name },
+        "CREP file not deleted",
+      )
       return NextResponse.json(
         { error: "Failed to delete file" },
         { status: 500 },

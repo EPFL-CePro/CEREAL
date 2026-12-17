@@ -13,8 +13,11 @@ import {
   fetchPersonBySciper,
   validateFinancialCenter,
 } from "@/app/lib/epfl/epfl-api"
+import { logger } from "@/app/lib/logger"
 import { prisma } from "@/app/lib/prisma"
 import { auth } from "@/auth"
+
+const log = logger.child({ route: "/api/crep" })
 
 // Node.js runtime: the files are written on the NAS
 export const runtime = "nodejs"
@@ -140,8 +143,10 @@ export async function POST(req: NextRequest) {
         folderName,
       )
     } catch (err) {
-      console.error(err)
-      await deleteExamFolder(folderName).catch(console.error)
+      log.error({ err, examId, folderName }, "CREP exam files not saved")
+      await deleteExamFolder(folderName).catch((err) =>
+        log.error({ err, folderName }, "Exam folder not deleted"),
+      )
       await prisma.crep.delete({ where: { id: examId } })
       return NextResponse.json(
         {

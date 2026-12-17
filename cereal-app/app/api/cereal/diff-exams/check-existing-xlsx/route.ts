@@ -5,7 +5,12 @@ import {
   getBOFileReadIssues,
   getExistingXLSXFileMetadata,
 } from "@/app/lib/files/deferred-exams-files"
+import { logger } from "@/app/lib/logger"
 import { auth } from "@/auth"
+
+const log = logger.child({
+  route: "/api/cereal/diff-exams/check-existing-xlsx",
+})
 
 // ensure Node.js runtime (needed for fs / NAS)
 export const runtime = "nodejs"
@@ -29,7 +34,7 @@ export async function GET(req: NextRequest) {
     const issues =
       file && folderName === "BO"
         ? await getBOFileReadIssues().catch((error: unknown) => {
-            console.error(error)
+            log.error({ err: error }, "BO file issues not read")
             return null
           })
         : null
@@ -39,7 +44,7 @@ export async function GET(req: NextRequest) {
       issues,
     })
   } catch (err) {
-    console.error(err)
+    log.error({ err }, "XLSX file not read")
     return NextResponse.json(
       { error: "Failed to get XLSX file" },
       { status: 500 },

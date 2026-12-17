@@ -5,7 +5,10 @@ import { hasPermission, Permission } from "@/app/lib/auth/route-access"
 import { getCrepExamById } from "@/app/lib/crep/database"
 import { deleteExamFolder, getExamFolderName } from "@/app/lib/crep/exam-files"
 import { examPrePrintStatus } from "@/app/lib/crep/exam-status"
+import { logger } from "@/app/lib/logger"
 import { auth } from "@/auth"
+
+const log = logger.child({ route: "/api/delete-exam-folder" })
 
 // ensure Node.js runtime (needed for fs / NAS)
 export const runtime = "nodejs"
@@ -55,7 +58,7 @@ export async function DELETE(req: NextRequest) {
       folder_name: folderName,
     })
   } catch (err) {
-    console.error(err)
+    log.error({ err }, "Exam folder not deleted")
 
     if (
       err &&

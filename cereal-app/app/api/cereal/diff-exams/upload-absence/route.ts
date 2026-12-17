@@ -2,7 +2,10 @@
 import { type NextRequest, NextResponse } from "next/server"
 
 import { uploadAbsenceFile } from "@/app/lib/files/deferred-exams-files"
+import { logger } from "@/app/lib/logger"
 import { auth } from "@/auth"
+
+const log = logger.child({ route: "/api/cereal/diff-exams/upload-absence" })
 
 // ensure Node.js runtime (needed for fs / NAS)
 export const runtime = "nodejs"
@@ -28,7 +31,7 @@ export async function POST(req: NextRequest) {
       fileName,
     })
   } catch (err) {
-    console.error(err)
+    log.error({ err }, "Absence file not saved")
     return NextResponse.json({ error: "Failed to save file" }, { status: 500 })
   }
 }

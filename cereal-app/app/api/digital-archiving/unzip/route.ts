@@ -26,7 +26,10 @@ import {
 } from "@/app/lib/archive/archive-zip"
 import { sendArchivingConfirmationEmail } from "@/app/lib/archive/mail"
 import { digitalArchiveUploadSchema } from "@/app/lib/archive/schema"
+import { logger } from "@/app/lib/logger"
 import { auth } from "@/auth"
+
+const log = logger.child({ route: "/api/digital-archiving/unzip" })
 
 export const runtime = "nodejs"
 
@@ -70,7 +73,7 @@ export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session?.user) return jsonError("Unauthorized", 401)
   if (!archiveDir) {
-    console.error("Digital archiving failed: ARCHIVE_EXAMS_DIR is not set")
+    log.error("ARCHIVE_EXAMS_DIR is not set")
     return serverError("ARCHIVE_EXAMS_DIR is not set")
   }
   if (!req.body) return jsonError("Missing ZIP file", 400)
@@ -156,12 +159,15 @@ export async function POST(req: NextRequest) {
     let warning: string | undefined
     if (result.status !== "sent") {
       // The email is CePro's only copy of the papers management choice
-      console.error("Archiving confirmation email not sent", {
-        courseCode,
-        academicYear,
-        user: session.user.email,
-        papersManagement,
-      })
+      log.error(
+        {
+          courseCode,
+          academicYear,
+          user: session.user.email,
+          papersManagement,
+        },
+        "Archiving confirmation email not sent",
+      )
       warning =
         "Your exam has been archived, but the confirmation email could not be sent."
     }
@@ -178,15 +184,9 @@ export async function POST(req: NextRequest) {
     })
   } catch (err) {
     const cause = describeArchiveError(err)
-    console.error(
+    log.error(
+      { err, courseCode, academicYear, user: session.user.email, cause },
       "Digital archiving failed",
-      {
-        courseCode,
-        academicYear,
-        user: session.user.email,
-        cause,
-      },
-      err,
     )
     await removeFailedUpload(uploadDir, createdDirs)
     return serverError(cause)

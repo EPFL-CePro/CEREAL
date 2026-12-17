@@ -4,7 +4,10 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getCrepExamById } from "@/app/lib/crep/database"
 import { getExamFolderName, uploadExamFiles } from "@/app/lib/crep/exam-files"
 import { examPrePrintStatus } from "@/app/lib/crep/exam-status"
+import { logger } from "@/app/lib/logger"
 import { auth } from "@/auth"
+
+const log = logger.child({ route: "/api/upload-exam-files" })
 
 // ensure Node.js runtime (needed for fs / NAS)
 export const runtime = "nodejs"
@@ -54,7 +57,7 @@ export async function POST(req: NextRequest) {
       savedPaths,
     })
   } catch (err) {
-    console.error(err)
+    log.error({ err }, "Exam files not saved")
     return NextResponse.json({ error: "Failed to save files" }, { status: 500 })
   }
 }
