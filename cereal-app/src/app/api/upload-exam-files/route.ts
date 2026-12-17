@@ -1,13 +1,13 @@
 // app/api/upload-exam-files/route.ts
 import { type NextRequest, NextResponse } from "next/server"
 
-import { auth } from "@/auth"
-import { getCrepExamById } from "@/features/crep/actions"
+import { getCrepExamById } from "@/areas/crep/shared/actions"
 import {
   getExamFolderName,
   uploadExamFiles,
-} from "@/features/crep/server/exam-files"
-import { examPrePrintStatus } from "@/features/crep/utils/exam-status"
+} from "@/areas/crep/shared/server/exam-files"
+import { examPrePrintStatus } from "@/areas/crep/shared/utils/exam-status"
+import { auth } from "@/auth"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/upload-exam-files" })

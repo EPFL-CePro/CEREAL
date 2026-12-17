@@ -6,27 +6,27 @@ import { type NextRequest, NextResponse } from "next/server"
 
 import { z } from "zod"
 
-import { auth } from "@/auth"
-import { sendArchivingConfirmationEmail } from "@/features/digital-archiving/mail"
-import { digitalArchiveUploadSchema } from "@/features/digital-archiving/schema"
+import { sendArchivingConfirmationEmail } from "@/areas/archiving/digital-archiving/mail"
+import { digitalArchiveUploadSchema } from "@/areas/archiving/digital-archiving/schemas"
 import {
   courseArchivePath,
   createCourseDir,
   createUploadDir,
   describeArchiveError,
   removeFailedUpload,
-} from "@/features/digital-archiving/server/folders"
+} from "@/areas/archiving/digital-archiving/server/folders"
 import {
   giveToArchiveOwner,
   grantTeachersFullControl,
-} from "@/features/digital-archiving/server/permissions"
+} from "@/areas/archiving/digital-archiving/server/permissions"
 import {
   checkZipEntries,
   extractPdfs,
   listZipEntries,
   listZipSymlinks,
   saveZip,
-} from "@/features/digital-archiving/server/zip"
+} from "@/areas/archiving/digital-archiving/server/zip"
+import { auth } from "@/auth"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/digital-archiving/unzip" })

@@ -1,17 +1,17 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { auth } from "@/auth"
-import { Footer } from "@/components/layout/Footer"
+import { ExamFilesManager } from "@/areas/crep/exams/components/ExamFilesManager"
 import {
   getAllCrepExamsForRepro,
   getCrepExamById,
-} from "@/features/crep/actions"
-import { ExamFilesManager } from "@/features/crep/components/exams/ExamFilesManager"
-import { examPrePrintStatus } from "@/features/crep/utils/exam-status"
+} from "@/areas/crep/shared/actions"
+import { examPrePrintStatus } from "@/areas/crep/shared/utils/exam-status"
+import { auth } from "@/auth"
+import { Footer } from "@/components/layout/Footer"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 
-import type { CrepExam } from "@/features/crep/types"
+import type { CrepExam } from "@/areas/crep/shared/types"
 
 export const metadata = {
   title: "CREP - Exam files",

@@ -1,19 +1,19 @@
 import { redirect } from "next/navigation"
 
-import { auth } from "@/auth"
-import ExamsTable from "@/components/exams/ExamsTable"
 import {
   getAcademicYearsFromExams,
   getAllExamStatus,
   getAllExamTypes,
   getAllServiceLevels,
   getAllServices,
-  getExamsByAcademicYear,
-} from "@/lib/database"
+} from "@/areas/exams/shared/actions"
+import { getExamsByAcademicYear } from "@/areas/exams/table/actions"
+import ExamsTable from "@/areas/exams/table/components/ExamsTable"
+import { enrichTeachersWithEmails } from "@/areas/exams/table/server/enrich-teachers"
+import { auth } from "@/auth"
 import { fetchCeproAdminsIT } from "@/lib/epfl/epfl-api"
 import { fetchTeachersByCourseCode } from "@/lib/epfl/oasis-api"
 import { type GroupUser, type Teacher } from "@/lib/epfl/types"
-import { enrichTeachersWithEmails } from "@/lib/exams/enrich-teachers"
 
 export const metadata = {
   title: "Exams table",

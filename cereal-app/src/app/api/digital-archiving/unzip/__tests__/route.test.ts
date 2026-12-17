@@ -4,23 +4,23 @@ import { NextRequest } from "next/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { POST } from "@/app/api/digital-archiving/unzip/route"
-import { auth } from "@/auth"
-import { sendArchivingConfirmationEmail } from "@/features/digital-archiving/mail"
+import { sendArchivingConfirmationEmail } from "@/areas/archiving/digital-archiving/mail"
 import {
   createCourseDir,
   createUploadDir,
   removeFailedUpload,
-} from "@/features/digital-archiving/server/folders"
+} from "@/areas/archiving/digital-archiving/server/folders"
 import {
   giveToArchiveOwner,
   grantTeachersFullControl,
-} from "@/features/digital-archiving/server/permissions"
+} from "@/areas/archiving/digital-archiving/server/permissions"
 import {
   extractPdfs,
   listZipEntries,
   listZipSymlinks,
   saveZip,
-} from "@/features/digital-archiving/server/zip"
+} from "@/areas/archiving/digital-archiving/server/zip"
+import { auth } from "@/auth"
 
 // Read by the route when it is imported
 vi.hoisted(() => {
@@ -29,15 +29,15 @@ vi.hoisted(() => {
 
 // The NAS, unzip, the EPFL APIs and the mail are replaced: the paths and the checks stay real
 vi.mock("@/auth", () => ({ auth: vi.fn() }))
-vi.mock("@/features/digital-archiving/mail", () => ({
+vi.mock("@/areas/archiving/digital-archiving/mail", () => ({
   sendArchivingConfirmationEmail: vi.fn(),
 }))
-vi.mock("@/features/digital-archiving/server/permissions", () => ({
+vi.mock("@/areas/archiving/digital-archiving/server/permissions", () => ({
   giveToArchiveOwner: vi.fn(),
   grantTeachersFullControl: vi.fn(),
 }))
 vi.mock(
-  import("@/features/digital-archiving/server/folders"),
+  import("@/areas/archiving/digital-archiving/server/folders"),
   async (importOriginal) => ({
     ...(await importOriginal()),
     createCourseDir: vi.fn(),
@@ -47,7 +47,7 @@ vi.mock(
 )
 
 vi.mock(
-  import("@/features/digital-archiving/server/zip"),
+  import("@/areas/archiving/digital-archiving/server/zip"),
   async (importOriginal) => ({
     ...(await importOriginal()),
     saveZip: vi.fn(),

@@ -5,7 +5,7 @@ import {
   type CommissionDecisionAnalysis,
 } from "@/lib/accommodations/commission-decision"
 import { toSaeDecision } from "@/lib/accommodations/display"
-import { requirePermission, requireUser } from "@/lib/auth/require-permission"
+import { requirePermission } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
 import {
   getBOFileDecisionsBySciper,
@@ -15,207 +15,14 @@ import { groupRegistrationsBySession } from "@/lib/deferred-session/group-regist
 import { getSessionScheduleError } from "@/lib/deferred-session/session-schedule"
 import { getTeacherEmailsByExam } from "@/lib/deferred-session/teacher-email-queries"
 import { type Teacher } from "@/lib/epfl/types"
-import { type ExamChanges, examChangesSchema } from "@/lib/exams/schema"
 import { prisma } from "@/lib/prisma"
-import { type ActionResult } from "@/types/action-result"
-import { type Comment } from "@/types/comment"
 import {
   type DeferredSession,
   type NewDeferredSession,
 } from "@/types/deferred-session"
 import { type DeferredSessionTracking } from "@/types/deferred-session-tracking"
-import { type Exam } from "@/types/exam"
-import { type ExamStatus } from "@/types/exam-status"
-import { type ExamType } from "@/types/exam-type"
-import { type Service } from "@/types/service"
-import { type ServiceLevel } from "@/types/service-level"
 
 import type { Absence } from "@/types/absence"
-
-// No permission check on purpose: reference data used by the teachers form too (every logged-in user).
-export async function getAllServices(): Promise<Service[]> {
-  await requireUser()
-  return (await prisma.service.findMany()) as Service[]
-}
-
-export async function insertService(
-  service: Omit<Service, "id">,
-): Promise<number> {
-  await requirePermission(Permission.ADMIN)
-  const created = await prisma.service.create({
-    data: { code: service.code, description: service.description },
-  })
-  return created.id
-}
-
-export async function deleteService(service: Service): Promise<void> {
-  await requirePermission(Permission.ADMIN)
-  await prisma.service.delete({ where: { id: service.id } })
-}
-
-export async function insertServiceLevel(
-  serviceLevel: Omit<ServiceLevel, "id">,
-): Promise<number> {
-  await requirePermission(Permission.ADMIN)
-  const created = await prisma.service_level.create({
-    data: { code: serviceLevel.code, name: serviceLevel.name },
-  })
-  return created.id
-}
-
-export async function deleteServiceLevel(
-  serviceLevel: ServiceLevel,
-): Promise<void> {
-  await requirePermission(Permission.ADMIN)
-  await prisma.service_level.delete({ where: { id: serviceLevel.id } })
-}
-
-export async function insertExamStatus(
-  examStatus: Omit<ExamStatus, "id">,
-): Promise<number> {
-  await requirePermission(Permission.ADMIN)
-  const created = await prisma.exam_status.create({
-    data: { code: examStatus.code, name: examStatus.name },
-  })
-  return created.id
-}
-
-export async function deleteExamStatus(examStatus: ExamStatus): Promise<void> {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam_status.delete({ where: { id: examStatus.id } })
-}
-
-// No permission check on purpose: reference data used by the teachers form too (every logged-in user).
-export async function getAllExamTypes(): Promise<ExamType[]> {
-  await requireUser()
-  return (await prisma.exam_type.findMany()) as ExamType[]
-}
-
-export async function getAcademicYearsFromExams(): Promise<string[]> {
-  await requirePermission(Permission.ADMIN)
-  const rows = await prisma.exam.findMany({
-    where: { NOT: [{ academic_year_id: null }, { academic_year_id: "" }] },
-    select: { academic_year_id: true },
-    distinct: ["academic_year_id"],
-    orderBy: { academic_year_id: "asc" },
-  })
-  return rows.map((row) => row.academic_year_id as string)
-}
-
-export async function getExamCountsByAcademicYearAndService(
-  semester: number | null,
-): Promise<{ academicYearId: string; serviceId: number; count: number }[]> {
-  await requirePermission(Permission.ADMIN)
-  const rows = await prisma.exam.groupBy({
-    by: ["academic_year_id", "service_id"],
-    where: {
-      NOT: [
-        { academic_year_id: null },
-        { academic_year_id: "" },
-        { service_id: null },
-      ],
-      ...(semester !== null ? { exam_semester: String(semester) } : {}),
-    },
-    _count: { _all: true },
-    orderBy: { academic_year_id: "asc" },
-  })
-  return rows.map((row) => ({
-    academicYearId: row.academic_year_id as string,
-    serviceId: row.service_id as number,
-    count: row._count._all,
-  }))
-}
-
-export async function getCopyAndPageCountsByAcademicYear(
-  semester: number | null,
-): Promise<{ academicYearId: string; copies: number; pages: number }[]> {
-  await requirePermission(Permission.ADMIN)
-  const rows = await prisma.$queryRaw<
-    { academic_year_id: string; copies: unknown; pages: unknown }[]
-  >`
-        SELECT academic_year_id,
-                COALESCE(SUM(nb_students), 0) AS copies,
-                COALESCE(SUM(nb_students * nb_pages), 0) AS pages
-        FROM exam
-        WHERE academic_year_id IS NOT NULL AND academic_year_id <> ''
-          AND (${semester} IS NULL OR exam_semester = ${semester})
-        GROUP BY academic_year_id
-        ORDER BY academic_year_id ASC
-    `
-  return rows.map((row) => ({
-    academicYearId: row.academic_year_id,
-    copies: Number(row.copies),
-    pages: Number(row.pages),
-  }))
-}
-
-// No permission check on purpose: reference data used by the teachers form (every logged-in user).
-export async function getServiceById(serviceId: string): Promise<Service[]> {
-  await requireUser()
-  return (await prisma.service.findMany({
-    where: { id: Number(serviceId) },
-  })) as Service[]
-}
-
-export async function getAllExams(): Promise<Exam[]> {
-  await requirePermission(Permission.ADMIN)
-  return (await prisma.exam.findMany()) as unknown as Exam[]
-}
-
-export async function getExamsByAcademicYear(
-  academicYear: string,
-): Promise<Exam[]> {
-  await requirePermission(Permission.ADMIN)
-  const exams = await prisma.exam.findMany({
-    where: { academic_year_id: academicYear },
-    include: { _count: { select: { comments: true } } },
-  })
-  // Number of comments, for the badge of the comments icon
-  return exams.map(({ _count, ...exam }) => ({
-    ...exam,
-    comments_count: _count.comments,
-  })) as unknown as Exam[]
-}
-
-export async function getAllServiceLevels(): Promise<ServiceLevel[]> {
-  await requirePermission(Permission.ADMIN)
-  return (await prisma.service_level.findMany()) as ServiceLevel[]
-}
-
-export async function getAllExamStatus(): Promise<ExamStatus[]> {
-  await requirePermission(Permission.ADMIN)
-  return (await prisma.exam_status.findMany()) as ExamStatus[]
-}
-
-/* ----- UPDATES DB FROM EXAM TABLE ----- */
-// Saves the fields changed in the exams table
-export async function updateExam(
-  examId: string,
-  changes: ExamChanges,
-): Promise<ActionResult> {
-  await requirePermission(Permission.ADMIN)
-  const parsed = examChangesSchema.safeParse(changes)
-  if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0].message }
-  }
-
-  const { exam_date, ...fields } = parsed.data
-  await prisma.exam.update({
-    where: { id: Number(examId) },
-    data: {
-      ...fields,
-      ...(exam_date !== undefined && {
-        exam_date: exam_date ? new Date(exam_date) : null,
-      }),
-    },
-  })
-  return { success: true }
-}
-
-export async function deleteExam(examId: string) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.exam.delete({ where: { id: Number(examId) } })
-}
 
 /* Decision of the SAE on the accommodations. Its DECIMAL columns cannot be
 sent to the browser as they are, and neither the SAC nor the student see it:
@@ -286,53 +93,6 @@ export async function updateRegistrationIsaHasGrade(
     where: { id: Number(absenceId) },
     data: { isa_has_grade: value },
   })
-}
-
-// Comments
-export async function getAllCommentsForExam(
-  examId: string,
-): Promise<Comment[]> {
-  await requirePermission(Permission.ADMIN)
-  return (await prisma.comments.findMany({
-    where: { exam_id: Number(examId) },
-    orderBy: { created_at: "desc" },
-  })) as unknown as Comment[]
-}
-
-export async function insertComment(
-  examId: number,
-  content: string,
-): Promise<number> {
-  const user = await requirePermission(Permission.ADMIN)
-  const created = await prisma.comments.create({
-    data: {
-      exam_id: examId,
-      content,
-      registered_by: {
-        name: user.name ?? "",
-        email: user.email ?? "",
-        sciper: user.sciper,
-      },
-    },
-  })
-  return created.id
-}
-
-export async function deleteComment(comment: Comment): Promise<number> {
-  await requirePermission(Permission.ADMIN)
-  const result = await prisma.comments.deleteMany({ where: { id: comment.id } })
-  return result.count
-}
-
-export async function updateComment(
-  comment: Pick<Comment, "id" | "content">,
-): Promise<number> {
-  await requirePermission(Permission.ADMIN)
-  const result = await prisma.comments.updateMany({
-    where: { id: comment.id },
-    data: { content: comment.content },
-  })
-  return result.count
 }
 
 // Deferred exams management

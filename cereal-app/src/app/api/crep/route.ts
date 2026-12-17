@@ -2,16 +2,16 @@ import { type NextRequest, NextResponse } from "next/server"
 
 import { z } from "zod"
 
-import { auth } from "@/auth"
-import { sendCrepSubscriptionConfirmationEmail } from "@/features/crep/mail"
-import { crepSubscriptionSchema } from "@/features/crep/schema"
+import { crepSubscriptionSchema } from "@/areas/crep/register/schemas"
+import { schedulePrint } from "@/areas/crep/register/utils/print-schedule"
+import { sendCrepSubscriptionConfirmationEmail } from "@/areas/crep/shared/mail"
 import {
   deleteExamFolder,
   uploadExamFiles,
-} from "@/features/crep/server/exam-files"
-import { insertExamForPrint } from "@/features/crep/server/queries"
-import { getTotalCopies } from "@/features/crep/utils/file-specs"
-import { schedulePrint } from "@/features/crep/utils/print-schedule"
+} from "@/areas/crep/shared/server/exam-files"
+import { insertExamForPrint } from "@/areas/crep/shared/server/queries"
+import { getTotalCopies } from "@/areas/crep/shared/utils/file-specs"
+import { auth } from "@/auth"
 import {
   fetchMultiplePersonsBySciper,
   fetchPersonBySciper,
