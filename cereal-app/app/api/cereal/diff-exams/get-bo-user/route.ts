@@ -3,7 +3,10 @@ import { NextResponse } from "next/server"
 
 import { analyzeStudentBORows } from "@/app/lib/accommodations/student-accommodations"
 import { getBOFileRowsForSciper } from "@/app/lib/files/deferred-exams-files"
+import { logger } from "@/app/lib/logger"
 import { auth } from "@/auth"
+
+const log = logger.child({ route: "/api/cereal/diff-exams/get-bo-user" })
 
 // ensure Node.js runtime (needed for fs / NAS)
 export const runtime = "nodejs"
@@ -23,7 +26,7 @@ export async function GET() {
       accommodations: boFile === null ? null : analyzeStudentBORows(boFile),
     })
   } catch (err) {
-    console.error(err)
+    log.error({ err }, "BO file not read")
     return NextResponse.json(
       { error: "Failed to get BO file" },
       { status: 500 },

@@ -4,8 +4,11 @@ import { addCrepFiles } from "@/app/lib/crep/database"
 import { getExamFolderName, uploadExamFiles } from "@/app/lib/crep/exam-files"
 import { checkCrepFileAccess } from "@/app/lib/crep/file-access"
 import { validateFilesSpecs } from "@/app/lib/crep/file-specs"
+import { logger } from "@/app/lib/logger"
 import { auth } from "@/auth"
 import { type CrepFileSpecs } from "@/types/crepExam"
+
+const log = logger.child({ route: "/api/crep/files/add" })
 
 export const runtime = "nodejs"
 
@@ -71,7 +74,7 @@ export async function POST(req: NextRequest) {
   try {
     await uploadExamFiles(files, getExamFolderName(exam))
   } catch (err) {
-    console.error(err)
+    log.error({ err, examId: exam.id }, "CREP files not saved")
     return NextResponse.json({ error: "Failed to save files" }, { status: 500 })
   }
 

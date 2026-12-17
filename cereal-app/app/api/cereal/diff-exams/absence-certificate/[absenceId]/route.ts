@@ -4,7 +4,12 @@ import path from "path"
 import { type NextRequest, NextResponse } from "next/server"
 
 import { getAbsenceCertificateFileNameById } from "@/app/lib/database"
+import { logger } from "@/app/lib/logger"
 import { auth } from "@/auth"
+
+const log = logger.child({
+  route: "/api/cereal/diff-exams/absence-certificate/[absenceId]",
+})
 
 export const runtime = "nodejs"
 
@@ -79,7 +84,7 @@ export async function GET(
       },
     })
   } catch (err) {
-    console.error(err)
+    log.error({ err }, "Absence certificate not read")
     return NextResponse.json(
       { error: "Certificate not found" },
       { status: 404 },
