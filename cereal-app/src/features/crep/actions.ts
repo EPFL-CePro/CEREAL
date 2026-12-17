@@ -8,7 +8,7 @@ import {
 import {
   type CrepExam,
   type CrepFileSpecs,
-  NewCrepFile,
+  type NewCrepFile,
 } from "@/features/crep/types"
 import {
   examBlockingPrintStatus,

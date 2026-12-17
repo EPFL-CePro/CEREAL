@@ -29,10 +29,10 @@ vi.hoisted(() => {
 
 // The NAS, unzip, the EPFL APIs and the mail are replaced: the paths and the checks stay real
 vi.mock("@/auth", () => ({ auth: vi.fn() }))
-vi.mock("@/lib/archive/mail", () => ({
+vi.mock("@/features/digital-archiving/mail", () => ({
   sendArchivingConfirmationEmail: vi.fn(),
 }))
-vi.mock("@/lib/archive/archive-permissions", () => ({
+vi.mock("@/features/digital-archiving/server/permissions", () => ({
   giveToArchiveOwner: vi.fn(),
   grantTeachersFullControl: vi.fn(),
 }))

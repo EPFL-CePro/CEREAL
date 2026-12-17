@@ -158,14 +158,14 @@ const eslintConfig = [
     },
   },
 
-  // Folder names: kebab-case, except Next.js special folders ([id], (group), @slot, _private) and __tests__
+  // Folder names: kebab-case, except Next.js special folders ([id], (group), @slot, _private), status pages (403) and __tests__
   {
     files: ["src/**/*.{js,jsx,ts,tsx}"],
     plugins: { "check-file": checkFile },
     rules: {
       "check-file/folder-naming-convention": [
         "error",
-        { "src/**/!(\\[*\\]|\\(*\\)|@*|_*)/": "KEBAB_CASE" },
+        { "src/**/!(\\[*\\]|\\(*\\)|@*|_*|+([0-9]))/": "KEBAB_CASE" },
       ],
     },
   },
