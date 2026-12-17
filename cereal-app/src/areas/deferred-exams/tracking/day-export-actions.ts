@@ -1,8 +1,6 @@
 "use server"
 // TODO - Merge into tracking/actions.ts (one actions file per feature)
 
-import { requirePermission } from "@/lib/auth/require-permission"
-import { Permission } from "@/lib/auth/route-access"
 import { getActiveDeferredSessionTracking } from "@/areas/deferred-exams/shared/database"
 import {
   type DayExportSlots,
@@ -11,6 +9,8 @@ import {
   getDayExportRows,
   getDayExportTimeWarnings,
 } from "@/areas/deferred-exams/tracking/utils/day-export"
+import { requirePermission } from "@/lib/auth/require-permission"
+import { Permission } from "@/lib/auth/route-access"
 import { fetchMultiplePersonsBySciper } from "@/lib/epfl/epfl-api"
 
 const EXPORT_SLOTS: DayExportSlots[] = ["morning", "afternoon", "both"]

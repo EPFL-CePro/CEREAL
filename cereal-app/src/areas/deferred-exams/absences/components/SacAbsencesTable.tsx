@@ -19,24 +19,23 @@ import {
 } from "@tanstack/react-table"
 import { toast } from "sonner"
 
+import AccommodationsModal from "@/areas/deferred-exams/absences/components/AccommodationsModal"
+import TreatAbsenceModal from "@/areas/deferred-exams/absences/components/TreatAbsenceModal"
 import { getAbsenceIdsToReview } from "@/areas/deferred-exams/absences/sae-actions"
+import { type Absence } from "@/areas/deferred-exams/absences/types/absence"
+import {
+  exportAbsences,
+  type ExportMode,
+} from "@/areas/deferred-exams/absences/utils/export-absences"
+import { formatExamSchedule } from "@/areas/deferred-exams/absences/utils/format-exam-schedule"
+import { SacStatusBadge } from "@/areas/deferred-exams/shared/components/SacStatusBadge"
 import {
   getAllAbsences,
   updateAbsenceComment,
   updateRegistrationIsaHasGrade,
   updateRegistrationSacRemark,
 } from "@/areas/deferred-exams/shared/database"
-import {
-  exportAbsences,
-  type ExportMode,
-} from "@/areas/deferred-exams/absences/utils/export-absences"
-import { formatExamSchedule } from "@/areas/deferred-exams/absences/utils/format-exam-schedule"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
-import { type Absence } from "@/areas/deferred-exams/absences/types/absence"
-
-import AccommodationsModal from "@/areas/deferred-exams/absences/components/AccommodationsModal"
-import { SacStatusBadge } from "@/areas/deferred-exams/shared/components/SacStatusBadge"
-import TreatAbsenceModal from "@/areas/deferred-exams/absences/components/TreatAbsenceModal"
 
 // Each table declares the features it uses, with their row models.
 // columnFilteringFeature is required by global filtering.

@@ -1,11 +1,11 @@
 "use server"
 
+import { sendAbsenceTreatedEmail } from "@/areas/deferred-exams/absences/mail"
+import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
 import { requirePermission } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
 import { fetchPersonBySciper } from "@/lib/epfl/epfl-api"
 import { prisma } from "@/lib/prisma"
-import { sendAbsenceTreatedEmail } from "@/areas/deferred-exams/absences/mail"
-import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
 
 // Final decision, also used for each deferred exam registration
 export type SacDecision = "accepted" | "not_accepted"

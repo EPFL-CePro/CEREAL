@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { submitAbsence } from "@/areas/deferred-exams/registration/actions"
+import { sendAbsenceConfirmationEmail } from "@/areas/deferred-exams/registration/mail"
 import { hasTabletRightAtRegistration } from "@/areas/deferred-exams/shared/server/student-accommodations"
 import { requireUser } from "@/lib/auth/require-permission"
 import { isDeferredExamRegistrationOpen } from "@/lib/dates/business-days"
-import { submitAbsence } from "@/areas/deferred-exams/registration/actions"
-import { sendAbsenceConfirmationEmail } from "@/areas/deferred-exams/registration/mail"
 import { prisma } from "@/lib/prisma"
 
 // Everything around the action is replaced: only its logic is tested

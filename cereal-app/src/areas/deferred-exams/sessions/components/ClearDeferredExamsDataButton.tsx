@@ -5,8 +5,8 @@ import { useTransition } from "react"
 import { TrashIcon } from "@heroicons/react/24/outline"
 import { toast } from "sonner"
 
-import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { clearDeferredExamsData } from "@/areas/deferred-exams/sessions/actions"
+import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 
 const CONFIRM_MESSAGE =

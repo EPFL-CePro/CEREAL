@@ -1,21 +1,21 @@
 import {
-  type AccommodationDisplay,
-  hasAccommodationsToOrganise,
-} from "@/areas/deferred-exams/shared/utils/accommodation-display"
-import { formatDateOnlyValue } from "@/lib/dates/date-time"
-import {
-  getStudentExamTimes,
-  type StudentExamTime,
-} from "@/areas/deferred-exams/tracking/utils/exam-schedule"
-import { toCsv } from "@/lib/files/csv"
-import {
   type DeferredExamSlot,
   type DeferredSessionDaySlot,
 } from "@/areas/deferred-exams/shared/types/deferred-session"
 import {
+  type AccommodationDisplay,
+  hasAccommodationsToOrganise,
+} from "@/areas/deferred-exams/shared/utils/accommodation-display"
+import {
   type TrackedExam,
   type TrackedRegistration,
 } from "@/areas/deferred-exams/tracking/types"
+import {
+  getStudentExamTimes,
+  type StudentExamTime,
+} from "@/areas/deferred-exams/tracking/utils/exam-schedule"
+import { formatDateOnlyValue } from "@/lib/dates/date-time"
+import { toCsv } from "@/lib/files/csv"
 
 // The slots exported: the morning, the afternoon or both
 export type DayExportSlots = DeferredExamSlot | "both"

@@ -12,28 +12,28 @@ import {
 } from "react-hook-form"
 import { toast } from "sonner"
 
+import { submitAbsence } from "@/areas/deferred-exams/registration/actions"
 import StudentAccommodations from "@/areas/deferred-exams/registration/components/StudentAccommodations"
+import { type DiffExamFormInputs } from "@/areas/deferred-exams/registration/types"
 import TabletAnswer from "@/areas/deferred-exams/shared/components/TabletAnswer"
+import {
+  type BoExam,
+  type BoUserResponse,
+} from "@/areas/deferred-exams/shared/types/bo-file"
+import {
+  type Accommodations,
+  getStudentAccommodationsToShow,
+} from "@/areas/deferred-exams/shared/utils/commission-decision"
 import Checkbox from "@/components/forms/Checkbox"
 import DateInput from "@/components/forms/DateInput"
 import FileDropzone from "@/components/forms/FileDropZone"
 import FormSection from "@/components/forms/FormSection"
 import { RedAsterisk } from "@/components/forms/RedAsterisk"
 import Callout from "@/components/ui/Callout"
-import {
-  type Accommodations,
-  getStudentAccommodationsToShow,
-} from "@/areas/deferred-exams/shared/utils/commission-decision"
 import { isDeferredExamRegistrationOpen } from "@/lib/dates/business-days"
 import { formatDateInputValue } from "@/lib/dates/date-time"
-import { submitAbsence } from "@/areas/deferred-exams/registration/actions"
 import { preventEnterSubmit } from "@/lib/forms/prevent-enter-submit"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
-import {
-  type BoExam,
-  type BoUserResponse,
-} from "@/areas/deferred-exams/shared/types/bo-file"
-import { type DiffExamFormInputs } from "@/areas/deferred-exams/registration/types"
 
 function getStartOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())

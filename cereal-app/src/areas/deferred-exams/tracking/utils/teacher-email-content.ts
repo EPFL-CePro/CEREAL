@@ -1,11 +1,11 @@
 import { hasAccommodationsToOrganise } from "@/areas/deferred-exams/shared/utils/accommodation-display"
+import { type TrackedRegistration } from "@/areas/deferred-exams/tracking/types"
 import {
   formatDateOnlyValue,
   fromDatabaseDateTime,
 } from "@/lib/dates/date-time"
 import { toCsv } from "@/lib/files/csv"
 import { type MailAttachment } from "@/lib/mail/send-template"
-import { type TrackedRegistration } from "@/areas/deferred-exams/tracking/types"
 
 // Sentences of the email body, French then English: the list itself is in the attached CSV file
 export const STUDENTS_LIST_MESSAGES = {

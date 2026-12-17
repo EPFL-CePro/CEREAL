@@ -6,11 +6,11 @@ import { ArrowDownTrayIcon } from "@heroicons/react/24/outline"
 import { createPortal } from "react-dom"
 import { toast } from "sonner"
 
-import { type DayExportSlots } from "@/areas/deferred-exams/tracking/utils/day-export"
 import {
   type DayExportFile,
   exportDeferredSessionDay,
 } from "@/areas/deferred-exams/tracking/day-export-actions"
+import { type DayExportSlots } from "@/areas/deferred-exams/tracking/utils/day-export"
 
 const SLOT_OPTIONS: { value: DayExportSlots; label: string }[] = [
   { value: "morning", label: "Morning" },

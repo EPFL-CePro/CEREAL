@@ -1,18 +1,18 @@
 import { ChevronRightIcon } from "@heroicons/react/24/outline"
 
 import { AccommodationBadges } from "@/areas/deferred-exams/shared/components/AccommodationBadges"
+import { SacStatusBadge } from "@/areas/deferred-exams/shared/components/SacStatusBadge"
 import { DayExportButton } from "@/areas/deferred-exams/tracking/components/DayExportButton"
 import { TeacherEmailButton } from "@/areas/deferred-exams/tracking/components/TeacherEmailButton"
-import { SacStatusBadge } from "@/areas/deferred-exams/shared/components/SacStatusBadge"
-import Callout from "@/components/ui/Callout"
-import { formatDeferredExamRegistrationDeadline } from "@/lib/dates/business-days"
-import { getTeacherEmailEligibility } from "@/areas/deferred-exams/tracking/utils/teacher-email-eligibility"
 import {
   type DeferredSessionTracking as Tracking,
   type RegistrationCounts,
   type TrackedExam,
   type TrackedRegistration,
 } from "@/areas/deferred-exams/tracking/types"
+import { getTeacherEmailEligibility } from "@/areas/deferred-exams/tracking/utils/teacher-email-eligibility"
+import Callout from "@/components/ui/Callout"
+import { formatDeferredExamRegistrationDeadline } from "@/lib/dates/business-days"
 
 const summaryClass =
   "flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden"

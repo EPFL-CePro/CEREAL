@@ -14,6 +14,11 @@ import path from "path"
 import * as XLSX from "xlsx"
 
 import {
+  type BOFileReadIssue,
+  type BoFileForUser,
+  type XLSXFile,
+} from "@/areas/deferred-exams/shared/types/bo-file"
+import {
   type BODateSystem,
   describeBOCell,
   isEmptyBOCell,
@@ -21,11 +26,6 @@ import {
   parseBOTime,
 } from "@/areas/deferred-exams/shared/utils/bo-cell-values"
 import { safeJoinPath } from "@/lib/files/safe-path"
-import {
-  type BOFileReadIssue,
-  type BoFileForUser,
-  type XLSXFile,
-} from "@/areas/deferred-exams/shared/types/bo-file"
 
 const DEFFERED_EXAMS_DIR = process.env.DEFFERED_EXAMS_DIR
 

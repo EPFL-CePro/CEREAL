@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { NO_ACCOMMODATIONS } from "@/areas/deferred-exams/shared/utils/commission-decision"
 import { type AbsenceAccommodations } from "@/areas/deferred-exams/absences/sae-actions"
 import {
   getInitialSaeForm,
   parsePercentInput,
   THIRD_TIME_INPUT,
 } from "@/areas/deferred-exams/absences/utils/sae-form"
+import { NO_ACCOMMODATIONS } from "@/areas/deferred-exams/shared/utils/commission-decision"
 
 const NOT_REVIEWED = {
   reviewedAt: null,

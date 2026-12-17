@@ -1,6 +1,6 @@
-import { auth } from "@/auth"
-import { DeferredSessionTracking } from "@/areas/deferred-exams/tracking/components/DeferredSessionTracking"
 import { getActiveDeferredSessionTracking } from "@/areas/deferred-exams/shared/database"
+import { DeferredSessionTracking } from "@/areas/deferred-exams/tracking/components/DeferredSessionTracking"
+import { auth } from "@/auth"
 
 export const metadata = {
   title: "CEREAL - Deferred session",

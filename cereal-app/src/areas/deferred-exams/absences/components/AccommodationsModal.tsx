@@ -4,23 +4,23 @@ import { useEffect, useState } from "react"
 
 import { toast } from "sonner"
 
-import { AccommodationBadges } from "@/areas/deferred-exams/shared/components/AccommodationBadges"
-import TabletAnswer from "@/areas/deferred-exams/shared/components/TabletAnswer"
-import Callout from "@/components/ui/Callout"
 import {
   type AbsenceAccommodations,
   getAbsenceAccommodations,
   saveSaeAccommodations,
 } from "@/areas/deferred-exams/absences/sae-actions"
+import { type Absence } from "@/areas/deferred-exams/absences/types/absence"
 import {
   getInitialSaeForm,
   parsePercentInput,
   type SaeForm,
   THIRD_TIME_INPUT,
 } from "@/areas/deferred-exams/absences/utils/sae-form"
+import { AccommodationBadges } from "@/areas/deferred-exams/shared/components/AccommodationBadges"
+import TabletAnswer from "@/areas/deferred-exams/shared/components/TabletAnswer"
+import Callout from "@/components/ui/Callout"
 import { parseDateOnly } from "@/lib/dates/date-time"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
-import { type Absence } from "@/areas/deferred-exams/absences/types/absence"
 
 type Props = {
   absence: Absence

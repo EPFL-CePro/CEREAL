@@ -1,10 +1,10 @@
 "use server"
 
+import { sendAbsenceConfirmationEmail } from "@/areas/deferred-exams/registration/mail"
+import { absenceSubmissionSchema } from "@/areas/deferred-exams/registration/schemas"
 import { hasTabletRightAtRegistration } from "@/areas/deferred-exams/shared/server/student-accommodations"
 import { requireUser } from "@/lib/auth/require-permission"
 import { isDeferredExamRegistrationOpen } from "@/lib/dates/business-days"
-import { sendAbsenceConfirmationEmail } from "@/areas/deferred-exams/registration/mail"
-import { absenceSubmissionSchema } from "@/areas/deferred-exams/registration/schemas"
 import { prisma } from "@/lib/prisma"
 import { type ActionResult } from "@/types/action-result"
 

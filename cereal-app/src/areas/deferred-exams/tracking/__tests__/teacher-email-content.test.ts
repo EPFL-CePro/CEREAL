@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
 import { type AccommodationDisplay } from "@/areas/deferred-exams/shared/utils/accommodation-display"
 import {
   NO_STUDENT_MESSAGES,
@@ -11,7 +12,6 @@ import {
   getStudentsCsvFilename,
   getSubmissionDeadline,
 } from "@/areas/deferred-exams/tracking/utils/teacher-email-content"
-import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
 
 const BOM = "\uFEFF"
 

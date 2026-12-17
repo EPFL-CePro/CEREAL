@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { getTeacherEmailEligibility } from "@/areas/deferred-exams/tracking/utils/teacher-email-eligibility"
 import {
   type TrackedExam,
   type TrackedRegistration,
 } from "@/areas/deferred-exams/tracking/types"
+import { getTeacherEmailEligibility } from "@/areas/deferred-exams/tracking/utils/teacher-email-eligibility"
 
 type EligibilityInput = Pick<
   TrackedExam,

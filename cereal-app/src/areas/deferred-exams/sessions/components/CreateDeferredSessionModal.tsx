@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react"
 
 import { toast } from "sonner"
 
-import TimeInput from "@/components/forms/TimeInput"
+import CourseSelect from "@/areas/deferred-exams/sessions/components/CourseSelect"
 import { getDayScheduleError } from "@/areas/deferred-exams/sessions/utils/session-schedule"
 import {
   type DaySlotsForm,
@@ -17,17 +17,16 @@ import {
   toDaySlots,
   toDaySlotsForm,
 } from "@/areas/deferred-exams/sessions/utils/session-schedule-form"
-import { fetchCourses } from "@/lib/epfl/oasis-api"
-import { type CourseSelectOption } from "@/lib/epfl/types"
-import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 import {
   type DeferredExamSlot,
   type DeferredSession,
   type ExtraTimePlacement,
   type NewDeferredSession,
 } from "@/areas/deferred-exams/shared/types/deferred-session"
-
-import CourseSelect from "@/areas/deferred-exams/sessions/components/CourseSelect"
+import TimeInput from "@/components/forms/TimeInput"
+import { fetchCourses } from "@/lib/epfl/oasis-api"
+import { type CourseSelectOption } from "@/lib/epfl/types"
+import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 
 type Props = {
   session?: DeferredSession // When provided, meaning that we are editing a session (populated with this session)

@@ -4,11 +4,11 @@ import { type NextRequest } from "next/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { GET } from "@/app/api/cereal/diff-exams/check-existing-xlsx/route"
-import { auth } from "@/auth"
 import {
   getBOFileReadIssues,
   getExistingXLSXFileMetadata,
 } from "@/areas/deferred-exams/shared/server/files"
+import { auth } from "@/auth"
 
 vi.mock("@/auth", () => ({ auth: vi.fn() }))
 vi.mock("@/areas/deferred-exams/shared/server/files", () => ({

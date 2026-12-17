@@ -1,5 +1,5 @@
-import { auth } from "@/auth"
 import DiffRegisterForm from "@/areas/deferred-exams/registration/components/DeferredExamForm"
+import { auth } from "@/auth"
 
 export const metadata = {
   title: "Register for diff exam",

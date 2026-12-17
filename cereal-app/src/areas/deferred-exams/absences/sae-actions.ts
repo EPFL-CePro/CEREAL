@@ -2,23 +2,23 @@
 // TODO - Merge into absences/actions.ts (one actions file per feature)
 
 import {
-  analyzeStudentDecisions,
-  type CommissionDecisionAnalysis,
-  getDistinctDecisions,
-} from "@/areas/deferred-exams/shared/utils/commission-decision"
+  getBOFileDecisionsBySciper,
+  getBOFileRowsForSciper,
+} from "@/areas/deferred-exams/shared/server/files"
+import { analyzeStudentBORows } from "@/areas/deferred-exams/shared/server/student-accommodations"
 import {
   type AccommodationDisplay,
   getAccommodationDisplay,
   type StoredSaeDecision,
   toSaeDecision,
 } from "@/areas/deferred-exams/shared/utils/accommodation-display"
-import { analyzeStudentBORows } from "@/areas/deferred-exams/shared/server/student-accommodations"
+import {
+  analyzeStudentDecisions,
+  type CommissionDecisionAnalysis,
+  getDistinctDecisions,
+} from "@/areas/deferred-exams/shared/utils/commission-decision"
 import { requirePermission } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
-import {
-  getBOFileDecisionsBySciper,
-  getBOFileRowsForSciper,
-} from "@/areas/deferred-exams/shared/server/files"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import { prisma } from "@/lib/prisma"
 

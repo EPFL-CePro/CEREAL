@@ -1,10 +1,6 @@
-import { getAccommodationDisplay } from "@/areas/deferred-exams/shared/utils/accommodation-display"
-import {
-  getDeferredExamRegistrationLastDay,
-  isDeferredExamRegistrationOpen,
-} from "@/lib/dates/business-days"
-import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import { type DeferredSession } from "@/areas/deferred-exams/shared/types/deferred-session"
+import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
+import { getAccommodationDisplay } from "@/areas/deferred-exams/shared/utils/accommodation-display"
 import {
   type DeferredSessionTracking,
   type RegistrationCounts,
@@ -12,7 +8,11 @@ import {
   type TeacherEmailSent,
   type TrackedRegistration,
 } from "@/areas/deferred-exams/tracking/types"
-import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
+import {
+  getDeferredExamRegistrationLastDay,
+  isDeferredExamRegistrationOpen,
+} from "@/lib/dates/business-days"
+import { formatDateOnlyValue } from "@/lib/dates/date-time"
 
 // Refused registrations are not shown
 const VISIBLE_STATUSES: SacStatus[] = ["accepted", "not_treated", "on_hold"]

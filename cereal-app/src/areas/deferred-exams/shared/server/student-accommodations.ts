@@ -1,14 +1,14 @@
 import "server-only"
 
+import { getBOFileRowsForSciper } from "@/areas/deferred-exams/shared/server/files"
+import { type BoFileForUser } from "@/areas/deferred-exams/shared/types/bo-file"
 import {
   analyzeStudentDecisions,
   type CommissionDecisionAnalysis,
   getDistinctDecisions,
   getStudentAccommodationsToShow,
 } from "@/areas/deferred-exams/shared/utils/commission-decision"
-import { getBOFileRowsForSciper } from "@/areas/deferred-exams/shared/server/files"
 import { formatDateInputValue } from "@/lib/dates/date-time"
-import { type BoFileForUser } from "@/areas/deferred-exams/shared/types/bo-file"
 
 /* The BO file is always up to date: the decisions are read from it every time
 and never copied in the database. Both functions return null when no BO file
