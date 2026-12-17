@@ -3,9 +3,9 @@ import {
   labelOf,
   teacherNamesOf,
 } from "@/components/exams/table/exam-labels"
+import { type Teacher } from "@/lib/epfl/types"
 import { parseContact } from "@/lib/exams/contact"
 import { type Exam } from "@/types/exam"
-import { type Teacher } from "@/types/teacher"
 
 type ExamReferenceData = {
   lookups: ExamLookups

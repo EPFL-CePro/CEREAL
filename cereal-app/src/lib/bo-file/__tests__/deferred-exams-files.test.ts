@@ -25,7 +25,8 @@ function makeFile(
 // after the env var is set, and reloaded for every test.
 async function loadUploadAbsenceFile() {
   vi.resetModules()
-  const { uploadAbsenceFile } = await import("@/lib/files/deferred-exams-files")
+  const { uploadAbsenceFile } =
+    await import("@/lib/bo-file/deferred-exams-files")
   return uploadAbsenceFile
 }
 
@@ -196,7 +197,7 @@ describe("uploadAbsenceFile", () => {
 describe("getBOFileDecisionsBySciper", () => {
   async function loadModule() {
     vi.resetModules()
-    return import("@/lib/files/deferred-exams-files")
+    return import("@/lib/bo-file/deferred-exams-files")
   }
 
   // BO file with the given rows, the first one being the headers
@@ -264,7 +265,7 @@ describe("dates and times of the BO file", () => {
 
   async function loadModule() {
     vi.resetModules()
-    return import("@/lib/files/deferred-exams-files")
+    return import("@/lib/bo-file/deferred-exams-files")
   }
 
   /* BO file with the given rows, the first one being the headers. A cell can

@@ -2,7 +2,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 
 import { auth } from "@/auth"
-import { uploadXLSXFile } from "@/lib/files/deferred-exams-files"
+import { uploadXLSXFile } from "@/lib/bo-file/deferred-exams-files"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/cereal/diff-exams/upload-xlsx" })

@@ -1,7 +1,7 @@
 import "server-only"
 
 import { fetchEmailsBySciper } from "@/lib/epfl/epfl-api"
-import { type Teacher } from "@/types/teacher"
+import { type Teacher } from "@/lib/epfl/types"
 
 // Copy of teachersByCourse with the EPFL email of the teachers of the given courses (none if the EPFL API fails)
 export async function enrichTeachersWithEmails(

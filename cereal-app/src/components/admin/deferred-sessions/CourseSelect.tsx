@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react"
 
 import Select, { type Theme } from "react-select"
 
-import { type CourseSelectOption } from "@/types/selectOption"
+import { type CourseSelectOption } from "@/lib/epfl/types"
 
 // Rendering thousands of options in the menu is slow: only show the first matches
 const MAX_OPTIONS = 50

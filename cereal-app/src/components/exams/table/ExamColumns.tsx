@@ -26,10 +26,10 @@ import {
 } from "@/components/exams/table/LookupSelect"
 import { type Person, PeopleCell } from "@/components/exams/table/PeopleCell"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
+import { type Teacher } from "@/lib/epfl/types"
 import { getContactSearchText, parseContact } from "@/lib/exams/contact"
 import { type ExamChanges } from "@/lib/exams/schema"
 import { type Exam } from "@/types/exam"
-import { type Teacher } from "@/types/teacher"
 
 // Base look shared by the inputs, selects and textarea of the table
 const FIELD_CLASS =

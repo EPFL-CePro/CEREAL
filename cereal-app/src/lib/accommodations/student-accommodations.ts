@@ -6,8 +6,8 @@ import {
   getDistinctDecisions,
   getStudentAccommodationsToShow,
 } from "@/lib/accommodations/commission-decision"
+import { getBOFileRowsForSciper } from "@/lib/bo-file/deferred-exams-files"
 import { formatDateInputValue } from "@/lib/dates/date-time"
-import { getBOFileRowsForSciper } from "@/lib/files/deferred-exams-files"
 import { type BoFileForUser } from "@/types/boFile"
 
 /* The BO file is always up to date: the decisions are read from it every time

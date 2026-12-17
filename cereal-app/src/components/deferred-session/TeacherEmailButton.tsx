@@ -13,8 +13,8 @@ import {
   TEACHER_EMAIL_BLOCK_MESSAGES,
   type TeacherEmailEligibility,
 } from "@/lib/deferred-session/teacher-email-eligibility"
+import { type Teacher } from "@/lib/epfl/types"
 import { type TeacherEmailSent } from "@/types/deferredSessionTracking"
-import { type Teacher } from "@/types/teacher"
 
 const formatSentDate = (date: Date) =>
   new Date(date).toLocaleDateString("fr-CH", { timeZone: "Europe/Zurich" })

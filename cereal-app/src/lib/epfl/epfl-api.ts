@@ -1,8 +1,10 @@
 "use server"
+import {
+  type GroupUser,
+  type SelectOption,
+  type EPFLUser,
+} from "@/lib/epfl/types"
 import { logger } from "@/lib/logger"
-import { type GroupUser } from "@/types/groupUser"
-import { type SelectOption } from "@/types/selectOption"
-import { type EPFLUser } from "@/types/user"
 
 const log = logger.child({ module: "epfl-api" })
 

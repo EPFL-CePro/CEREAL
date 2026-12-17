@@ -30,9 +30,8 @@ import {
   fetchPersons,
 } from "@/lib/epfl/epfl-api"
 import { fetchCourses } from "@/lib/epfl/oasis-api"
+import { type SelectOption } from "@/lib/epfl/types"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
-import { type Inputs } from "@/types/inputs"
-import { type SelectOption } from "@/types/selectOption"
 
 import CustomOption from "./CustomOption"
 
@@ -50,7 +49,7 @@ function isSelectOption(value: unknown): value is SelectOption {
   )
 }
 
-export interface SelectProps<T extends FieldValues = Inputs> extends Omit<
+export interface SelectProps<T extends FieldValues> extends Omit<
   FieldProps,
   "label"
 > {
@@ -490,7 +489,7 @@ function SelectField<T extends FieldValues>({
 }
 
 // Select wrapper
-export default function SelectController<T extends FieldValues = Inputs>({
+export default function SelectController<T extends FieldValues>({
   control,
   placeholder,
   name,

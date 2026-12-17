@@ -6,7 +6,7 @@ import { isDeferredExamRegistrationOpen } from "@/lib/dates/business-days"
 import { sendAbsenceConfirmationEmail } from "@/lib/diff-exam-subscribe/mail"
 import { absenceSubmissionSchema } from "@/lib/diff-exam-subscribe/schema"
 import { prisma } from "@/lib/prisma"
-import { type ActionResult } from "@/types/actionResult"
+import { type ActionResult } from "@/types/action-result"
 
 // Saves the absence and its deferred exams together, then sends the confirmation email
 export async function submitAbsence(input: unknown): Promise<ActionResult> {

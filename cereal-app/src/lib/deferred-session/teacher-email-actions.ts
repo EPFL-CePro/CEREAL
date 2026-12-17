@@ -10,9 +10,9 @@ import {
   getTeacherEmailEligibility,
 } from "@/lib/deferred-session/teacher-email-eligibility"
 import { fetchMultiplePersonsBySciper } from "@/lib/epfl/epfl-api"
+import { type Teacher } from "@/lib/epfl/types"
 import { isMailEnabled } from "@/lib/mail/send-template"
-import { type ActionResult } from "@/types/actionResult"
-import { type Teacher } from "@/types/teacher"
+import { type ActionResult } from "@/types/action-result"
 
 // Email of each teacher, or the teachers whose email could not be found
 async function fetchTeacherEmails(

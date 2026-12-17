@@ -12,9 +12,8 @@ import {
 } from "@/lib/database"
 import { fetchCeproAdminsIT } from "@/lib/epfl/epfl-api"
 import { fetchTeachersByCourseCode } from "@/lib/epfl/oasis-api"
+import { type GroupUser, type Teacher } from "@/lib/epfl/types"
 import { enrichTeachersWithEmails } from "@/lib/exams/enrich-teachers"
-import { type GroupUser } from "@/types/groupUser"
-import { type Teacher } from "@/types/teacher"
 
 export const metadata = {
   title: "Exams table",

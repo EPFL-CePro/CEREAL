@@ -18,6 +18,7 @@ import {
   toDaySlotsForm,
 } from "@/lib/deferred-session/session-schedule-form"
 import { fetchCourses } from "@/lib/epfl/oasis-api"
+import { type CourseSelectOption } from "@/lib/epfl/types"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 import {
   type DeferredExamSlot,
@@ -25,7 +26,6 @@ import {
   type ExtraTimePlacement,
   type NewDeferredSession,
 } from "@/types/deferredSession"
-import { type CourseSelectOption } from "@/types/selectOption"
 
 import CourseSelect from "./CourseSelect"
 
