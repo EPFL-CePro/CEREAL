@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { GET } from "@/app/api/cereal/diff-exams/get-bo-user/route"
 import { auth } from "@/auth"
-import { getBOFileRowsForSciper } from "@/lib/bo-file/deferred-exams-files"
-import { type BoFileForUser } from "@/types/bo-file"
+import { getBOFileRowsForSciper } from "@/areas/deferred-exams/shared/server/files"
+import { type BoFileForUser } from "@/areas/deferred-exams/shared/types/bo-file"
 
 // The BO file and the session are replaced: the analyzer runs for real
 vi.mock("@/auth", () => ({ auth: vi.fn() }))
-vi.mock("@/lib/bo-file/deferred-exams-files", () => ({
+vi.mock("@/areas/deferred-exams/shared/server/files", () => ({
   getBOFileRowsForSciper: vi.fn(),
 }))
 

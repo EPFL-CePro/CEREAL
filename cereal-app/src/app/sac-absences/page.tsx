@@ -1,5 +1,5 @@
 import { auth } from "@/auth"
-import { SacAbsencesTable } from "@/components/sac-absences/SacAbsencesTable"
+import { SacAbsencesTable } from "@/areas/deferred-exams/absences/components/SacAbsencesTable"
 import { hasPermission, Permission } from "@/lib/auth/route-access"
 
 export const metadata = {

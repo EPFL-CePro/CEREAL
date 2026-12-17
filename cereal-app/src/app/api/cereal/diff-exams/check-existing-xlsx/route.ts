@@ -5,7 +5,7 @@ import { auth } from "@/auth"
 import {
   getBOFileReadIssues,
   getExistingXLSXFileMetadata,
-} from "@/lib/bo-file/deferred-exams-files"
+} from "@/areas/deferred-exams/shared/server/files"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({

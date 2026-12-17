@@ -2,7 +2,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 
 import { auth } from "@/auth"
-import { uploadAbsenceFile } from "@/lib/bo-file/deferred-exams-files"
+import { uploadAbsenceFile } from "@/areas/deferred-exams/shared/server/files"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/cereal/diff-exams/upload-absence" })
