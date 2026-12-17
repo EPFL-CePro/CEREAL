@@ -12,13 +12,13 @@ import {
 } from "@heroicons/react/24/outline"
 
 import NumberInput from "@/components/forms/NumberInput"
+import { type CrepFileSpecs } from "@/features/crep/types"
 import {
   type FileSpecsErrors,
   paperColors,
   paperFormats,
   printSides,
-} from "@/lib/crep/file-specs"
-import { type CrepFileSpecs } from "@/types/crep-exam"
+} from "@/features/crep/utils/file-specs"
 
 import bindings from "./bindings.png"
 import PrintPreview from "./PrintPreview"

@@ -19,7 +19,10 @@ import NumberInput from "@/components/forms/NumberInput"
 import ReactSelect from "@/components/forms/ReactSelect"
 import { RedAsterisk } from "@/components/forms/RedAsterisk"
 import Callout from "@/components/ui/Callout"
-import { type DigitalArchive, digitalArchiveSchema } from "@/features/digital-archiving/schema"
+import {
+  type DigitalArchive,
+  digitalArchiveSchema,
+} from "@/features/digital-archiving/schema"
 import { PAPERS_MANAGEMENT_MESSAGES } from "@/features/digital-archiving/utils/papers-management"
 import {
   getAcademicYearOptions,

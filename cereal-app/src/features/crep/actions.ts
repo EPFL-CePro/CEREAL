@@ -1,17 +1,30 @@
 "use server"
+// TODO - Move the reads only used by pages and API routes to server/queries.ts (import "server-only")
 
+import {
+  sendExamReadyToPickUpEmail,
+  sendExamReadyToPrintEmail,
+} from "@/features/crep/mail"
+import {
+  type CrepExam,
+  type CrepFileSpecs,
+  NewCrepFile,
+} from "@/features/crep/types"
+import {
+  examBlockingPrintStatus,
+  examNotAdminStatus,
+  registeredStatus,
+} from "@/features/crep/utils/exam-status"
+import {
+  pickFileSpecs,
+  validateFilesSpecs,
+} from "@/features/crep/utils/file-specs"
 import { getPrintDurationMinutes } from "@/features/crep/utils/print-duration"
 import { type Prisma } from "@/generated/prisma/client"
 import { requirePermission, requireUser } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
 import { getAcademicYearDateRange } from "@/lib/dates/academic-year"
 import { prisma } from "@/lib/prisma"
-import { type CrepExam, type CrepFileSpecs } from "@/types/crep-exam"
-
-import { examBlockingPrintStatus, examNotAdminStatus } from "./exam-status"
-import { pickFileSpecs, validateFilesSpecs } from "./file-specs"
-
-type NewCrepFile = CrepFileSpecs & { file_name: string | null }
 
 const withFiles = {
   crep_file: { orderBy: { id: "asc" } },
@@ -318,4 +331,40 @@ export async function getCrepExamById(id: string): Promise<CrepExam | null> {
     include: withFiles,
   })
   return exam ? toCrepExam(exam) : null
+}
+
+// Saves the status, then sends the email of the change if any: the other fields of the exam must be saved first
+export async function updateExamStatusById(
+  id: string,
+  status: string,
+): Promise<{ emailFailed: boolean }> {
+  await requirePermission(Permission.CREP)
+  const previous = await prisma.crep.findUnique({
+    where: { id: Number(id) },
+    select: { status: true },
+  })
+  await prisma.crep.update({
+    where: { id: Number(id) },
+    data: { status },
+  })
+
+  const isReadyToPrint =
+    status === "toPrint" &&
+    previous !== null &&
+    registeredStatus.includes(previous.status)
+  const isReadyToPickUp = status === "finished" && previous?.status !== status
+  if (!isReadyToPrint && !isReadyToPickUp) return { emailFailed: false }
+
+  // The status is saved: from here a failure is only a warning
+  let exam
+  try {
+    exam = await getCrepExamById(id)
+  } catch (error) {
+    console.error("[updateExamStatusById] Exam %s could not be read", id, error)
+  }
+  if (!exam) return { emailFailed: true }
+  const result = isReadyToPrint
+    ? await sendExamReadyToPrintEmail(exam)
+    : await sendExamReadyToPickUpEmail(exam)
+  return { emailFailed: result.status !== "sent" }
 }

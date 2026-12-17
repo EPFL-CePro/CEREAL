@@ -1,6 +1,10 @@
 import { redirect } from "next/navigation"
 
 import { auth } from "@/auth"
+import {
+  getCrepExamsByAcademicYear,
+  getOldestCrepExamDate,
+} from "@/features/crep/actions"
 import AcademicYearSelect from "@/features/crep/components/stats/AcademicYearSelect"
 import DeliveryDelayHistogram, {
   type DeliveryDelayBucket,
@@ -10,10 +14,7 @@ import PrintingDurationHistogram, {
   type PrintingDurationBucket,
 } from "@/features/crep/components/stats/PrintingDurationHistogram"
 import WhoWasLateChart from "@/features/crep/components/stats/WhoWasLateChart"
-import {
-  getCrepExamsByAcademicYear,
-  getOldestCrepExamDate,
-} from "@/lib/crep/database"
+import { type CrepExam } from "@/features/crep/types"
 import {
   getAcademicYearOptions,
   getCurrentAcademicYear,
@@ -24,7 +25,6 @@ import {
   MIN_BUSINESS_DAYS_BEFORE_DELIVERY,
 } from "@/lib/dates/business-days"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
-import { type CrepExam } from "@/types/crep-exam"
 
 export const metadata = {
   title: "CREP - Stats",

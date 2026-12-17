@@ -15,7 +15,6 @@ import { XMarkIcon } from "@heroicons/react/24/outline"
 import { type User } from "next-auth"
 import { toast } from "sonner"
 
-import { FileSpecsFields } from "@/features/crep/components/register/FileSpecsFields"
 import {
   updateExamRemarkById,
   updateExamReproRemarkById,
@@ -25,11 +24,19 @@ import {
   updateCrepPriceTotal,
   updateCrepExamFields,
   updateCrepFileSpecs,
-} from "@/lib/crep/database"
-import { examNotAdminStatus, registeredStatus } from "@/lib/crep/exam-status"
-import { updateExamStatusById } from "@/lib/crep/exam-status-actions"
-import { getBindingLabel, validateFilesSpecs } from "@/lib/crep/file-specs"
-import { limitTextToLines } from "@/lib/crep/remark-lines"
+  updateExamStatusById,
+} from "@/features/crep/actions"
+import { FileSpecsFields } from "@/features/crep/components/register/FileSpecsFields"
+import { type CrepFile } from "@/features/crep/types"
+import {
+  examNotAdminStatus,
+  registeredStatus,
+} from "@/features/crep/utils/exam-status"
+import {
+  getBindingLabel,
+  validateFilesSpecs,
+} from "@/features/crep/utils/file-specs"
+import { limitTextToLines } from "@/features/crep/utils/remark-lines"
 import {
   formatDateInputValue,
   formatDateOnlyValue,
@@ -39,7 +46,6 @@ import {
   getTimePartFromDateTimeString,
 } from "@/lib/dates/date-time"
 import { type AuthorizedPersons } from "@/lib/epfl/types"
-import { type CrepFile } from "@/types/crep-exam"
 
 import { AuthorizedPersonsEditor } from "./AuthorizedPersonsEditor"
 import { useConfirm } from "../../../../components/ui/ConfirmProvider"

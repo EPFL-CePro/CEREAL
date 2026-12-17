@@ -1,20 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // queries.ts is server-only (Prisma): not loaded in unit tests
-vi.mock("@/lib/crep-subscription/queries", () => ({
+vi.mock("@/features/crep/server/queries", () => ({
   getBlockingExamsBetweenDates: vi.fn(),
 }))
 
+import {
+  type CrepExamPrintTiming,
+  getBlockingExamsBetweenDates,
+} from "@/features/crep/server/queries"
 import {
   findPrintingDate,
   findPrintStartInDay,
   getRegistrationStatus,
   schedulePrint,
 } from "@/features/crep/utils/print-schedule"
-import {
-  type CrepExamPrintTiming,
-  getBlockingExamsBetweenDates,
-} from "@/lib/crep-subscription/queries"
 
 // Reference days (December 2026): Mon 7, Tue 8, Wed 9
 const MONDAY = "2026-12-07"

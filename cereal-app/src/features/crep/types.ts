@@ -8,6 +8,9 @@ export type CrepFileSpecs = {
   need_scan: boolean
 }
 
+// A file to insert: no id yet
+export type NewCrepFile = CrepFileSpecs & { file_name: string | null }
+
 export type CrepFile = CrepFileSpecs & {
   id: number
   crep_id: number

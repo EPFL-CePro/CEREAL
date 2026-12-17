@@ -2,10 +2,13 @@
 import { type NextRequest, NextResponse } from "next/server"
 
 import { auth } from "@/auth"
+import { getCrepExamById } from "@/features/crep/actions"
+import {
+  deleteExamFolder,
+  getExamFolderName,
+} from "@/features/crep/server/exam-files"
+import { examPrePrintStatus } from "@/features/crep/utils/exam-status"
 import { hasPermission, Permission } from "@/lib/auth/route-access"
-import { getCrepExamById } from "@/lib/crep/database"
-import { deleteExamFolder, getExamFolderName } from "@/lib/crep/exam-files"
-import { examPrePrintStatus } from "@/lib/crep/exam-status"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/delete-exam-folder" })

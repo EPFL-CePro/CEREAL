@@ -15,10 +15,10 @@ import {
   getAllCrepExams,
   getAllExamsBetweenDates,
   getAllExamsByStatus,
-} from "@/lib/crep/database"
-import { getAllowedExamStatus } from "@/lib/crep/exam-status"
+} from "@/features/crep/actions"
+import { type CrepExam } from "@/features/crep/types"
+import { getAllowedExamStatus } from "@/features/crep/utils/exam-status"
 import { fetchCourses } from "@/lib/epfl/oasis-api"
-import { type CrepExam } from "@/types/crep-exam"
 
 interface AppUser extends User {
   isAdmin?: boolean

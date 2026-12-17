@@ -1,13 +1,13 @@
 import {
+  type CrepExamPrintTiming,
+  getBlockingExamsBetweenDates,
+} from "@/features/crep/server/queries"
+import { type RegisteredStatus } from "@/features/crep/utils/exam-status"
+import {
   computePrintGaps,
   getPrintDurationMinutes,
   getPrintEndDate,
 } from "@/features/crep/utils/print-duration"
-import { type RegisteredStatus } from "@/lib/crep/exam-status"
-import {
-  type CrepExamPrintTiming,
-  getBlockingExamsBetweenDates,
-} from "@/lib/crep-subscription/queries"
 import {
   getBusinessDaysBetween,
   isDeliveryTooSoon,

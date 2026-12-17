@@ -1,4 +1,4 @@
-import { getAllowedExamStatus } from "@/lib/crep/exam-status"
+import { getAllowedExamStatus } from "@/features/crep/utils/exam-status"
 
 interface LegendProps {
   isAdmin: boolean

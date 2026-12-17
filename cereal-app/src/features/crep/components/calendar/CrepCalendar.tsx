@@ -28,8 +28,8 @@ import {
   getAllCrepExams,
   getAllNonAdminExams,
   updateExamDateById,
-} from "@/lib/crep/database"
-import { getAllowedExamStatus } from "@/lib/crep/exam-status"
+} from "@/features/crep/actions"
+import { getAllowedExamStatus } from "@/features/crep/utils/exam-status"
 import {
   fromDatabaseDateTime,
   formatDateTimeForDatabase,

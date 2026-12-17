@@ -1,10 +1,12 @@
 import { type Session } from "next-auth"
 
-import { type CrepExam } from "@/types/crep-exam"
-
-import { getAllCrepExamsForRepro, getCrepExamById } from "./database"
-import { getExamContact } from "./exam-files"
-import { examPrePrintStatus } from "./exam-status"
+import {
+  getAllCrepExamsForRepro,
+  getCrepExamById,
+} from "@/features/crep/actions"
+import { getExamContact } from "@/features/crep/server/exam-files"
+import { type CrepExam } from "@/features/crep/types"
+import { examPrePrintStatus } from "@/features/crep/utils/exam-status"
 
 // Checks that the user can add/delete the files of an exam :
 // the user must be the contact of the exam, an admin, or the Repro, and the exam must not be printing/printed yet.

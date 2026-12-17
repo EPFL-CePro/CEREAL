@@ -36,20 +36,26 @@ vi.mock("@/lib/archive/archive-permissions", () => ({
   giveToArchiveOwner: vi.fn(),
   grantTeachersFullControl: vi.fn(),
 }))
-vi.mock(import("@/features/digital-archiving/server/folders"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  createCourseDir: vi.fn(),
-  createUploadDir: vi.fn(),
-  removeFailedUpload: vi.fn(),
-}))
+vi.mock(
+  import("@/features/digital-archiving/server/folders"),
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    createCourseDir: vi.fn(),
+    createUploadDir: vi.fn(),
+    removeFailedUpload: vi.fn(),
+  }),
+)
 
-vi.mock(import("@/features/digital-archiving/server/zip"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  saveZip: vi.fn(),
-  listZipEntries: vi.fn(),
-  listZipSymlinks: vi.fn(),
-  extractPdfs: vi.fn(),
-}))
+vi.mock(
+  import("@/features/digital-archiving/server/zip"),
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    saveZip: vi.fn(),
+    listZipEntries: vi.fn(),
+    listZipSymlinks: vi.fn(),
+    extractPdfs: vi.fn(),
+  }),
+)
 
 const coursePath = "CS/2025-2026/CS-4XX/CS-433"
 const courseDir = `/nas/archives/${coursePath}`

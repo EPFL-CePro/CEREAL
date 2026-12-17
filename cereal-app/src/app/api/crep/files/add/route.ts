@@ -1,12 +1,15 @@
 import { type NextRequest, NextResponse } from "next/server"
 
 import { auth } from "@/auth"
-import { addCrepFiles } from "@/lib/crep/database"
-import { getExamFolderName, uploadExamFiles } from "@/lib/crep/exam-files"
-import { checkCrepFileAccess } from "@/lib/crep/file-access"
-import { validateFilesSpecs } from "@/lib/crep/file-specs"
+import { addCrepFiles } from "@/features/crep/actions"
+import {
+  getExamFolderName,
+  uploadExamFiles,
+} from "@/features/crep/server/exam-files"
+import { checkCrepFileAccess } from "@/features/crep/server/file-access"
+import { type CrepFileSpecs } from "@/features/crep/types"
+import { validateFilesSpecs } from "@/features/crep/utils/file-specs"
 import { logger } from "@/lib/logger"
-import { type CrepFileSpecs } from "@/types/crep-exam"
 
 const log = logger.child({ route: "/api/crep/files/add" })
 

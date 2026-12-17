@@ -7,8 +7,8 @@ import {
   useFormState,
 } from "react-hook-form"
 
-import { type FileSpecsErrors } from "@/lib/crep/file-specs"
-import { type CrepSubscription } from "@/lib/crep-subscription/schema"
+import { type CrepSubscription } from "@/features/crep/schema"
+import { type FileSpecsErrors } from "@/features/crep/utils/file-specs"
 
 import { FileSpecsFields } from "./FileSpecsFields"
 import FileDropzone from "../../../../components/forms/FileDropZone"

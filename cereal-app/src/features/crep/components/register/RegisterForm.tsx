@@ -12,14 +12,14 @@ import DateInput from "@/components/forms/DateInput"
 import Callout from "@/components/ui/Callout"
 import { useConfirm } from "@/components/ui/ConfirmProvider"
 import FilesAndPrintSettings from "@/features/crep/components/register/FilesAndPrintSettings"
-import { type RegisteredStatus } from "@/lib/crep/exam-status"
-import { defaultFileSpecs } from "@/lib/crep/file-specs"
-import { countPdfPages } from "@/lib/crep/pdf-pages"
-import { limitTextToLines } from "@/lib/crep/remark-lines"
 import {
   type CrepSubscription,
   crepSubscriptionSchema,
-} from "@/lib/crep-subscription/schema"
+} from "@/features/crep/schema"
+import { type RegisteredStatus } from "@/features/crep/utils/exam-status"
+import { defaultFileSpecs } from "@/features/crep/utils/file-specs"
+import { countPdfPages } from "@/features/crep/utils/pdf-pages"
+import { limitTextToLines } from "@/features/crep/utils/remark-lines"
 import {
   getPreviousBusinessDay,
   isDeliveryTooSoon,
