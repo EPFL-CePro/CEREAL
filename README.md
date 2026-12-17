@@ -32,6 +32,7 @@ Your issue have to be clear, concise, and with the correct tags and prefix. If n
 - [Testing emails locally](#testing-emails-locally)
 - [Prisma migrations](#prisma-migrations)
 - [How to deploy ?](#how-to-deploy-)
+- [Project structure](#project-structure)
 - [Contributing](#contributing)
 - [Contributors](#contributors)
 
@@ -120,6 +121,41 @@ If you just pulled new features and that changes have been made to the Prisma sc
 ## How to deploy ?
 
 If you are meant to deploy the application in test or production, please refer to the Ansible OPS configuration, available on [CEREAL.ops]
+
+## Project structure
+
+Vertical slices in a modular monolith: the code is grouped by area, then by feature.
+
+```
+cereal-app/src/
+├── app/          # Next.js routes only (pages, API routes)
+├── areas/        # business code
+│   ├── admin/            # settings
+│   ├── archiving/        # digital-archiving
+│   ├── crep/             # calendar, register, exams, stats
+│   ├── deferred-exams/   # registration, absences, tracking, sessions
+│   └── exams/            # table, stats, registration
+├── components/   # shared UI (ui, forms, layout, auth)
+├── lib/          # infrastructure (auth, prisma, mail, epfl, dates, files...)
+└── types/        # global types only
+```
+
+An area holds a `shared/` folder and one folder per feature. Both use the same names:
+
+```
+components/  server/ (server-only)  utils/ (pure logic)  __tests__/
+actions.ts ("use server")  schemas.ts  mail.ts  types.ts
+```
+
+Rules:
+
+- Imports go `app → areas → lib / components / types`.
+- A feature never imports another feature: shared code goes to the area's `shared/`.
+- `shared/` never imports a feature.
+- Between areas, only `shared/` is imported, and only for the areas listed in `areaDeps` (`eslint.config.mjs`).
+- Components are PascalCase, every other file and folder is kebab-case.
+
+The area rules (`...areaZones` in `eslint.config.mjs`) are disabled until the TODOs of the refactor are done.
 
 ## Contributing
 

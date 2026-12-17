@@ -1,4 +1,3 @@
-// app/lib/upload-exam-files.ts
 import { mkdir, rm, unlink, writeFile } from "fs/promises"
 import path from "path"
 
