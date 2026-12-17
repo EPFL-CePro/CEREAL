@@ -43,6 +43,7 @@ COPY --from=build /app/package.json /app/next.config.* /app/prisma.config.ts ./
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/prisma ./prisma
-COPY --from=build /app/scans_monitor.js ./
+# TODO - Save it in scripts folder ?
+COPY --from=build /app/scripts/scans_monitor.js ./
 EXPOSE 3000
 CMD ["node_modules/.bin/next", "start"]

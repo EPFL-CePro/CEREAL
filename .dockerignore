@@ -1,8 +1,20 @@
-node_modules
-.pnpm-store
-.next
+# Dependencies and build output, at any depth
+**/node_modules
+**/.pnpm-store
+**/.next
+**/cache
+**/src/generated
+**/*.tsbuildinfo
+**/coverage
+
+# Secrets
+**/.env*
+!**/.env.example
+
+# Repo, logs, docs, local data
 .git
-.env*
-!.env.example
+**/*.log
+docs
+db
+*.zip
 *.sql
-*.log
