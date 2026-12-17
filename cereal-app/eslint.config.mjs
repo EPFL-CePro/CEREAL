@@ -5,7 +5,6 @@ import nextTs from "eslint-config-next/typescript"
 
 const namingConvention = [
   "error",
-
   {
     selector: "default",
     format: ["camelCase"],
@@ -23,15 +22,6 @@ const namingConvention = [
 
   { selector: "variable", modifiers: ["destructured"], format: null },
 
-  {
-    selector: ["function", "variable"],
-    format: ["UPPER_CASE"],
-    filter: {
-      regex: "^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$",
-      match: true,
-    },
-  },
-
   { selector: "parameter", format: ["camelCase"], leadingUnderscore: "allow" },
 
   { selector: "import", format: ["camelCase", "PascalCase"] },
@@ -46,8 +36,7 @@ const namingConvention = [
 
   { selector: "enumMember", format: ["UPPER_CASE", "PascalCase"] },
 
-  { selector: ["objectLiteralProperty", "typeProperty"], format: null },
-
+  // Properties keep whatever shape the data has (Prisma snake_case, API payloads, headers...)
   {
     selector: [
       "objectLiteralProperty",
@@ -55,9 +44,32 @@ const namingConvention = [
       "objectLiteralMethod",
       "typeMethod",
     ],
-    modifiers: ["requiresQuotes"],
     format: null,
   },
+]
+
+// Which features each feature may import, besides itself.
+// admin is not listed: it may import every feature.
+const featureDeps = {
+  accommodations: [],
+  exams: [],
+  "digital-archiving": [],
+  crep: ["exams"],
+  "deferred-exams": ["accommodations", "exams"],
+}
+
+const featureZones = Object.entries(featureDeps).map(([feature, deps]) => ({
+  target: `./src/features/${feature}`,
+  from: "./src/features",
+  except: [feature, ...deps].map((name) => `./${name}`),
+  message: deps.length
+    ? `features/${feature} may only import from features/${deps.join(", features/")}.`
+    : `features/${feature} must not import from another feature.`,
+}))
+
+const componentFiles = [
+  "src/components/**/*.{jsx,tsx}",
+  "src/features/*/components/**/*.{jsx,tsx}",
 ]
 
 const eslintConfig = [
@@ -70,9 +82,9 @@ const eslintConfig = [
       ".next/**",
       "out/**",
       "build/**",
-      "app/generated/**",
+      "coverage/**",
+      "src/generated/**",
       "next-env.d.ts",
-      "scans_monitor.js", // standalone Node CLI script (CommonJS) TODO - (Refactor) change his location and his Require instructions
     ],
   },
 
@@ -109,8 +121,19 @@ const eslintConfig = [
     },
   },
 
+  // Standalone Node CLI scripts (CommonJS), run outside Next.js
   {
-    files: ["app/components/**/*.{jsx,tsx}"],
+    files: ["scripts/**/*.js"],
+    languageOptions: { sourceType: "commonjs" },
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+      "no-console": "off",
+    },
+  },
+
+  // File names: components are PascalCase...
+  {
+    files: componentFiles,
     plugins: { "check-file": checkFile },
     rules: {
       "check-file/filename-naming-convention": [
@@ -121,9 +144,10 @@ const eslintConfig = [
     },
   },
 
+  // ...everything else in src/ and scripts/ is kebab-case
   {
-    files: ["app/**/*.{js,jsx,ts,tsx}"],
-    ignores: ["app/components/**/*.{jsx,tsx}"],
+    files: ["src/**/*.{js,jsx,ts,tsx}", "scripts/**/*.js"],
+    ignores: componentFiles,
     plugins: { "check-file": checkFile },
     rules: {
       "check-file/filename-naming-convention": [
@@ -134,13 +158,14 @@ const eslintConfig = [
     },
   },
 
+  // Folder names: kebab-case, except Next.js special folders ([id], (group), @slot, _private) and __tests__
   {
-    files: ["app/**/*.{js,jsx,ts,tsx}"],
+    files: ["src/**/*.{js,jsx,ts,tsx}"],
     plugins: { "check-file": checkFile },
     rules: {
       "check-file/folder-naming-convention": [
         "error",
-        { "app/**/!(\\[*\\]|\\(*\\)|@*|_*)": "KEBAB_CASE" },
+        { "src/**/!(\\[*\\]|\\(*\\)|@*|_*)/": "KEBAB_CASE" },
       ],
     },
   },
@@ -173,11 +198,39 @@ const eslintConfig = [
     },
   },
 
+  // Architecture: app → features → lib / components / types
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
+        {
+          basePath: import.meta.dirname,
+          zones: [
+            {
+              target: ["./src/lib", "./src/components", "./src/types"],
+              from: ["./src/features", "./src/app"],
+              message:
+                "lib/, components/ and types/ are shared: they must not import from a feature or a route.",
+            },
+            {
+              target: "./src/features",
+              from: "./src/app",
+              message:
+                "app/ only holds routes. Move the code you need into the feature.",
+            },
+            ...featureZones,
+          ],
+        },
+      ],
+    },
+  },
+
   // Form primitives (FieldBase, etc.) are only for building the form inputs.
-  // Mail internals are only used inside app/lib/mail (relative imports there).
+  // Mail internals are only used inside src/lib/mail.
   {
     files: ["**/*.{js,jsx,ts,tsx}"],
-    ignores: ["app/components/forms/**"],
+    ignores: ["src/components/forms/**", "src/lib/mail/**"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -189,9 +242,13 @@ const eslintConfig = [
                 "Form primitives are building blocks for the form inputs. Use NumberInput, ChoiceCards, etc.",
             },
             {
-              group: ["**/mail/send", "**/mail/render", "**/mail/accounts"],
+              group: [
+                "**/lib/mail/send",
+                "**/lib/mail/render",
+                "**/lib/mail/accounts",
+              ],
               message:
-                "Internal file of the mail module. Use @/app/lib/mail/send-template to send an email.",
+                "Internal file of the mail module. Use @/lib/mail/send-template to send an email.",
             },
           ],
         },

@@ -89,5 +89,5 @@ ehthumbs.db
 Thumbs.db
 
 # Prisma
-/cereal-app/app/generated
+/cereal-app/src/generated
 !/cereal-app/prisma/migrations/*/*.sql
