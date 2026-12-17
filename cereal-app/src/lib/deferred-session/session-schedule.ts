@@ -4,7 +4,7 @@ import {
   type DeferredExamSlot,
   type DeferredSessionDaySlot,
   type NewDeferredSession,
-} from "@/types/deferredSession"
+} from "@/types/deferred-session"
 
 /* Hours of a day of a deferred session. Each day has a morning, an afternoon
 or both: a slot that is not given is not used that day. Each slot has a start

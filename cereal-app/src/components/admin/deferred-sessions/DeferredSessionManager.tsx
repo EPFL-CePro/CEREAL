@@ -19,7 +19,7 @@ import { SLOT_LABELS } from "@/lib/deferred-session/session-schedule-form"
 import {
   type DeferredSession,
   type NewDeferredSession,
-} from "@/types/deferredSession"
+} from "@/types/deferred-session"
 
 import ClearDeferredExamsDataButton from "./ClearDeferredExamsDataButton"
 import CreateDeferredSessionModal from "./CreateDeferredSessionModal"

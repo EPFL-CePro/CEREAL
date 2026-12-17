@@ -2,7 +2,7 @@ import {
   type DeferredExamSlot,
   type DeferredSessionDaySlot,
   type ExtraTimePlacement,
-} from "@/types/deferredSession"
+} from "@/types/deferred-session"
 
 /* Hours of the morning and of the afternoon of a day, as edited in the form of
 the session. A slot that is not chosen keeps its values, so that unchecking it

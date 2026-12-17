@@ -1,6 +1,6 @@
 import { type Session } from "next-auth"
 
-import { type CrepExam } from "@/types/crepExam"
+import { type CrepExam } from "@/types/crep-exam"
 
 import { getAllCrepExamsForRepro, getCrepExamById } from "./database"
 import { getExamContact } from "./exam-files"

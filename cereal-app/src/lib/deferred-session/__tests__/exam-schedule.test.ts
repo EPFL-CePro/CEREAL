@@ -7,7 +7,7 @@ import {
   getOrdinaryDuration,
   getStudentExamTimes,
 } from "@/lib/deferred-session/exam-schedule"
-import { type DeferredSessionDaySlot } from "@/types/deferredSession"
+import { type DeferredSessionDaySlot } from "@/types/deferred-session"
 
 const BEFORE: DeferredSessionDaySlot = {
   slot: "morning",

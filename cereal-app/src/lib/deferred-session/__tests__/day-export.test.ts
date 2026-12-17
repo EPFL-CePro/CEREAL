@@ -10,8 +10,8 @@ import {
 import {
   type DeferredExamSlot,
   type DeferredSessionDaySlot,
-} from "@/types/deferredSession"
-import { type SacStatus } from "@/types/sacStatus"
+} from "@/types/deferred-session"
+import { type SacStatus } from "@/types/sac-status"
 
 const BOM = "﻿"
 const HEADER =

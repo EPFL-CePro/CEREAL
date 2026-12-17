@@ -1,4 +1,4 @@
-import { type DiffExam } from "@/types/diffExam"
+import { type DiffExam } from "@/types/diff-exam"
 
 // "22/06/2026 15:15–18:45" (times are missing for registrations made before they were stored)
 export function formatExamSchedule(exam: DiffExam) {

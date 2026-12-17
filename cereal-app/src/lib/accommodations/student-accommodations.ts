@@ -8,7 +8,7 @@ import {
 } from "@/lib/accommodations/commission-decision"
 import { getBOFileRowsForSciper } from "@/lib/bo-file/deferred-exams-files"
 import { formatDateInputValue } from "@/lib/dates/date-time"
-import { type BoFileForUser } from "@/types/boFile"
+import { type BoFileForUser } from "@/types/bo-file"
 
 /* The BO file is always up to date: the decisions are read from it every time
 and never copied in the database. Both functions return null when no BO file

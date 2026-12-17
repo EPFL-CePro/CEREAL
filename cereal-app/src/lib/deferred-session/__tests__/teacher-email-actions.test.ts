@@ -8,7 +8,7 @@ import { sendTemplatedMail } from "@/lib/mail/send-template"
 import {
   type DeferredSessionTracking,
   type TrackedExam,
-} from "@/types/deferredSessionTracking"
+} from "@/types/deferred-session-tracking"
 
 // Everything around the action is replaced: only its logic is tested
 vi.mock("@/lib/auth/require-permission", () => ({

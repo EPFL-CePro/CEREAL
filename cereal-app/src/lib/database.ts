@@ -22,13 +22,13 @@ import { type Comment } from "@/types/comment"
 import {
   type DeferredSession,
   type NewDeferredSession,
-} from "@/types/deferredSession"
-import { type DeferredSessionTracking } from "@/types/deferredSessionTracking"
+} from "@/types/deferred-session"
+import { type DeferredSessionTracking } from "@/types/deferred-session-tracking"
 import { type Exam } from "@/types/exam"
-import { type ExamStatus } from "@/types/examStatus"
-import { type ExamType } from "@/types/examType"
+import { type ExamStatus } from "@/types/exam-status"
+import { type ExamType } from "@/types/exam-type"
 import { type Service } from "@/types/service"
-import { type ServiceLevel } from "@/types/serviceLevel"
+import { type ServiceLevel } from "@/types/service-level"
 
 import type { Absence } from "@/types/absence"
 

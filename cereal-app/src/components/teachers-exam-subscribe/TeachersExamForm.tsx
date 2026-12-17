@@ -29,7 +29,7 @@ import {
 } from "@/lib/exam-subscription/schema"
 import { preventEnterSubmit } from "@/lib/forms/prevent-enter-submit"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
-import { type ExamType } from "@/types/examType"
+import { type ExamType } from "@/types/exam-type"
 import { type Service } from "@/types/service"
 
 import ReactSelect from "../forms/ReactSelect"

@@ -12,7 +12,7 @@ import {
   validateFilesSpecs,
 } from "@/lib/crep/file-specs"
 import { countPdfPages } from "@/lib/crep/pdf-pages"
-import { type CrepFile, type CrepFileSpecs } from "@/types/crepExam"
+import { type CrepFile, type CrepFileSpecs } from "@/types/crep-exam"
 
 type Props = {
   examId: number

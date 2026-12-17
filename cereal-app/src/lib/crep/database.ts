@@ -5,7 +5,7 @@ import { requirePermission, requireUser } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
 import { getAcademicYearDateRange } from "@/lib/dates/academic-year"
 import { prisma } from "@/lib/prisma"
-import { type CrepExam, type CrepFileSpecs } from "@/types/crepExam"
+import { type CrepExam, type CrepFileSpecs } from "@/types/crep-exam"
 
 import { examBlockingPrintStatus, examNotAdminStatus } from "./exam-status"
 import { pickFileSpecs, validateFilesSpecs } from "./file-specs"

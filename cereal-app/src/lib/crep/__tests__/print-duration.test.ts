@@ -6,7 +6,7 @@ import {
   getPrintEndDate,
 } from "../print-duration"
 
-import type { CrepExam } from "@/types/crepExam"
+import type { CrepExam } from "@/types/crep-exam"
 
 // All printings happen on the same day: only the time matters in these tests
 const DAY = "2026-12-01"

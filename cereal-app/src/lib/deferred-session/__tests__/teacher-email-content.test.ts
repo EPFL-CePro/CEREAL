@@ -11,7 +11,7 @@ import {
   getStudentsCsvFilename,
   getSubmissionDeadline,
 } from "@/lib/deferred-session/teacher-email-content"
-import { type SacStatus } from "@/types/sacStatus"
+import { type SacStatus } from "@/types/sac-status"
 
 const BOM = "\uFEFF"
 

@@ -6,7 +6,7 @@ import Link from "next/link"
 
 import { examStatus } from "@/lib/crep/exam-status"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
-import { type CrepExam } from "@/types/crepExam"
+import { type CrepExam } from "@/types/crep-exam"
 
 type ExamsTableProps = {
   exams: CrepExam[]

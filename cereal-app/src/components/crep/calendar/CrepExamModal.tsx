@@ -38,7 +38,7 @@ import {
   getTimePartFromDateTimeString,
 } from "@/lib/dates/date-time"
 import { type AuthorizedPersons } from "@/lib/epfl/types"
-import { type CrepFile } from "@/types/crepExam"
+import { type CrepFile } from "@/types/crep-exam"
 
 import { AuthorizedPersonsEditor } from "./AuthorizedPersonsEditor"
 import { useConfirm } from "../../ui/ConfirmProvider"

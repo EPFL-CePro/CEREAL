@@ -4,7 +4,7 @@ import { getTeacherEmailEligibility } from "@/lib/deferred-session/teacher-email
 import {
   type TrackedExam,
   type TrackedRegistration,
-} from "@/types/deferredSessionTracking"
+} from "@/types/deferred-session-tracking"
 
 type EligibilityInput = Pick<
   TrackedExam,

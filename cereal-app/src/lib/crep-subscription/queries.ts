@@ -7,7 +7,7 @@ import {
 import { getTotalCopies, pickFileSpecs } from "@/lib/crep/file-specs"
 import { getPrintDurationMinutes } from "@/lib/crep/print-duration"
 import { prisma } from "@/lib/prisma"
-import { type CrepExam, type CrepFileSpecs } from "@/types/crepExam"
+import { type CrepExam, type CrepFileSpecs } from "@/types/crep-exam"
 
 export type CrepExamPrintTiming = Pick<
   CrepExam,

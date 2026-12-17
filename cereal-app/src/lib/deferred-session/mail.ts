@@ -12,7 +12,7 @@ import {
   type MailResult,
   sendTemplatedMail,
 } from "@/lib/mail/send-template"
-import { type DeferredExamSlot } from "@/types/deferredSession"
+import { type DeferredExamSlot } from "@/types/deferred-session"
 
 // DTO: everything the email needs, already resolved
 export type TeacherListEmail = {

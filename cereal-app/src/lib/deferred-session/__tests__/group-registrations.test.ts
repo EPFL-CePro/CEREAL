@@ -7,12 +7,12 @@ import {
   type DeferredSession,
   type DeferredSessionDaySlot,
   type DeferredSessionExam,
-} from "@/types/deferredSession"
+} from "@/types/deferred-session"
 import {
   type RegistrationToTrack,
   type TeacherEmailSent,
-} from "@/types/deferredSessionTracking"
-import { type SacStatus } from "@/types/sacStatus"
+} from "@/types/deferred-session-tracking"
+import { type SacStatus } from "@/types/sac-status"
 
 function exam(
   id: number,

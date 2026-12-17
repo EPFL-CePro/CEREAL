@@ -11,11 +11,11 @@ import { toCsv } from "@/lib/files/csv"
 import {
   type DeferredExamSlot,
   type DeferredSessionDaySlot,
-} from "@/types/deferredSession"
+} from "@/types/deferred-session"
 import {
   type TrackedExam,
   type TrackedRegistration,
-} from "@/types/deferredSessionTracking"
+} from "@/types/deferred-session-tracking"
 
 // The slots exported: the morning, the afternoon or both
 export type DayExportSlots = DeferredExamSlot | "both"

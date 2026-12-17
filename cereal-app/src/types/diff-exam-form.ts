@@ -1,4 +1,4 @@
-import { type BoExam } from "./boFile"
+import { type BoExam } from "./bo-file"
 
 export type DiffExamFormInputs = {
   startingAbsenceDate: string

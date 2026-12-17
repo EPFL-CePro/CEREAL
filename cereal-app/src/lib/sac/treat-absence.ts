@@ -5,7 +5,7 @@ import { Permission } from "@/lib/auth/route-access"
 import { fetchPersonBySciper } from "@/lib/epfl/epfl-api"
 import { prisma } from "@/lib/prisma"
 import { sendAbsenceTreatedEmail } from "@/lib/sac/mail"
-import { type SacStatus } from "@/types/sacStatus"
+import { type SacStatus } from "@/types/sac-status"
 
 // Final decision, also used for each deferred exam registration
 export type SacDecision = "accepted" | "not_accepted"

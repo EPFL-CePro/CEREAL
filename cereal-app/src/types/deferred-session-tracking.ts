@@ -1,8 +1,8 @@
 import type {
   DeferredSessionDaySlot,
   DeferredSessionExam,
-} from "./deferredSession"
-import type { SacStatus } from "./sacStatus"
+} from "./deferred-session"
+import type { SacStatus } from "./sac-status"
 import type {
   AccommodationDisplay,
   AccommodationDisplayInput,

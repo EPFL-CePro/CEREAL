@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { GET } from "@/app/api/cereal/diff-exams/get-bo-user/route"
 import { auth } from "@/auth"
 import { getBOFileRowsForSciper } from "@/lib/bo-file/deferred-exams-files"
-import { type BoFileForUser } from "@/types/boFile"
+import { type BoFileForUser } from "@/types/bo-file"
 
 // The BO file and the session are replaced: the analyzer runs for real
 vi.mock("@/auth", () => ({ auth: vi.fn() }))
