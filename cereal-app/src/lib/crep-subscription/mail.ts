@@ -5,7 +5,7 @@ import { describeFile } from "@/lib/crep/file-specs"
 import { MIN_BUSINESS_DAYS_BEFORE_DELIVERY } from "@/lib/dates/business-days"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import { type MailResult, sendTemplatedMail } from "@/lib/mail/send-template"
-import { type CrepFileSpecs } from "@/types/crepExam"
+import { type CrepFileSpecs } from "@/types/crep-exam"
 
 // DTO: everything the email needs, already resolved
 export type CrepSubscriptionEmail = {

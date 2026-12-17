@@ -4,13 +4,13 @@ import { requirePermission } from "@/lib/auth/require-permission"
 import { getActiveDeferredSessionTracking } from "@/lib/database"
 import { exportDeferredSessionDay } from "@/lib/deferred-session/day-export-actions"
 import { fetchMultiplePersonsBySciper } from "@/lib/epfl/epfl-api"
-import { type DeferredExamSlot } from "@/types/deferredSession"
+import { type DeferredExamSlot } from "@/types/deferred-session"
 import {
   type DeferredSessionTracking,
   type TrackedExam,
   type TrackedRegistration,
-} from "@/types/deferredSessionTracking"
-import { type SacStatus } from "@/types/sacStatus"
+} from "@/types/deferred-session-tracking"
+import { type SacStatus } from "@/types/sac-status"
 
 // Everything around the action is replaced: only its logic is tested
 vi.mock("@/lib/auth/require-permission", () => ({

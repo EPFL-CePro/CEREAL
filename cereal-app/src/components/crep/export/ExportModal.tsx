@@ -18,7 +18,7 @@ import {
 } from "@/lib/crep/database"
 import { getAllowedExamStatus } from "@/lib/crep/exam-status"
 import { fetchCourses } from "@/lib/epfl/oasis-api"
-import { type CrepExam } from "@/types/crepExam"
+import { type CrepExam } from "@/types/crep-exam"
 
 interface AppUser extends User {
   isAdmin?: boolean

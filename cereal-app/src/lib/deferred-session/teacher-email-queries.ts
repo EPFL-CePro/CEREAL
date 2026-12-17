@@ -1,7 +1,7 @@
 import "server-only"
 
 import { prisma } from "@/lib/prisma"
-import { type TeacherEmailSent } from "@/types/deferredSessionTracking"
+import { type TeacherEmailSent } from "@/types/deferred-session-tracking"
 
 // The email sent to the teachers of each of these scheduled exams, by exam id
 export async function getTeacherEmailsByExam(

@@ -3,7 +3,7 @@ import { mkdir, rm, unlink, writeFile } from "fs/promises"
 import path from "path"
 
 import { safeJoinPath } from "@/lib/files/safe-path"
-import { type CrepExam } from "@/types/crepExam"
+import { type CrepExam } from "@/types/crep-exam"
 import { type Exam } from "@/types/exam"
 
 import { formatDateOnlyValue } from "../dates/date-time"

@@ -6,7 +6,7 @@ import { getExamFolderName, uploadExamFiles } from "@/lib/crep/exam-files"
 import { checkCrepFileAccess } from "@/lib/crep/file-access"
 import { validateFilesSpecs } from "@/lib/crep/file-specs"
 import { logger } from "@/lib/logger"
-import { type CrepFileSpecs } from "@/types/crepExam"
+import { type CrepFileSpecs } from "@/types/crep-exam"
 
 const log = logger.child({ route: "/api/crep/files/add" })
 

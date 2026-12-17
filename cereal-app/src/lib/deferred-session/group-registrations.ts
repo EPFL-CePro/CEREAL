@@ -4,15 +4,15 @@ import {
   isDeferredExamRegistrationOpen,
 } from "@/lib/dates/business-days"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
-import { type DeferredSession } from "@/types/deferredSession"
+import { type DeferredSession } from "@/types/deferred-session"
 import {
   type DeferredSessionTracking,
   type RegistrationCounts,
   type RegistrationToTrack,
   type TeacherEmailSent,
   type TrackedRegistration,
-} from "@/types/deferredSessionTracking"
-import { type SacStatus } from "@/types/sacStatus"
+} from "@/types/deferred-session-tracking"
+import { type SacStatus } from "@/types/sac-status"
 
 // Refused registrations are not shown
 const VISIBLE_STATUSES: SacStatus[] = ["accepted", "not_treated", "on_hold"]

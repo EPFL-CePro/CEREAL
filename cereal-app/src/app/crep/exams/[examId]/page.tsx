@@ -8,7 +8,7 @@ import { getAllCrepExamsForRepro, getCrepExamById } from "@/lib/crep/database"
 import { examPrePrintStatus } from "@/lib/crep/exam-status"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 
-import type { CrepExam } from "@/types/crepExam"
+import type { CrepExam } from "@/types/crep-exam"
 
 export const metadata = {
   title: "CREP - Exam files",

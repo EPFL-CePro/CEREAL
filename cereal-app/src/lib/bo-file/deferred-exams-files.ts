@@ -25,7 +25,7 @@ import {
   type BOFileReadIssue,
   type BoFileForUser,
   type XLSXFile,
-} from "@/types/boFile"
+} from "@/types/bo-file"
 
 const DEFFERED_EXAMS_DIR = process.env.DEFFERED_EXAMS_DIR
 

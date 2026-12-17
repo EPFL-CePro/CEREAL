@@ -12,7 +12,7 @@ import {
   getBOFileRowsForSciper,
 } from "@/lib/bo-file/deferred-exams-files"
 import { prisma } from "@/lib/prisma"
-import { type BoFileForUser } from "@/types/boFile"
+import { type BoFileForUser } from "@/types/bo-file"
 
 // The database, the BO file and the session are replaced: the analyzer runs for real
 vi.mock("@/lib/auth/require-permission", () => ({

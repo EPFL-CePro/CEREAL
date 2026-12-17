@@ -7,7 +7,7 @@ import {
 import {
   type DeferredExamSlot,
   type DeferredSessionDaySlot,
-} from "@/types/deferredSession"
+} from "@/types/deferred-session"
 
 const MORNING: DeferredSessionDaySlot = {
   slot: "morning",

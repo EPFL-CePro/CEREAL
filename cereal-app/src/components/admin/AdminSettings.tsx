@@ -28,10 +28,10 @@ import {
 } from "@/lib/mail/template-actions"
 import { EMAIL_TEMPLATES, type TemplateContent } from "@/lib/mail/templates"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
-import { type BOFileReadIssue, type XLSXFile } from "@/types/boFile"
-import { type ExamStatus } from "@/types/examStatus"
+import { type BOFileReadIssue, type XLSXFile } from "@/types/bo-file"
+import { type ExamStatus } from "@/types/exam-status"
 import { type Service } from "@/types/service"
-import { type ServiceLevel } from "@/types/serviceLevel"
+import { type ServiceLevel } from "@/types/service-level"
 
 import DeferredSessionManager from "./deferred-sessions/DeferredSessionManager"
 

@@ -28,8 +28,8 @@ import { formatDateInputValue } from "@/lib/dates/date-time"
 import { submitAbsence } from "@/lib/diff-exam-subscribe/actions"
 import { preventEnterSubmit } from "@/lib/forms/prevent-enter-submit"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
-import { type BoExam, type BoUserResponse } from "@/types/boFile"
-import { type DiffExamFormInputs } from "@/types/diffExamForm"
+import { type BoExam, type BoUserResponse } from "@/types/bo-file"
+import { type DiffExamFormInputs } from "@/types/diff-exam-form"
 
 function getStartOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())

@@ -12,7 +12,7 @@ import {
   type RegistrationCounts,
   type TrackedExam,
   type TrackedRegistration,
-} from "@/types/deferredSessionTracking"
+} from "@/types/deferred-session-tracking"
 
 const summaryClass =
   "flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden"

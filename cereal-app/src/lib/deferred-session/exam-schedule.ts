@@ -1,6 +1,6 @@
 import { type AccommodationDisplay } from "@/lib/accommodations/display"
 import { formatTimeOfDay, parseTimeOfDay } from "@/lib/dates/time-of-day"
-import { type DeferredSessionDaySlot } from "@/types/deferredSession"
+import { type DeferredSessionDaySlot } from "@/types/deferred-session"
 
 /* Start and end times of each student at a deferred exam.
 

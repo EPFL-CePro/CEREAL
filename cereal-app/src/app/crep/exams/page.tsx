@@ -6,7 +6,7 @@ import {
   getAllCrepExamsForRepro,
   getCrepExamsByContactEmail,
 } from "@/lib/crep/database"
-import { type CrepExam } from "@/types/crepExam"
+import { type CrepExam } from "@/types/crep-exam"
 
 export const metadata = {
   title: "CREP - My exams",

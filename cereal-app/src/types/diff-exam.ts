@@ -1,4 +1,4 @@
-import type { SacStatus } from "./sacStatus"
+import type { SacStatus } from "./sac-status"
 
 export type DiffExam = {
   id: string

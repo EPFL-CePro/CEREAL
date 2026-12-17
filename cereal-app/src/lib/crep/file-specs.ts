@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { type CrepFile, type CrepFileSpecs } from "@/types/crepExam"
+import { type CrepFile, type CrepFileSpecs } from "@/types/crep-exam"
 
 export const paperFormats = [
   { value: "A3", label: "Saddle stitch (A3)" },

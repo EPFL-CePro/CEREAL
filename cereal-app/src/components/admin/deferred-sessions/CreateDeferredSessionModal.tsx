@@ -25,7 +25,7 @@ import {
   type DeferredSession,
   type ExtraTimePlacement,
   type NewDeferredSession,
-} from "@/types/deferredSession"
+} from "@/types/deferred-session"
 
 import CourseSelect from "./CourseSelect"
 

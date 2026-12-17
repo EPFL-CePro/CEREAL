@@ -31,10 +31,10 @@ import { getContactSearchText } from "@/lib/exams/contact"
 import { type ExamChanges } from "@/lib/exams/schema"
 import { type ActionResult } from "@/types/action-result"
 import { type Exam } from "@/types/exam"
-import { type ExamStatus } from "@/types/examStatus"
-import { type ExamType } from "@/types/examType"
+import { type ExamStatus } from "@/types/exam-status"
+import { type ExamType } from "@/types/exam-type"
 import { type Service } from "@/types/service"
-import { type ServiceLevel } from "@/types/serviceLevel"
+import { type ServiceLevel } from "@/types/service-level"
 
 const COLUMNS_STORAGE_KEY = "cereal.examsTable.columns"
 

@@ -18,7 +18,7 @@ import {
   paperFormats,
   printSides,
 } from "@/lib/crep/file-specs"
-import { type CrepFileSpecs } from "@/types/crepExam"
+import { type CrepFileSpecs } from "@/types/crep-exam"
 
 import bindings from "./bindings.png"
 import PrintPreview from "./PrintPreview"

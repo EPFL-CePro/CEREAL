@@ -1,6 +1,6 @@
 import { type CourseSelectOption } from "@/lib/epfl/types"
 
-import { type ExamType } from "./examType"
+import { type ExamType } from "./exam-type"
 
 export type Inputs = {
   examDate: string

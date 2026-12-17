@@ -2,10 +2,10 @@ import * as React from "react"
 
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import { type Exam } from "@/types/exam"
-import { type ExamStatus } from "@/types/examStatus"
-import { type ExamType } from "@/types/examType"
+import { type ExamStatus } from "@/types/exam-status"
+import { type ExamType } from "@/types/exam-type"
 import { type Service } from "@/types/service"
-import { type ServiceLevel } from "@/types/serviceLevel"
+import { type ServiceLevel } from "@/types/service-level"
 
 type DetailItemProps = {
   label: string

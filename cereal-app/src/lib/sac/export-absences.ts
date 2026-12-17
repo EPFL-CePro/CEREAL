@@ -3,8 +3,8 @@ import * as XLSX from "xlsx"
 import { formatDateInputValue } from "@/lib/dates/date-time"
 import { SAC_STATUS_LABELS } from "@/lib/sac/sac-status"
 import { type Absence } from "@/types/absence"
-import { type DiffExam } from "@/types/diffExam"
-import { type SacStatus } from "@/types/sacStatus"
+import { type DiffExam } from "@/types/diff-exam"
+import { type SacStatus } from "@/types/sac-status"
 
 export type ExportMode = "all" | "accepted" | "by-student" | "by-exam"
 

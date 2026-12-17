@@ -7,7 +7,7 @@ import {
   toDaySlots,
   toDaySlotsForm,
 } from "@/lib/deferred-session/session-schedule-form"
-import { type DeferredSessionDaySlot } from "@/types/deferredSession"
+import { type DeferredSessionDaySlot } from "@/types/deferred-session"
 
 const MORNING: DeferredSessionDaySlot = {
   slot: "morning",

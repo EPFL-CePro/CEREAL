@@ -24,7 +24,7 @@ import {
   MIN_BUSINESS_DAYS_BEFORE_DELIVERY,
 } from "@/lib/dates/business-days"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
-import { type CrepExam } from "@/types/crepExam"
+import { type CrepExam } from "@/types/crep-exam"
 
 export const metadata = {
   title: "CREP - Stats",

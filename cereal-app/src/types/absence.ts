@@ -1,5 +1,5 @@
-import type { DiffExam } from "./diffExam"
-import type { SacStatus } from "./sacStatus"
+import type { DiffExam } from "./diff-exam"
+import type { SacStatus } from "./sac-status"
 
 export type Absence = {
   id: string

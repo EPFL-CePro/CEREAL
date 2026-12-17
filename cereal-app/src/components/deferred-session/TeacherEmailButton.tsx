@@ -14,7 +14,7 @@ import {
   type TeacherEmailEligibility,
 } from "@/lib/deferred-session/teacher-email-eligibility"
 import { type Teacher } from "@/lib/epfl/types"
-import { type TeacherEmailSent } from "@/types/deferredSessionTracking"
+import { type TeacherEmailSent } from "@/types/deferred-session-tracking"
 
 const formatSentDate = (date: Date) =>
   new Date(date).toLocaleDateString("fr-CH", { timeZone: "Europe/Zurich" })

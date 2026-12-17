@@ -1,4 +1,4 @@
-import { type TrackedExam } from "@/types/deferredSessionTracking"
+import { type TrackedExam } from "@/types/deferred-session-tracking"
 
 export type TeacherEmailBlockReason =
   | "already_sent"
