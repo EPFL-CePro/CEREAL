@@ -4,7 +4,7 @@ import {
   digitalArchiveSchema,
   digitalArchiveUploadSchema,
   isSafePathSegment,
-} from "@/lib/archive/schema"
+} from "@/features/digital-archiving/schema"
 
 const validInput = {
   academicYear: "2025-2026",

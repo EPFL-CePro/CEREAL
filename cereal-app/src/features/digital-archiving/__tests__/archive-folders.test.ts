@@ -11,7 +11,7 @@ import {
   describeArchiveError,
   removeFailedUpload,
   uploadFolderName,
-} from "@/lib/archive/archive-folders"
+} from "@/features/digital-archiving/server/folders"
 
 describe("uploadFolderName", () => {
   it("uses the Swiss time, in winter and in summer", () => {
