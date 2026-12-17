@@ -1,13 +1,13 @@
 "use server"
 
+import {
+  sendExamReadyToPickUpEmail,
+  sendExamReadyToPrintEmail,
+} from "@/features/crep/mail"
 import { requirePermission } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
 import { getCrepExamById } from "@/lib/crep/database"
 import { registeredStatus } from "@/lib/crep/exam-status"
-import {
-  sendExamReadyToPickUpEmail,
-  sendExamReadyToPrintEmail,
-} from "@/lib/crep/mail"
 import { prisma } from "@/lib/prisma"
 
 // Saves the status, then sends the email of the change if any: the other fields of the exam must be saved first

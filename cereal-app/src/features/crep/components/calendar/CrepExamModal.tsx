@@ -15,6 +15,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline"
 import { type User } from "next-auth"
 import { toast } from "sonner"
 
+import { FileSpecsFields } from "@/features/crep/components/register/FileSpecsFields"
 import {
   updateExamRemarkById,
   updateExamReproRemarkById,
@@ -41,9 +42,8 @@ import { type AuthorizedPersons } from "@/lib/epfl/types"
 import { type CrepFile } from "@/types/crep-exam"
 
 import { AuthorizedPersonsEditor } from "./AuthorizedPersonsEditor"
-import { useConfirm } from "../../ui/ConfirmProvider"
-import { PrintButton } from "../../ui/PrintButton"
-import { FileSpecsFields } from "../register/FileSpecsFields"
+import { useConfirm } from "../../../../components/ui/ConfirmProvider"
+import { PrintButton } from "../../../../components/ui/PrintButton"
 
 interface AppUser extends User {
   isAdmin?: boolean

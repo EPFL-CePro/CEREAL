@@ -1,5 +1,6 @@
 "use server"
 
+import { getPrintDurationMinutes } from "@/features/crep/utils/print-duration"
 import { type Prisma } from "@/generated/prisma/client"
 import { requirePermission, requireUser } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
@@ -9,7 +10,6 @@ import { type CrepExam, type CrepFileSpecs } from "@/types/crep-exam"
 
 import { examBlockingPrintStatus, examNotAdminStatus } from "./exam-status"
 import { pickFileSpecs, validateFilesSpecs } from "./file-specs"
-import { getPrintDurationMinutes } from "./print-duration"
 
 type NewCrepFile = CrepFileSpecs & { file_name: string | null }
 

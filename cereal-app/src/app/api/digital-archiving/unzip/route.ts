@@ -7,6 +7,8 @@ import { type NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 
 import { auth } from "@/auth"
+import { sendArchivingConfirmationEmail } from "@/features/digital-archiving/mail"
+import { digitalArchiveUploadSchema } from "@/features/digital-archiving/schema"
 import {
   courseArchivePath,
   createCourseDir,
@@ -25,8 +27,6 @@ import {
   listZipSymlinks,
   saveZip,
 } from "@/features/digital-archiving/server/zip"
-import { sendArchivingConfirmationEmail } from "@/features/digital-archiving/mail"
-import { digitalArchiveUploadSchema } from "@/features/digital-archiving/schema"
 import { logger } from "@/lib/logger"
 
 const log = logger.child({ route: "/api/digital-archiving/unzip" })

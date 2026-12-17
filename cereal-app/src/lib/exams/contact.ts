@@ -1,8 +1,8 @@
 // TODO - Normalize the contact parsing: other files parse their own contact the same way
-// (app/lib/crep/exam-files.ts getExamContact, app/components/crep/calendar/ExamSearch.tsx,
-// app/components/crep/exams/ExamsManageFilesTable.tsx, app/components/crep/calendar/CrepCalendar.tsx,
+// (lib/crep/exam-files.ts getExamContact, features/crep/components/calendar/ExamSearch.tsx,
+// features/crep/components/exams/ExamsManageFilesTable.tsx, features/crep/components/calendar/CrepCalendar.tsx,
 // app/crep/exams/[examId]/page.tsx), and the "firstname lastname (email)" format is built inline
-// in app/lib/crep-subscription/mail.ts and app/components/crep/calendar/CrepExamModal.tsx.
+// in features/crep/mail.ts and features/crep/components/calendar/CrepExamModal.tsx.
 
 // TODO - Check if wanted: a contact stored as a sciper made only of digits ("123456") is valid
 // JSON (a number), so parseContact returns null instead of { sciper } and formatContact shows "Not set".

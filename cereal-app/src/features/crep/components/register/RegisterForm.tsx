@@ -7,11 +7,11 @@ import { type User } from "next-auth"
 import { useFieldArray, useForm, type SubmitHandler } from "react-hook-form"
 import { toast } from "sonner"
 
-import FilesAndPrintSettings from "@/components/crep/register/FilesAndPrintSettings"
 import Checkbox from "@/components/forms/Checkbox"
 import DateInput from "@/components/forms/DateInput"
 import Callout from "@/components/ui/Callout"
 import { useConfirm } from "@/components/ui/ConfirmProvider"
+import FilesAndPrintSettings from "@/features/crep/components/register/FilesAndPrintSettings"
 import { type RegisteredStatus } from "@/lib/crep/exam-status"
 import { defaultFileSpecs } from "@/lib/crep/file-specs"
 import { countPdfPages } from "@/lib/crep/pdf-pages"
@@ -28,10 +28,10 @@ import {
 import { focusFirstError } from "@/lib/forms/focus-first-error"
 import { preventEnterSubmit } from "@/lib/forms/prevent-enter-submit"
 
-import FormSection from "../../forms/FormSection"
-import ReactSelect from "../../forms/ReactSelect"
-import { RedAsterisk } from "../../forms/RedAsterisk"
-import TextInput from "../../forms/TextInput"
+import FormSection from "../../../../components/forms/FormSection"
+import ReactSelect from "../../../../components/forms/ReactSelect"
+import { RedAsterisk } from "../../../../components/forms/RedAsterisk"
+import TextInput from "../../../../components/forms/TextInput"
 
 interface RegisterProps {
   user: AppUser

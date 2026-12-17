@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { POST } from "@/app/api/digital-archiving/unzip/route"
 import { auth } from "@/auth"
+import { sendArchivingConfirmationEmail } from "@/features/digital-archiving/mail"
 import {
   createCourseDir,
   createUploadDir,
@@ -20,7 +21,6 @@ import {
   listZipSymlinks,
   saveZip,
 } from "@/features/digital-archiving/server/zip"
-import { sendArchivingConfirmationEmail } from "@/features/digital-archiving/mail"
 
 // Read by the route when it is imported
 vi.hoisted(() => {

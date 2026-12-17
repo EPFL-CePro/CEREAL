@@ -1,10 +1,10 @@
 "use client"
 import { type User } from "next-auth"
 
-import { ExportButton } from "@/components/crep/export/ExportButton"
+import { ExportButton } from "@/features/crep/components/export/ExportButton"
 
-import { SignIn } from "../auth/SignInButton"
-import { SignOut } from "../auth/SignOutButton"
+import { SignIn } from "../../../components/auth/SignInButton"
+import { SignOut } from "../../../components/auth/SignOutButton"
 
 interface NavBarProps {
   user: AppUser

@@ -3,10 +3,10 @@ import { type NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 
 import { auth } from "@/auth"
+import { sendCrepSubscriptionConfirmationEmail } from "@/features/crep/mail"
+import { schedulePrint } from "@/features/crep/utils/print-schedule"
 import { deleteExamFolder, uploadExamFiles } from "@/lib/crep/exam-files"
 import { getTotalCopies } from "@/lib/crep/file-specs"
-import { schedulePrint } from "@/lib/crep/print-schedule"
-import { sendCrepSubscriptionConfirmationEmail } from "@/lib/crep-subscription/mail"
 import { insertExamForPrint } from "@/lib/crep-subscription/queries"
 import { crepSubscriptionSchema } from "@/lib/crep-subscription/schema"
 import {

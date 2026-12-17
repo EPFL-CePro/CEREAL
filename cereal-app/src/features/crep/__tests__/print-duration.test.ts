@@ -4,7 +4,7 @@ import {
   computePrintGaps,
   getPrintDurationMinutes,
   getPrintEndDate,
-} from "../print-duration"
+} from "../utils/print-duration"
 
 import type { CrepExam } from "@/types/crep-exam"
 
