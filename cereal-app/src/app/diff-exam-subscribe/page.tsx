@@ -2,7 +2,7 @@ import DiffRegisterForm from "@/areas/deferred-exams/registration/components/Def
 import { auth } from "@/auth"
 
 export const metadata = {
-  title: "Register for diff exam",
+  title: "Deferred exams - Student registration",
 }
 
 export default async function Page() {

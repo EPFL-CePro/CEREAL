@@ -96,7 +96,13 @@ export function NavLinks({ groups }: NavLinksProps) {
           if (group.links.length === 1) {
             return (
               <li key={group.label}>
-                {renderLink(group.links[0], group.label)}
+                {/* No prefix when the link has the name of its group ("Settings") */}
+                {renderLink(
+                  group.links[0],
+                  group.links[0].label === group.label
+                    ? undefined
+                    : group.label,
+                )}
               </li>
             )
           }

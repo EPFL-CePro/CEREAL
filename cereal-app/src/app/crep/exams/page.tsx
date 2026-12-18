@@ -8,7 +8,7 @@ import { type CrepExam } from "@/areas/crep/shared/types"
 import { auth } from "@/auth"
 
 export const metadata = {
-  title: "CREP - My exams",
+  title: "CREP - My print requests",
 }
 
 export default async function ProfilePage() {

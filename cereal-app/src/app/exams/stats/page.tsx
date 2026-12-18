@@ -18,7 +18,7 @@ import YearlyTotalChart from "@/areas/exams/stats/components/YearlyTotalChart"
 import { auth } from "@/auth"
 
 export const metadata: Metadata = {
-  title: "Exams - Stats",
+  title: "Exams - Statistics",
 }
 
 export default async function Page({

@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "403 CEREAL error page",
+  title: "Access denied",
 }
 
 export default function Page() {

@@ -3,7 +3,7 @@ import { DeferredSessionTracking } from "@/areas/deferred-exams/tracking/compone
 import { auth } from "@/auth"
 
 export const metadata = {
-  title: "CEREAL - Deferred session",
+  title: "Deferred exams - Session tracking",
 }
 
 // Always show the current registrations

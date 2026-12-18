@@ -3,7 +3,7 @@ import { auth } from "@/auth"
 import { hasPermission, Permission } from "@/lib/auth/route-access"
 
 export const metadata = {
-  title: "SAC - Absences",
+  title: "Deferred exams - Absences & accommodations",
 }
 
 export default async function Page() {

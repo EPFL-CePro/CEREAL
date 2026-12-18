@@ -90,8 +90,8 @@ export default async function Home() {
               {session.user.isAdmin && (
                 <LinkHref
                   href="/admin"
-                  display="Admin"
-                  description="Manage CEREAL."
+                  display="Settings"
+                  description="Manage the settings of CEREAL."
                 />
               )}
             </div>
@@ -99,8 +99,8 @@ export default async function Home() {
               {(session.user.isAdmin || session.user.hasCrepAccess) && (
                 <LinkHref
                   href="/crep"
-                  display="Repro — CREP"
-                  description="Tool for coordination betweeh the CePro and the Repro."
+                  display="CREP"
+                  description="Print requests: coordination between the CePro and the Repro."
                 />
               )}
               {(session.user.isAdmin || session.user.hasSACAccess) && (
@@ -113,7 +113,7 @@ export default async function Home() {
               {(session.user.isAdmin || session.user.hasSAEAccess) && (
                 <LinkHref
                   href="/sac-absences"
-                  display="SAE — absences"
+                  display="SAE — accommodations"
                   description="Manage the exam accommodations of the students."
                 />
               )}
