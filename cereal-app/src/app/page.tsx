@@ -90,7 +90,7 @@ export default async function Home() {
               {session.user.isAdmin && (
                 <LinkHref
                   href="/admin"
-                  display="Settings"
+                  display="Admin"
                   description="Manage the settings of CEREAL."
                 />
               )}
