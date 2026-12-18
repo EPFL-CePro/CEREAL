@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 /* Styles split by feature: Tailwind bundles these imports into this file */
-@import "../styles/buttons.css";
-@import "../styles/fullcalendar.css";
-@import "../styles/print.css";
-@import "../styles/react-select.css";
-@import "../styles/rsuite.css";
+@import "./buttons.css";
+@import "./fullcalendar.css";
+@import "./print.css";
+@import "./react-select.css";
+@import "./rsuite.css";
 
 :root {
   --background: #ffffff;

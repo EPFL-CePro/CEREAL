@@ -1,6 +1,6 @@
 import { Geist, JetBrains_Mono } from "next/font/google"
 import "rsuite/dist/rsuite-no-reset.min.css"
-import "./globals.css"
+import "@/styles/globals.css"
 import { connection } from "next/server"
 
 import { CustomProvider } from "rsuite"
