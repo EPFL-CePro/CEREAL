@@ -1,7 +1,6 @@
 import Calendar from "@/areas/crep/calendar/components/CrepCalendar"
 import { CrepNavBar } from "@/areas/crep/calendar/components/CrepNavBar"
 import { auth } from "@/auth"
-import { Footer } from "@/components/layout/Footer"
 
 export const metadata = {
   title: "CREP - Calendar",
@@ -19,7 +18,6 @@ export default async function Home() {
         <div className="calendar w-full">
           <Calendar user={session?.user} />
         </div>
-        <Footer />
       </div>
     </>
   )

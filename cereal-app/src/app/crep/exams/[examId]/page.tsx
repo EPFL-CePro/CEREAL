@@ -8,7 +8,6 @@ import {
 } from "@/areas/crep/shared/actions"
 import { examPrePrintStatus } from "@/areas/crep/shared/utils/exam-status"
 import { auth } from "@/auth"
-import { Footer } from "@/components/layout/Footer"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 
 import type { CrepExam } from "@/areas/crep/shared/types"
@@ -53,7 +52,6 @@ export default async function ExamProfilePage({
             Back to my exams
           </Link>
         </div>
-        <Footer />
       </div>
     )
   }
@@ -90,8 +88,6 @@ export default async function ExamProfilePage({
           editable={editable}
         />
       </div>
-
-      <Footer />
     </div>
   )
 }

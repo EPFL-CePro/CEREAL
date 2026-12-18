@@ -1,5 +1,4 @@
 import { Geist, JetBrains_Mono } from "next/font/google"
-
 import "rsuite/dist/rsuite-no-reset.min.css"
 import "./globals.css"
 import { connection } from "next/server"
@@ -7,6 +6,7 @@ import { connection } from "next/server"
 import { CustomProvider } from "rsuite"
 import { Toaster } from "sonner"
 
+import { Footer } from "@/components/layout/Footer"
 import { ImpersonationBanner } from "@/components/layout/ImpersonationBanner"
 import { MainNavBar } from "@/components/layout/MainNavBar"
 import { OutdatedActionHandler } from "@/components/layout/OutdatedActionHandler"
@@ -62,6 +62,7 @@ export default function RootLayout({
           <OutdatedActionHandler />
           <CustomProvider>{children}</CustomProvider>
         </ConfirmProvider>
+        <Footer />
       </body>
     </html>
   )

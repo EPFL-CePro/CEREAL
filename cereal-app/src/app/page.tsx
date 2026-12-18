@@ -3,7 +3,6 @@ import Link from "next/link"
 import { type Metadata } from "next"
 
 import { auth } from "@/auth"
-import { Footer } from "@/components/layout/Footer"
 import CerealLogo from "@/components/ui/CerealLogo"
 
 export const metadata: Metadata = {
@@ -121,8 +120,6 @@ export default async function Home() {
             </div>
           </div>
         </section>
-
-        <Footer />
       </div>
     </main>
   )
