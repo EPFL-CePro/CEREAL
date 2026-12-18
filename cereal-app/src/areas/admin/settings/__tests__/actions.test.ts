@@ -1,16 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { type email_template } from "@/generated/prisma/client"
-import { requirePermission } from "@/lib/auth/require-permission"
-import { Permission } from "@/lib/auth/route-access"
-import { prisma } from "@/lib/prisma"
-
 import {
   getAllEmailTemplates,
   resetEmailTemplate,
   updateEmailTemplate,
-} from "../template-actions"
-import { EMAIL_TEMPLATES, type EmailTemplateKey } from "../templates"
+} from "@/areas/admin/settings/actions"
+import { type email_template } from "@/generated/prisma/client"
+import { requirePermission } from "@/lib/auth/require-permission"
+import { Permission } from "@/lib/auth/route-access"
+import { EMAIL_TEMPLATES, type EmailTemplateKey } from "@/lib/mail/templates"
+import { prisma } from "@/lib/prisma"
 
 vi.mock("@/lib/auth/require-permission", () => ({
   requirePermission: vi.fn(),

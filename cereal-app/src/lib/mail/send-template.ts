@@ -3,12 +3,13 @@ import "server-only"
 import { logger } from "@/lib/logger"
 import { prisma } from "@/lib/prisma"
 
-import { type TemplateContext, renderString, resolveTemplate } from "./render"
+import { type TemplateContext, renderString } from "./render"
 import { type MailAttachment, type MailResult, sendMail } from "./send"
 import { type SentEmailLinks } from "./sent-email"
 import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
+  resolveTemplate,
   type TemplateDefinition,
 } from "./templates"
 

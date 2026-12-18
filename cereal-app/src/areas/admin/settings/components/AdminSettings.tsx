@@ -8,6 +8,12 @@ import { ArrowUpTrayIcon, DocumentTextIcon } from "@heroicons/react/24/outline"
 import { toast } from "sonner"
 import * as XLSX from "xlsx"
 
+import {
+  type EmailTemplateSettings,
+  getAllEmailTemplates,
+  resetEmailTemplate,
+  updateEmailTemplate,
+} from "@/areas/admin/settings/actions"
 import BoFileIssues from "@/areas/admin/settings/components/BoFileIssues"
 import DeferredSessionManager from "@/areas/deferred-exams/sessions/components/DeferredSessionManager"
 import {
@@ -32,12 +38,6 @@ import {
 } from "@/areas/exams/shared/types"
 import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { startImpersonation } from "@/lib/auth/impersonation"
-import {
-  type EmailTemplateSettings,
-  getAllEmailTemplates,
-  resetEmailTemplate,
-  updateEmailTemplate,
-} from "@/lib/mail/template-actions"
 import { EMAIL_TEMPLATES, type TemplateContent } from "@/lib/mail/templates"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 
