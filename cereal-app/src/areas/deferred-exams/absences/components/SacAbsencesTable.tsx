@@ -97,7 +97,7 @@ export function SacAbsencesTable({
     try {
       // Refetch so that checkboxes/remarks edited in the table are taken into account
       const freshAbsences = await getAllAbsences()
-      if (!exportAbsences(freshAbsences, exportMode)) {
+      if (!(await exportAbsences(freshAbsences, exportMode))) {
         toast.info("Nothing to export.")
       }
     } finally {

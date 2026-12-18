@@ -19,6 +19,8 @@ import {
 import { type CrepExam } from "@/areas/crep/shared/types"
 import { getAllowedExamStatus } from "@/areas/crep/shared/utils/exam-status"
 import { fetchCourses } from "@/lib/epfl/oasis-api"
+import { toCsv } from "@/lib/files/csv"
+import { downloadFile } from "@/lib/files/download"
 
 interface AppUser extends User {
   isAdmin?: boolean
@@ -26,11 +28,6 @@ interface AppUser extends User {
 
 // Quotes the value if it contains a character that would break the CSV.
 // `;` is included because spreadsheets with a French locale also use it as a separator.
-function csvCell(value: unknown): string {
-  const text = String(value ?? "")
-  return /[",;\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
-}
-
 interface ExportModalProps {
   setModalOpen: Dispatch<SetStateAction<boolean>>
   user: AppUser
@@ -90,48 +87,48 @@ export function ExportModal({ setModalOpen, user }: ExportModalProps) {
     )
     if (uniqueExams.length === 0) return
     const allCoursesWithTeachers = await fetchCourses()
-    const checkedExamsCSV = `ID,Code,Nom,Enseignants,Contact,Date examen,Date désirée,Date enregistrement,Fichiers,Nombre de copies,Nombre de pages
-${uniqueExams
-  .map((exam: CrepExam) => {
-    const examFromOasis = allCoursesWithTeachers.find(
-      (e) => e.exam.code === exam.exam_code,
-    )
-    const contact = JSON.parse(exam.contact)
-    // One line per exam : the values of every file are listed in the same order, separated by " | "
-    return [
-      exam.id,
-      examFromOasis?.exam.code,
-      examFromOasis?.exam.title,
-      examFromOasis?.exam.teachers
-        .map((teacher) =>
-          [teacher.firstname, teacher.name].filter(Boolean).join(" "),
-        )
-        .filter(Boolean)
-        .join("; "),
-      contact.email,
-      exam.exam_date.toLocaleDateString("fr"),
-      exam.desired_date.toLocaleDateString("fr"),
-      exam.created_on.toLocaleDateString("fr"),
-      exam.files.map((file) => file.file_name ?? "-").join(" | "),
-      exam.files.map((file) => file.exam_students).join(" | "),
-      exam.files.map((file) => file.exam_pages).join(" | "),
+    const header = [
+      "ID",
+      "Code",
+      "Nom",
+      "Enseignants",
+      "Contact",
+      "Date examen",
+      "Date désirée",
+      "Date enregistrement",
+      "Fichiers",
+      "Nombre de copies",
+      "Nombre de pages",
     ]
-      .map(csvCell)
-      .join(",")
-  })
-  .join(`\n`)}
-`
-    const blob = new Blob([checkedExamsCSV])
-    const url = URL.createObjectURL(blob)
-    // TODO - Use downloadFile from @lib/files/download
-    // Create a link to download it
-    const pom = document.createElement("a")
-    pom.href = url
-    pom.setAttribute(
-      "download",
+    const rows = uniqueExams.map((exam: CrepExam) => {
+      const examFromOasis = allCoursesWithTeachers.find(
+        (e) => e.exam.code === exam.exam_code,
+      )
+      const contact = JSON.parse(exam.contact)
+      // One line per exam : the values of every file are listed in the same order, separated by " | "
+      return [
+        exam.id,
+        examFromOasis?.exam.code,
+        examFromOasis?.exam.title,
+        examFromOasis?.exam.teachers
+          .map((teacher) =>
+            [teacher.firstname, teacher.name].filter(Boolean).join(" "),
+          )
+          .filter(Boolean)
+          .join("; "),
+        contact.email,
+        exam.exam_date.toLocaleDateString("fr"),
+        exam.desired_date.toLocaleDateString("fr"),
+        exam.created_on.toLocaleDateString("fr"),
+        exam.files.map((file) => file.file_name ?? "-").join(" | "),
+        exam.files.map((file) => file.exam_students).join(" | "),
+        exam.files.map((file) => file.exam_pages).join(" | "),
+      ].map((value) => value ?? "")
+    })
+    downloadFile(
+      new Blob([toCsv([header, ...rows])], { type: "text/csv;charset=utf-8" }),
       `exported_exams_${new Date().toISOString().split("T")[0]}.csv`,
     )
-    pom.click()
   }
 
   async function handleBetweenDatesChange(dates: DateRange | null) {
