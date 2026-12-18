@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { GET } from "@/app/api/cereal/diff-exams/get-bo-user/route"
+import { GET } from "@/app/api/(deferred-exams)/cereal/diff-exams/get-bo-user/route"
 import { getBOFileRowsForSciper } from "@/areas/deferred-exams/shared/server/files"
 import { type BoFileForUser } from "@/areas/deferred-exams/shared/types/bo-file"
 import { auth } from "@/auth"

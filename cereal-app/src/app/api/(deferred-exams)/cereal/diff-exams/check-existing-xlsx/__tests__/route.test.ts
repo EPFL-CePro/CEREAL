@@ -3,7 +3,7 @@ import { type NextRequest } from "next/server"
 
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { GET } from "@/app/api/cereal/diff-exams/check-existing-xlsx/route"
+import { GET } from "@/app/api/(deferred-exams)/cereal/diff-exams/check-existing-xlsx/route"
 import {
   getBOFileReadIssues,
   getExistingXLSXFileMetadata,
