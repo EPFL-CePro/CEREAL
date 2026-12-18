@@ -4,11 +4,11 @@
 }
 .custom-option__option:hover {
   transition-delay: 60ms;
-  background: var(--color-red-100) !important;
+  background: var(--color-primary-100) !important;
 }
 .custom-option__option--is-focused {
   background: none !important;
 }
 .custom-option__option--is-selected {
-  background: var(--color-red-500) !important;
+  background: var(--color-primary-500) !important;
 }

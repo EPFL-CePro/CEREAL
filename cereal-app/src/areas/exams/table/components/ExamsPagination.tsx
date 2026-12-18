@@ -65,7 +65,7 @@ export default function ExamsPagination({ table }: { table: ExamTable }) {
             className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-lg font-semibold transition ${
               !table.getCanNextPage()
                 ? "cursor-not-allowed text-slate-300"
-                : "bg-red-500 text-white hover:bg-red-600 cursor-pointer"
+                : "bg-primary-500 text-white hover:bg-primary-600 cursor-pointer"
             }`}
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}

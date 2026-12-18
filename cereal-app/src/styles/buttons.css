@@ -1,4 +1,4 @@
-/* .btn, .btn-primary, .btn-secondary */
+/* .btn, .btn-primary, .btn-danger, .btn-secondary */
 @layer components {
   .btn {
     display: flex;
@@ -20,6 +20,12 @@
 
   .btn-primary {
     background-color: var(--color-primary) !important;
+    color: var(--color-white);
+  }
+
+  /* Deletions and other actions that can't be undone */
+  .btn-danger {
+    background-color: var(--color-danger-600) !important;
     color: var(--color-white);
   }
 

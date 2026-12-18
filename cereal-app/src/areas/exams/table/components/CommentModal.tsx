@@ -47,7 +47,7 @@ export default function CommentModal({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Write your comment..."
-          className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-red-400 focus:outline-none"
+          className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-primary-400 focus:outline-none"
         />
         <div className="flex justify-end gap-2">
           <button type="button" className="btn btn-secondary" onClick={onClose}>

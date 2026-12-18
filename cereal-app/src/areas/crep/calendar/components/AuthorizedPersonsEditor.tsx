@@ -84,8 +84,8 @@ export function AuthorizedPersonsEditor({
         borderColor: "#d1d5db",
         minHeight: "42px",
         ":focus-within": {
-          borderColor: "red",
-          boxShadow: "0 0 0 1px red",
+          borderColor: "var(--color-primary)",
+          boxShadow: "0 0 0 1px var(--color-primary)",
         },
       }),
       option: (styles, { isSelected }) => ({
@@ -101,8 +101,9 @@ export function AuthorizedPersonsEditor({
     borderRadius: 9,
     colors: {
       ...theme.colors,
-      primary25: "rgba(239, 68, 68, 0.1)",
-      primary: "rgba(239, 68, 68, 1)",
+      primary25:
+        "color-mix(in oklab, var(--color-primary-500) 10%, transparent)",
+      primary: "var(--color-primary-500)",
     },
   })
 

@@ -48,7 +48,7 @@ type DayForm = {
 }
 
 const inputClass =
-  "rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+  "rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
 
 // Rebuild the form state from an existing session
 const toDayForms = (session: DeferredSession): DayForm[] =>
@@ -266,7 +266,7 @@ export default function CreateDeferredSessionModal({
           <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
             <input
               checked={isActive}
-              className="h-4 w-4 accent-red-600"
+              className="h-4 w-4 accent-primary-600"
               onChange={(e) => setIsActive(e.target.checked)}
               type="checkbox"
             />
@@ -312,7 +312,7 @@ export default function CreateDeferredSessionModal({
                     value={day.date}
                   />
                   <button
-                    className="rounded-md px-3 py-2 text-sm font-medium text-red-600 hover:cursor-pointer hover:bg-red-50"
+                    className="rounded-md px-3 py-2 text-sm font-medium text-danger-600 hover:cursor-pointer hover:bg-danger-50"
                     onClick={() => removeDay(day.key)}
                     type="button"
                   >
@@ -331,7 +331,7 @@ export default function CreateDeferredSessionModal({
                         <label className="flex w-28 items-center gap-2 text-sm font-medium text-slate-700">
                           <input
                             checked={slot.enabled}
-                            className="h-4 w-4 accent-red-600"
+                            className="h-4 w-4 accent-primary-600"
                             onChange={(e) =>
                               updateSlot(day.key, name, {
                                 enabled: e.target.checked,
@@ -428,7 +428,7 @@ export default function CreateDeferredSessionModal({
                     </select>
                     <button
                       aria-label="Remove exam"
-                      className="rounded-md px-2 py-1 text-lg leading-none text-slate-400 hover:cursor-pointer hover:bg-slate-100 hover:text-red-600"
+                      className="rounded-md px-2 py-1 text-lg leading-none text-slate-400 hover:cursor-pointer hover:bg-slate-100 hover:text-danger-600"
                       onClick={() => removeExam(day.key, exam.key)}
                       type="button"
                     >
@@ -438,7 +438,7 @@ export default function CreateDeferredSessionModal({
                 ))}
 
                 <button
-                  className="justify-self-start text-sm font-medium text-red-600 hover:cursor-pointer hover:underline"
+                  className="justify-self-start text-sm font-medium text-primary-600 hover:cursor-pointer hover:underline"
                   onClick={() => addExam(day.key)}
                   type="button"
                 >
@@ -450,7 +450,7 @@ export default function CreateDeferredSessionModal({
         </div>
 
         {error && (
-          <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="mt-4 rounded-md bg-danger-50 px-3 py-2 text-sm text-danger-700">
             {error}
           </p>
         )}
@@ -464,7 +464,7 @@ export default function CreateDeferredSessionModal({
             Cancel
           </button>
           <button
-            className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-300"
+            className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-300"
             disabled={isSubmitting}
             type="submit"
           >

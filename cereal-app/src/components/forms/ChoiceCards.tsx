@@ -21,7 +21,8 @@ interface ChoiceCardsProps extends FieldProps {
 }
 
 function cardClasses(selected: boolean, status: FieldStatus): string {
-  if (selected) return "border-red-500 bg-red-50 ring-1 ring-red-500"
+  if (selected)
+    return "border-primary-500 bg-primary-50 ring-1 ring-primary-500"
   if (status !== "default") return statusClasses[status]
   return "border-slate-300 bg-white"
 }
@@ -46,7 +47,7 @@ export default function ChoiceCards({
             return (
               <label
                 key={option.value}
-                className={`flex items-center gap-3 rounded-md border p-3 transition has-focus-visible:ring-2 has-focus-visible:ring-red-500 ${cardClasses(selected, status)} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-slate-50"}`}
+                className={`flex items-center gap-3 rounded-md border p-3 transition has-focus-visible:ring-2 has-focus-visible:ring-primary-500 ${cardClasses(selected, status)} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-slate-50"}`}
               >
                 <input
                   type="radio"
@@ -60,14 +61,14 @@ export default function ChoiceCards({
                 />
                 <span
                   aria-hidden="true"
-                  className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 bg-white ${selected ? "border-red-500" : "border-slate-400"}`}
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 bg-white ${selected ? "border-primary-500" : "border-slate-400"}`}
                 >
                   {selected && (
-                    <span className="size-2.5 rounded-full bg-red-500" />
+                    <span className="size-2.5 rounded-full bg-primary-500" />
                   )}
                 </span>
                 {option.icon && (
-                  <span className="mt-0.5 shrink-0 text-red-500">
+                  <span className="mt-0.5 shrink-0 text-primary-500">
                     {option.icon}
                   </span>
                 )}

@@ -8,7 +8,7 @@ import { formatDateOnlyValue } from "@/lib/dates/date-time"
 
 export const NONE = "__none__"
 const FILTER_BASE =
-  "h-10 rounded-xl border border-slate-200 bg-white text-sm font-normal text-slate-700 shadow-sm outline-none transition focus-within:border-red-300 focus-within:ring-4 focus-within:ring-red-100"
+  "h-10 rounded-xl border border-slate-200 bg-white text-sm font-normal text-slate-700 shadow-sm outline-none transition focus-within:border-primary-300 focus-within:ring-4 focus-within:ring-primary-100"
 
 // Text and select follow the width of the column (set by its header and cells), so short columns stay narrow
 const FILTER_WIDTH = {
@@ -89,7 +89,7 @@ export function ColumnFilter({
       className={`${FILTER_BASE} ${FILTER_WIDTH.text} group flex items-center gap-2 px-2.5`}
     >
       <MagnifyingGlassIcon
-        className="size-4 shrink-0 text-slate-400 transition group-focus-within:text-red-500"
+        className="size-4 shrink-0 text-slate-400 transition group-focus-within:text-primary-500"
         strokeWidth={2}
         aria-hidden="true"
       />

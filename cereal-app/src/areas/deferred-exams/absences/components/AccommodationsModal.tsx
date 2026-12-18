@@ -59,7 +59,7 @@ function PercentField({
       <div className="flex flex-wrap items-center gap-2">
         <input
           aria-invalid={!isValid}
-          className={`h-9 w-28 rounded-md border px-2 ${isValid ? "border-slate-300" : "border-red-500"}`}
+          className={`h-9 w-28 rounded-md border px-2 ${isValid ? "border-slate-300" : "border-danger-500"}`}
           id={id}
           inputMode="decimal"
           onChange={(event) => onChange(event.currentTarget.value)}
@@ -83,7 +83,7 @@ function PercentField({
         </button>
       </div>
       {!isValid && (
-        <p className="text-xs text-red-700">
+        <p className="text-xs text-danger-700">
           A percent over 0 and at most 100, with 2 decimals at most.
         </p>
       )}
@@ -331,7 +331,7 @@ export default function AccommodationsModal({
             Cancel
           </button>
           <button
-            className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-300"
+            className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-300"
             disabled={!canSubmit || isSubmitting}
             type="submit"
           >

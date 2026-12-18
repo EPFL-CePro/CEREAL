@@ -135,6 +135,7 @@ export default function ExamsTable({
     async (examToDelete: Exam) => {
       const confirmed = await confirm(
         "Are you sure that you want to delete this exam ? This action is irreversible.",
+        { danger: true },
       )
       if (!confirmed) return
 

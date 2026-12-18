@@ -50,9 +50,9 @@ interface FieldBaseProps extends Omit<FieldProps, "label"> {
 // Border/focus classes for each status, shared by every control: only the border
 // changes color, the background stays white
 export const statusClasses: Record<FieldStatus, string> = {
-  default: "border-slate-300 bg-white focus:ring-red-500",
+  default: "border-slate-300 bg-white focus:ring-primary-500",
   warning: "border-orange-500 bg-white focus:ring-orange-500",
-  error: "border-red-500 bg-white focus:ring-red-500",
+  error: "border-danger-500 bg-white focus:ring-danger-500",
 }
 
 // Full classes for text-like inputs (number, date, text...)
@@ -63,7 +63,7 @@ export function inputClasses(status: FieldStatus): string {
 // The message is one line of colored text under the control, no box
 const messageStyles = {
   warning: { className: "text-orange-700", icon: ExclamationTriangleIcon },
-  error: { className: "text-red-600", icon: ExclamationCircleIcon },
+  error: { className: "text-danger-600", icon: ExclamationCircleIcon },
 }
 
 function getStatus(

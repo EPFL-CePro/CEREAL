@@ -94,7 +94,7 @@ export default function ExamDetailsModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full border border-red-400 px-3 py-1 text-sm text-gray-600 transition ease-in-out hover:cursor-pointer hover:bg-red-600 hover:text-white"
+              className="rounded-full border border-primary-400 px-3 py-1 text-sm text-gray-600 transition ease-in-out hover:cursor-pointer hover:bg-primary-600 hover:text-white"
             >
               Close
             </button>

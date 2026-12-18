@@ -109,7 +109,7 @@ export default function FilesAndPrintSettings({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <DocumentTextIcon
-                    className="size-6 shrink-0 text-red-500"
+                    className="size-6 shrink-0 text-primary-500"
                     aria-hidden="true"
                   />
                   <div className="min-w-0 text-sm">
@@ -124,7 +124,7 @@ export default function FilesAndPrintSettings({
                 <button
                   type="button"
                   aria-label={`Remove ${file?.name}`}
-                  className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50"
+                  className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm text-danger-600 hover:bg-danger-50"
                   onClick={() => onRemoveFile(index)}
                 >
                   <TrashIcon className="size-4" aria-hidden="true" />
@@ -154,7 +154,7 @@ export default function FilesAndPrintSettings({
 
       {/* No drop zone to attach it to when files are hidden */}
       {hideFiles && filesError && (
-        <span role="alert" className="text-red-600">
+        <span role="alert" className="text-danger-600">
           {filesError}
         </span>
       )}

@@ -22,7 +22,7 @@ export default function ClearDeferredExamsDataButton() {
   const [isClearing, startClearing] = useTransition()
 
   async function clear() {
-    if (!(await confirm(CONFIRM_MESSAGE))) return
+    if (!(await confirm(CONFIRM_MESSAGE, { danger: true }))) return
 
     startClearing(async () => {
       try {
@@ -46,7 +46,7 @@ export default function ClearDeferredExamsDataButton() {
 
   return (
     <button
-      className="btn border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+      className="btn border border-danger-300 bg-white text-danger-700 hover:bg-danger-50 disabled:cursor-not-allowed disabled:opacity-50"
       disabled={isClearing}
       onClick={() => void clear()}
       type="button"

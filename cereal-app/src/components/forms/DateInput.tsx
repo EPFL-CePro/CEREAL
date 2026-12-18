@@ -23,7 +23,7 @@ export default function DateInput({
           {...registration}
           disabled={isDisabled}
           {...aria}
-          className={`text-right accent-red-500 ${inputClasses(status)}`}
+          className={`text-right accent-primary-500 ${inputClasses(status)}`}
         />
       )}
     </FieldBase>

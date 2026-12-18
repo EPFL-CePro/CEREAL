@@ -207,7 +207,7 @@ export default function ExamRegistrationForm({ user }: RegisterProps) {
                     }
                   />
                   {selected && (
-                    <div className="grid grid-cols-1 gap-4 items-end ml-2 pl-3 border-l-2 border-red-200 sm:ml-8 sm:pl-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 items-end ml-2 pl-3 border-l-2 border-primary-200 sm:ml-8 sm:pl-4 sm:grid-cols-2">
                       <DateInput
                         label="Exam Date"
                         registration={register(`examTypes.${index}.date`)}
@@ -289,7 +289,7 @@ export default function ExamRegistrationForm({ user }: RegisterProps) {
           <label htmlFor="remark">Additional remarks</label>
           <textarea
             id="remark"
-            className="mb-2 rounded-md border border-slate-300 bg-white p-2 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="mb-2 rounded-md border border-slate-300 bg-white p-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
             {...register("remark")}
             placeholder="Additional remarks (optional)"
           />

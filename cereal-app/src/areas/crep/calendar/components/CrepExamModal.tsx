@@ -207,6 +207,7 @@ export function CrepExamModal({
       crepExamChanged &&
       !(await confirm(
         "You have unsaved changes, your changes will be lost and nothing will be saved. Do you want to close it anyway?",
+        { danger: true },
       ))
     ) {
       return
@@ -361,6 +362,7 @@ export function CrepExamModal({
     if (
       !(await confirm(
         `This will delete the exam from the database. ${shouldDeleteFolder ? "The exam folder will also be deleted." : ""} Are you sure you want to proceed ?`,
+        { danger: true },
       ))
     ) {
       return
@@ -380,6 +382,7 @@ export function CrepExamModal({
           if (
             !(await confirm(
               "The folder of this exam can not be found, do you want to delete the exam only from the database ?",
+              { danger: true },
             ))
           ) {
             return
@@ -503,7 +506,7 @@ export function CrepExamModal({
     <form
       ref={modalRef as React.RefObject<HTMLFormElement>}
       method="dialog"
-      className="modal-content relative flex max-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-background text-foreground shadow-2xl accent-red-500 print:block print:max-h-none print:max-w-none print:overflow-visible print:rounded-none print:shadow-none md:max-h-[calc(100dvh-4rem)] [&_input]:rounded-lg"
+      className="modal-content relative flex max-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-background text-foreground shadow-2xl accent-primary-500 print:block print:max-h-none print:max-w-none print:overflow-visible print:rounded-none print:shadow-none md:max-h-[calc(100dvh-4rem)] [&_input]:rounded-lg"
     >
       <div className="shrink-0 border-b border-black/5 px-5 py-4 print:px-8 print:pt-24 md:px-8 md:py-6">
         <h3 className={`exam-title pr-12 text-lg font-bold ${examColor}`}>
@@ -989,7 +992,7 @@ export function CrepExamModal({
             <>
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-danger"
                 onClick={() => handleDeleteExam(crepExamId, selectStatus)}
               >
                 Delete

@@ -37,7 +37,7 @@ function zoneClasses(
 ): string {
   if (disabled)
     return "cursor-not-allowed opacity-50 border-slate-300 bg-slate-50"
-  if (isDragging) return "cursor-pointer border-red-500 bg-red-50"
+  if (isDragging) return "cursor-pointer border-primary-500 bg-primary-50"
   if (status !== "default") return `cursor-pointer ${statusClasses[status]}`
   return "cursor-pointer border-slate-300 bg-white hover:bg-slate-50"
 }
@@ -74,7 +74,7 @@ export default function FileDropzone({
       {({ id, status, aria }) => (
         <label
           htmlFor={id}
-          className={`flex flex-col items-center gap-1 rounded-md border-2 border-dashed px-4 py-6 text-center transition has-focus-visible:ring-2 has-focus-visible:ring-red-500 ${zoneClasses(disabled, isDragging, status)}`}
+          className={`flex flex-col items-center gap-1 rounded-md border-2 border-dashed px-4 py-6 text-center transition has-focus-visible:ring-2 has-focus-visible:ring-primary-500 ${zoneClasses(disabled, isDragging, status)}`}
           onDragOver={(e) => {
             e.preventDefault()
             if (!disabled) setIsDragging(true)
@@ -87,7 +87,7 @@ export default function FileDropzone({
             aria-hidden="true"
           />
           <span>
-            <span className="font-medium text-red-600">
+            <span className="font-medium text-primary-600">
               Select file{multiple ? "s" : ""}
             </span>{" "}
             or drag and drop {multiple ? "them" : "it"} here

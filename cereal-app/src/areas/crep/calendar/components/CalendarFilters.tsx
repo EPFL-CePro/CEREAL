@@ -32,7 +32,10 @@ const colourStyles: StylesConfig<StatusOption, true> = {
   control: (styles) => ({
     ...styles,
     backgroundColor: "white",
-    ":focus-within": { borderColor: "red", boxShadow: "0 0 0 1px red" },
+    ":focus-within": {
+      borderColor: "var(--color-primary)",
+      boxShadow: "0 0 0 1px var(--color-primary)",
+    },
   }),
   option: (styles, { data, isDisabled, isFocused, isSelected }) => {
     const color = chroma(data.hexColor)

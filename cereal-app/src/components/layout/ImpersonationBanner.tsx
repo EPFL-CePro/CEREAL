@@ -14,11 +14,11 @@ export async function ImpersonationBanner() {
   if (!role) return null
 
   return (
-    <div className="flex items-center justify-center gap-4 bg-red-600 px-4 py-2 text-sm font-medium text-white">
+    <div className="flex items-center justify-center gap-4 bg-primary-600 px-4 py-2 text-sm font-medium text-white">
       <span>Impersonate : {roleLabels[role]}</span>
       <form action={stopImpersonation}>
         <button
-          className="rounded-md bg-white px-3 py-1 text-red-600 hover:cursor-pointer hover:bg-red-50"
+          className="rounded-md bg-white px-3 py-1 text-primary-600 hover:cursor-pointer hover:bg-primary-50"
           type="submit"
         >
           Stop

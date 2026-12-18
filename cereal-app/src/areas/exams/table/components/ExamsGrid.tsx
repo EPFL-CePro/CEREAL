@@ -47,7 +47,7 @@ export default function ExamsGrid({ table }: { table: ExamTable }) {
                                 aria-hidden="true"
                                 className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full border px-1 text-[0.65rem] ${
                                   isSorted
-                                    ? "border-red-200 bg-red-50 text-red-600"
+                                    ? "border-primary-200 bg-primary-50 text-primary-600"
                                     : "border-slate-200 bg-white text-slate-400"
                                 }`}
                               >
@@ -105,7 +105,7 @@ export default function ExamsGrid({ table }: { table: ExamTable }) {
               rows.map((row, index) => (
                 <tr
                   key={row.id}
-                  className="group transition hover:bg-red-50/50"
+                  className="group transition hover:bg-primary-50/50"
                 >
                   {row.getVisibleCells().map((cell) => (
                     <td
