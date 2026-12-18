@@ -6,29 +6,15 @@ import { ArrowDownTrayIcon } from "@heroicons/react/24/outline"
 import { createPortal } from "react-dom"
 import { toast } from "sonner"
 
-import {
-  type DayExportFile,
-  exportDeferredSessionDay,
-} from "@/areas/deferred-exams/tracking/day-export-actions"
+import { exportDeferredSessionDay } from "@/areas/deferred-exams/tracking/day-export-actions"
 import { type DayExportSlots } from "@/areas/deferred-exams/tracking/utils/day-export"
+import { downloadFile } from "@/lib/files/download"
 
 const SLOT_OPTIONS: { value: DayExportSlots; label: string }[] = [
   { value: "morning", label: "Morning" },
   { value: "afternoon", label: "Afternoon" },
   { value: "both", label: "Both" },
 ]
-
-// TODO - Use downloadFile from @lib/files/download
-// The content already starts with a UTF-8 BOM (Excel)
-function download({ filename, content }: DayExportFile) {
-  const blob = new Blob([content], { type: "text/csv;charset=utf-8" })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
-}
 
 /* Exports the accepted students of a day (morning, afternoon or both) as a CSV
 file. Always available, whatever the state of the registrations. */
@@ -61,7 +47,11 @@ export function DayExportButton({
         toast.info("No accepted student for this day and slot.")
         return
       }
-      download(result.file)
+      // The content already starts with a UTF-8 BOM (Excel)
+      downloadFile(
+        new Blob([result.file.content], { type: "text/csv;charset=utf-8" }),
+        result.file.filename,
+      )
       // Long enough to read the students listed
       for (const warning of result.warnings) {
         toast.warning(warning, { duration: 10_000 })

@@ -1,10 +1,10 @@
-import * as XLSX from "xlsx"
-
 import { type Absence } from "@/areas/deferred-exams/absences/types/absence"
 import { type DiffExam } from "@/areas/deferred-exams/absences/types/deferred-exam"
 import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
 import { SAC_STATUS_LABELS } from "@/areas/deferred-exams/shared/utils/sac-status"
 import { formatDateInputValue } from "@/lib/dates/date-time"
+import { downloadFile } from "@/lib/files/download"
+import { toXlsx } from "@/lib/files/xlsx"
 
 export type ExportMode = "all" | "accepted" | "by-student" | "by-exam"
 
@@ -80,22 +80,24 @@ function acceptedRegistrations(absences: Absence[]) {
   )
 }
 
-// TODO - Use toXlsx from @/lib/files/xlsx
-function writeRows(rows: Row[], sheetName: string, fileName: string) {
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(
-    workbook,
-    XLSX.utils.json_to_sheet(rows),
-    sheetName.slice(0, 31),
+// The keys of the first row are the headers: every row has the same columns
+async function writeRows(rows: Row[], sheetName: string, fileName: string) {
+  const headers = Object.keys(rows[0])
+  const blob = await toXlsx(
+    [headers, ...rows.map((row) => headers.map((header) => row[header]))],
+    sheetName,
   )
-  XLSX.writeFile(workbook, fileName)
+  downloadFile(blob, fileName)
 }
 
 /*
  Exports absences as XLSX file(s) according to the chosen mode.
  Returns false when there is nothing to export.
 */
-export function exportAbsences(absences: Absence[], mode: ExportMode): boolean {
+export async function exportAbsences(
+  absences: Absence[],
+  mode: ExportMode,
+): Promise<boolean> {
   const today = formatDateInputValue(new Date())
 
   switch (mode) {
@@ -107,7 +109,7 @@ export function exportAbsences(absences: Absence[], mode: ExportMode): boolean {
           : absences.filter((absence) => absence.sac_status === "accepted")
       const rows = absencesToRows(selected)
       if (rows.length === 0) return false
-      writeRows(rows, "Absences", `absences_${mode}_${today}.xlsx`)
+      await writeRows(rows, "Absences", `absences_${mode}_${today}.xlsx`)
       return true
     }
     case "by-student": {
@@ -127,7 +129,7 @@ export function exportAbsences(absences: Absence[], mode: ExportMode): boolean {
         "Exam date": dateToString(exam.exam_date),
         "SAC remark": exam.sac_remark ?? "",
       }))
-      writeRows(rows, "By student", `absences_by-student_${today}.xlsx`)
+      await writeRows(rows, "By student", `absences_by-student_${today}.xlsx`)
       return true
     }
     case "by-exam": {
@@ -142,7 +144,7 @@ export function exportAbsences(absences: Absence[], mode: ExportMode): boolean {
       }
       if (groups.size === 0) return false
       for (const [key, { exam, rows }] of groups) {
-        writeRows(
+        await writeRows(
           rows,
           sanitizeFileName(exam.exam_code),
           `${sanitizeFileName(key)}.xlsx`,
