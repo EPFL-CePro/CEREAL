@@ -6,7 +6,6 @@ import {
 } from "@/areas/crep/shared/actions"
 import { type CrepExam } from "@/areas/crep/shared/types"
 import { auth } from "@/auth"
-import { Footer } from "@/components/layout/Footer"
 
 export const metadata = {
   title: "CREP - My exams",
@@ -39,9 +38,7 @@ export default async function ProfilePage() {
         />
       </div>
 
-      <div className="mb-12">
-        <Footer />
-      </div>
+      <div className="mb-12"></div>
     </div>
   )
 }
