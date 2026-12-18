@@ -80,6 +80,7 @@ function acceptedRegistrations(absences: Absence[]) {
   )
 }
 
+// TODO - Use toXlsx from @/lib/files/xlsx
 function writeRows(rows: Row[], sheetName: string, fileName: string) {
   const workbook = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(
