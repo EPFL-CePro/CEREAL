@@ -6,6 +6,7 @@ import {
 } from "@/areas/exams/table/components/exam-labels"
 import { parseContact } from "@/areas/exams/table/utils/contact"
 import { type Teacher } from "@/lib/epfl/types"
+import { downloadFile } from "@/lib/files/download"
 
 type ExamReferenceData = {
   lookups: ExamLookups
@@ -78,15 +79,6 @@ function csvCell(value: unknown) {
       ? "None"
       : String(value)
   return `"${text.replaceAll('"', '""')}"`
-}
-
-function downloadFile(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = url
-  link.download = fileName
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export function exportExamsToCSV(exams: Exam[], data: ExamReferenceData) {
