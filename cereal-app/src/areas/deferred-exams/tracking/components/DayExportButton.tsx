@@ -18,6 +18,7 @@ const SLOT_OPTIONS: { value: DayExportSlots; label: string }[] = [
   { value: "both", label: "Both" },
 ]
 
+// TODO - Use downloadFile from @lib/files/download
 // The content already starts with a UTF-8 BOM (Excel)
 function download({ filename, content }: DayExportFile) {
   const blob = new Blob([content], { type: "text/csv;charset=utf-8" })
