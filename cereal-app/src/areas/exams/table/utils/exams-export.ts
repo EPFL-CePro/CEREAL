@@ -31,18 +31,24 @@ const EXPORT_COLUMNS: ExportColumn[] = [
     // An empty list (course found without teachers) gives "" and so "None"
     value: (exam, { teachersByCourse }) =>
       teachersByCourse[exam.code]
-        ? teacherNamesOf(teachersByCourse, exam.code).join(" | ")
+        ? teacherNamesOf(teachersByCourse, exam.code).join(";")
         : "No teacher",
   },
   {
     header: "Emails enseignants",
     value: (exam, { teachersByCourse }) =>
       (teachersByCourse[exam.code] ?? [])
-        .map((t) => t.email)
-        .filter(Boolean)
+        .map((t) => t.email || "Not set")
         .join(";"),
   },
-  { header: "Contact", value: (exam) => parseContact(exam.contact)?.email },
+  {
+    header: "Contact",
+    // "Not set": no contact, which the export writes "None"
+    value: (exam) => {
+      const contact = parseContact(exam.contact)?.email
+      return contact === "Not set" ? null : contact
+    },
+  },
   {
     header: "Date examen",
     value: (exam) => (exam.exam_date ? new Date(exam.exam_date) : null),
