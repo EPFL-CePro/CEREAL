@@ -7,6 +7,7 @@ import {
 import { parseContact } from "@/areas/exams/table/utils/contact"
 import { type Teacher } from "@/lib/epfl/types"
 import { toCsv } from "@/lib/files/csv"
+import { toXlsx } from "@/lib/files/xlsx"
 
 type ExamReferenceData = {
   lookups: ExamLookups
@@ -98,11 +99,21 @@ export function examsExportRows(
   ]
 }
 
-export function examsToCsv(exams: Exam[], data: ExamReferenceData): Blob {
+export async function examsToCsv(
+  exams: Exam[],
+  data: ExamReferenceData,
+): Promise<Blob> {
   const rows = examsExportRows(exams, data).map((row) =>
     row.map((cell) =>
       cell instanceof Date ? cell.toLocaleDateString("fr-FR") : cell,
     ),
   )
   return new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" })
+}
+
+export function examsToXlsx(
+  exams: Exam[],
+  data: ExamReferenceData,
+): Promise<Blob> {
+  return toXlsx(examsExportRows(exams, data), "Examens")
 }

@@ -33,9 +33,10 @@ import ExamDetailsModal from "@/areas/exams/table/components/ExamDetailsModal"
 import ExamsGrid from "@/areas/exams/table/components/ExamsGrid"
 import ExamsPagination from "@/areas/exams/table/components/ExamsPagination"
 import ExamsToolbar from "@/areas/exams/table/components/ExamsToolbar"
+import { type ExportFormat } from "@/areas/exams/table/components/ExportMenu"
 import { type ExamChanges } from "@/areas/exams/table/schemas"
 import { getContactSearchText } from "@/areas/exams/table/utils/contact"
-import { examsToCsv } from "@/areas/exams/table/utils/exams-export"
+import { examsToCsv, examsToXlsx } from "@/areas/exams/table/utils/exams-export"
 import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import { type GroupUser, type Teacher } from "@/lib/epfl/types"
@@ -283,6 +284,22 @@ export default function ExamsTable({
     }
   }, [columnVisibility, isColumnVisibilityLoaded, table])
 
+  // The rows of every page, with the table filters and sorting
+  async function handleExport(format: ExportFormat) {
+    const rows = table.getPrePaginatedRowModel().rows.map((row) => row.original)
+    const data = { lookups, teachersByCourse }
+    try {
+      const toFile = format === "csv" ? examsToCsv : examsToXlsx
+      const blob = await toFile(rows, data)
+      downloadFile(
+        blob,
+        `exported_exams_${new Date().toISOString().split("T")[0]}.${format}`,
+      )
+    } catch {
+      toast.error("Export failed, please try again")
+    }
+  }
+
   return (
     <div className="px-4 py-8 md:px-8 md:py-10 lg:px-14">
       <div className="mx-auto">
@@ -290,15 +307,7 @@ export default function ExamsTable({
           table={table}
           academicYear={academicYear}
           academicYears={academicYears}
-          onExport={() =>
-            downloadFile(
-              examsToCsv(
-                table.getPrePaginatedRowModel().rows.map((row) => row.original),
-                { lookups, teachersByCourse },
-              ),
-              `exported_exams_${new Date().toISOString().split("T")[0]}.csv`,
-            )
-          }
+          onExport={handleExport}
         />
 
         <ExamsGrid table={table} />
