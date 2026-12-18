@@ -58,7 +58,7 @@ export const adminNavGroups: NavGroup[] = [
     ],
   },
   {
-    label: "Settings",
-    links: [{ label: "Settings", url: "/admin", icon: "cog" }],
+    label: "Admin",
+    links: [{ label: "Admin", url: "/admin", icon: "cog" }],
   },
 ]
