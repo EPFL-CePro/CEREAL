@@ -6,20 +6,23 @@ import {
 } from "@/areas/exams/table/components/exam-labels"
 import { parseContact } from "@/areas/exams/table/utils/contact"
 import { type Teacher } from "@/lib/epfl/types"
-import { downloadFile } from "@/lib/files/download"
+import { toCsv } from "@/lib/files/csv"
 
 type ExamReferenceData = {
   lookups: ExamLookups
   teachersByCourse: Record<string, Teacher[]>
 }
 
-type CsvColumn = {
+type ExportColumn = {
   header: string
-  value: (exam: Exam, data: ExamReferenceData) => unknown
+  value: (
+    exam: Exam,
+    data: ExamReferenceData,
+  ) => string | number | Date | null | undefined
 }
 
 // Each header next to its value, so that the two lists can't get out of order
-const CSV_COLUMNS: CsvColumn[] = [
+const EXPORT_COLUMNS: ExportColumn[] = [
   { header: "ID", value: (exam) => exam.id },
   { header: "Code", value: (exam) => exam.code },
   { header: "Nom", value: (exam) => exam.name },
@@ -42,10 +45,7 @@ const CSV_COLUMNS: CsvColumn[] = [
   { header: "Contact", value: (exam) => parseContact(exam.contact)?.email },
   {
     header: "Date examen",
-    value: (exam) =>
-      exam.exam_date
-        ? new Date(exam.exam_date).toLocaleDateString("fr-FR")
-        : null,
+    value: (exam) => (exam.exam_date ? new Date(exam.exam_date) : null),
   },
   {
     header: "Type",
@@ -72,27 +72,31 @@ const CSV_COLUMNS: CsvColumn[] = [
   { header: "Responsable", value: (exam) => exam.responsible_id },
 ]
 
-// Quoted, so that the commas, quotes and line breaks of a cell (mainly the remark) don't break the CSV
-function csvCell(value: unknown) {
-  const text =
-    value === null || value === undefined || value === ""
-      ? "None"
-      : String(value)
-  return `"${text.replaceAll('"', '""')}"`
-}
+type ExportCell = string | number | Date
 
-export function exportExamsToCSV(exams: Exam[], data: ExamReferenceData) {
-  const csv = [
-    CSV_COLUMNS.map((column) => column.header),
+// Header and rows of the exams, an empty value gives "None"
+export function examsExportRows(
+  exams: Exam[],
+  data: ExamReferenceData,
+): ExportCell[][] {
+  return [
+    EXPORT_COLUMNS.map((column) => column.header),
     ...exams.map((exam) =>
-      CSV_COLUMNS.map((column) => column.value(exam, data)),
+      EXPORT_COLUMNS.map((column) => {
+        const value = column.value(exam, data)
+        return value === null || value === undefined || value === ""
+          ? "None"
+          : value
+      }),
     ),
   ]
-    .map((row) => row.map(csvCell).join(","))
-    .join("\r\n")
+}
 
-  downloadFile(
-    new Blob([csv], { type: "text/csv;charset=utf-8" }),
-    `exported_exams_${new Date().toISOString().split("T")[0]}.csv`,
+export function examsToCsv(exams: Exam[], data: ExamReferenceData): Blob {
+  const rows = examsExportRows(exams, data).map((row) =>
+    row.map((cell) =>
+      cell instanceof Date ? cell.toLocaleDateString("fr-FR") : cell,
+    ),
   )
+  return new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" })
 }
