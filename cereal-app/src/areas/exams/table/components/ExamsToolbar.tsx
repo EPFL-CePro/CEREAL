@@ -9,6 +9,9 @@ import {
 } from "@heroicons/react/24/outline"
 
 import { type ExamTable } from "@/areas/exams/table/components/exam-table-features"
+import ExportMenu, {
+  type ExportFormat,
+} from "@/areas/exams/table/components/ExportMenu"
 
 // Names shown in the column visibility menu
 const COLUMN_LABELS: Record<string, string> = {
@@ -33,7 +36,7 @@ type ExamsToolbarProps = {
   table: ExamTable
   academicYear: string
   academicYears: string[]
-  onExport: () => void
+  onExport: (format: ExportFormat) => void
 }
 
 // Search, academic year, clear filters, columns and export
@@ -47,6 +50,7 @@ export default function ExamsToolbar({
   const { globalFilter, columnFilters } = table.state
   const activeFiltersCount =
     columnFilters.length + (String(globalFilter ?? "").trim() ? 1 : 0)
+  const exportCount = table.getPrePaginatedRowModel().rows.length
 
   return (
     <div className="relative z-40 mb-6 rounded-4xl backdrop-blur">
@@ -107,7 +111,7 @@ export default function ExamsToolbar({
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-4">
           <button
             type="button"
-            className="btn btn-secondary text-nowrap disabled:cursor-default disabled:opacity-50"
+            className="btn btn-secondary h-10 text-nowrap disabled:cursor-default disabled:opacity-50"
             disabled={activeFiltersCount === 0}
             onClick={() => {
               table.resetColumnFilters(true)
@@ -124,7 +128,7 @@ export default function ExamsToolbar({
           </button>
           <details className="group relative">
             <summary
-              className="btn btn-secondary cursor-pointer list-none text-nowrap [&::-webkit-details-marker]:hidden"
+              className="btn btn-secondary h-10 cursor-pointer list-none text-nowrap [&::-webkit-details-marker]:hidden"
               title="Show or hide columns"
               aria-label="Show or hide columns"
             >
@@ -162,9 +166,10 @@ export default function ExamsToolbar({
                 ))}
             </div>
           </details>
-          <button className="btn btn-primary text-nowrap" onClick={onExport}>
-            Export (with table filters)
-          </button>
+          <ExportMenu
+            description={`${exportCount} ${exportCount === 1 ? "exam" : "exams"}, every page, with the table filters`}
+            onExport={onExport}
+          />
         </div>
       </div>
     </div>
