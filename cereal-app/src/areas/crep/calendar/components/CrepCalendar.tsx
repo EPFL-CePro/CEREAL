@@ -509,7 +509,7 @@ export default function Calendar({ user }: CalendarProps) {
             timeGridDay: { text: "Day" },
             listWeek: { text: "List" },
           }}
-          // v7 renders no .fc-* classes: these crep-* classes are styled in globals.css
+          // v7 renders no .fc-* classes: these crep-* classes are styled fullcalendar.css
           headerToolbarClass="crep-toolbar"
           toolbarSectionClass="crep-toolbar-section"
           buttonGroupClass="crep-button-group"
