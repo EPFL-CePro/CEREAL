@@ -24,11 +24,6 @@ export const adminNavGroups: NavGroup[] = [
         url: "/teachers-exam-subscribe",
         icon: "academicCap",
       },
-      {
-        label: "Digital archiving",
-        url: "/digital-archiving",
-        icon: "archiveBox",
-      },
       { label: "Statistics", url: "/exams/stats", icon: "chartBar" },
     ],
   },
@@ -49,6 +44,16 @@ export const adminNavGroups: NavGroup[] = [
         label: "Student registration",
         url: "/diff-exam-subscribe",
         icon: "clock",
+      },
+    ],
+  },
+  {
+    label: "Archiving",
+    links: [
+      {
+        label: "Digital archiving",
+        url: "/digital-archiving",
+        icon: "archiveBox",
       },
     ],
   },
