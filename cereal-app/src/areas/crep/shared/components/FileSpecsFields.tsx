@@ -123,7 +123,7 @@ export function FileSpecsFields({
   ].filter(Boolean)
 
   return (
-    <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 accent-red-500 p-4 bg-gray-50 rounded-xl border border-gray-200">
+    <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 accent-primary-500 p-4 bg-gray-50 rounded-xl border border-gray-200">
       <h3 className="col-span-full font-semibold">Print settings</h3>
 
       <NumberInput

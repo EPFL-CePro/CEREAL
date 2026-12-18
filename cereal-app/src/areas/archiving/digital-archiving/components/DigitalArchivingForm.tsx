@@ -189,7 +189,7 @@ export default function DigitalArchivingForm() {
             </label>
             <select
               id={academicYearId}
-              className="w-40 rounded-md border border-slate-300 bg-white p-2 focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-40 rounded-md border border-slate-300 bg-white p-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
               {...register("academicYear")}
             >
               {academicYears.map((academicYear) => (
@@ -242,7 +242,7 @@ export default function DigitalArchivingForm() {
                   <div className="flex items-center justify-between gap-3 rounded-md border border-slate-300 bg-white p-3 shadow-sm">
                     <div className="flex min-w-0 items-center gap-3">
                       <DocumentTextIcon
-                        className="size-6 shrink-0 text-red-500"
+                        className="size-6 shrink-0 text-primary-500"
                         aria-hidden="true"
                       />
                       <div className="min-w-0 text-sm">
@@ -257,7 +257,7 @@ export default function DigitalArchivingForm() {
                     <button
                       type="button"
                       aria-label={`Remove ${field.value.name}`}
-                      className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm text-danger-600 hover:bg-danger-50 disabled:opacity-50"
                       disabled={isUploading}
                       onClick={() => field.onChange(null)}
                     >

@@ -12,7 +12,7 @@ interface CheckboxProps extends FieldProps {
 
 function cardClasses(checked: boolean, status: FieldStatus): string {
   if (status !== "default") return statusClasses[status]
-  if (checked) return "border-red-500 bg-red-50"
+  if (checked) return "border-primary-500 bg-primary-50"
   return "border-slate-300 bg-white hover:bg-slate-50"
 }
 
@@ -26,12 +26,12 @@ export default function Checkbox({
     <FieldBase labelPlacement="control" {...fieldProps}>
       {({ id, status, disabled, aria, label, help }) => (
         <div
-          className={`relative flex items-start gap-3 rounded-md border px-3 py-2 transition has-focus-visible:ring-2 has-focus-visible:ring-red-500 ${cardClasses(checked, status)} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+          className={`relative flex items-start gap-3 rounded-md border px-3 py-2 transition has-focus-visible:ring-2 has-focus-visible:ring-primary-500 ${cardClasses(checked, status)} ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
         >
           <input
             id={id}
             type="checkbox"
-            className="mt-0.5 size-5 shrink-0 cursor-[inherit] accent-red-500"
+            className="mt-0.5 size-5 shrink-0 cursor-[inherit] accent-primary-500"
             checked={checked}
             disabled={disabled}
             {...aria}

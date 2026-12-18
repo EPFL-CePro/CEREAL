@@ -61,7 +61,11 @@ export default function ExamCommentsModal({
   }
 
   async function handleDelete(comment: Comment) {
-    if (!(await confirm("Are you sure you want to delete this comment ?"))) {
+    if (
+      !(await confirm("Are you sure you want to delete this comment ?", {
+        danger: true,
+      }))
+    ) {
       return
     }
     await deleteComment(comment)
@@ -100,7 +104,7 @@ export default function ExamCommentsModal({
             <button
               type="button"
               onClick={onClose}
-              className="shrink-0 rounded-full border border-red-400 px-3 py-1 text-sm text-gray-600 transition ease-in-out hover:cursor-pointer hover:bg-red-600 hover:text-white"
+              className="shrink-0 rounded-full border border-primary-400 px-3 py-1 text-sm text-gray-600 transition ease-in-out hover:cursor-pointer hover:bg-primary-600 hover:text-white"
             >
               Close
             </button>
@@ -139,7 +143,7 @@ export default function ExamCommentsModal({
                           title="Delete comment"
                           aria-label="Delete comment"
                           onClick={() => handleDelete(comment)}
-                          className={`${ICON_BUTTON_CLASS} hover:bg-red-50 hover:text-red-700`}
+                          className={`${ICON_BUTTON_CLASS} hover:bg-danger-50 hover:text-danger-700`}
                         >
                           <TrashIcon className="size-4" aria-hidden="true" />
                         </button>

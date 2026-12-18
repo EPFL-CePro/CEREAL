@@ -63,11 +63,11 @@ export interface SelectProps<T extends FieldValues> extends Omit<
   academicYear?: string
 }
 
-// react-select is styled in JS, so the status border colors are set here (Tailwind orange-500 / red-500)
+// react-select is styled in JS, so the status border colors are set here (Tailwind orange-500 / danger-500)
 const statusBorderColors: Record<FieldStatus, string | undefined> = {
   default: undefined,
   warning: "#f97316",
-  error: "#ef4444",
+  error: "var(--color-danger-500)",
 }
 
 async function fetchOasisCourses(
@@ -155,8 +155,9 @@ function SelectField<T extends FieldValues>({
       borderRadius: 9,
       colors: {
         ...themeArg.colors,
-        primary25: "rgba(239, 68, 68, 0.1)",
-        primary: "rgba(239, 68, 68, 1)",
+        primary25:
+          "color-mix(in oklab, var(--color-primary-500) 10%, transparent)",
+        primary: "var(--color-primary-500)",
       },
       fontWeight: "bolder" as unknown as Theme["spacing"],
       fontSize: "24px" as unknown as Theme["spacing"],
@@ -172,8 +173,8 @@ function SelectField<T extends FieldValues>({
         backgroundColor: "white",
         borderColor: statusBorderColors[status] ?? styles.borderColor,
         ":focus-within": {
-          borderColor: "red",
-          boxShadow: "0 0 0 1px red",
+          borderColor: "var(--color-primary)",
+          boxShadow: "0 0 0 1px var(--color-primary)",
         },
         padding: "4px",
       }),

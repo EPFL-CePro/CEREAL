@@ -140,6 +140,7 @@ export default function AdminSettings() {
     if (
       await confirm(
         "This will remove your changes to this template: the default text of the app will be used again. Are you sure you want to continue ?",
+        { danger: true },
       )
     ) {
       await resetEmailTemplate(template.key)
@@ -151,6 +152,7 @@ export default function AdminSettings() {
     if (
       await confirm(
         "This will delete this service from the database. Are you sure you want to continue ?",
+        { danger: true },
       )
     ) {
       await deleteService(service)
@@ -167,6 +169,7 @@ export default function AdminSettings() {
     if (
       await confirm(
         "This will delete this service level from the database. Are you sure you want to continue ?",
+        { danger: true },
       )
     ) {
       await deleteServiceLevel(serviceLevel)
@@ -183,6 +186,7 @@ export default function AdminSettings() {
     if (
       await confirm(
         "This will delete this exam status from the database. Are you sure you want to continue ?",
+        { danger: true },
       )
     ) {
       await deleteExamStatus(examStatus)
@@ -501,7 +505,7 @@ export default function AdminSettings() {
                 <strong>{service.code}</strong> - {service.description}
               </span>
               <button
-                className="bg-red-500 p-2 rounded-xl text-white ml-0 hover:cursor-pointer hover:bg-red-600 transition ease-in-out text-xs"
+                className="bg-danger-500 p-2 rounded-xl text-white ml-0 hover:cursor-pointer hover:bg-danger-600 transition ease-in-out text-xs"
                 onClick={() => handleDeleteService(service)}
               >
                 X
@@ -555,7 +559,7 @@ export default function AdminSettings() {
               <label className="grid gap-1 text-sm font-medium text-slate-700">
                 Code
                 <input
-                  className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                  className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
                   onChange={(event) => setNewCode(event.target.value)}
                   value={newCode}
                 />
@@ -564,7 +568,7 @@ export default function AdminSettings() {
               <label className="grid gap-1 text-sm font-medium text-slate-700">
                 {addModalConfig[addModalType].nameLabel}
                 <textarea
-                  className="min-h-24 rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                  className="min-h-24 rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
                   onChange={(event) => setNewName(event.target.value)}
                   value={newName}
                 />
@@ -581,7 +585,7 @@ export default function AdminSettings() {
                       value={isHexColor(newColor) ? newColor : "#000000"}
                     />
                     <input
-                      className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                      className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
                       onChange={(event) => setNewColor(event.target.value)}
                       value={newColor}
                     />
@@ -591,7 +595,7 @@ export default function AdminSettings() {
             </div>
 
             {addError && (
-              <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+              <p className="mt-4 rounded-md bg-danger-50 px-3 py-2 text-sm text-danger-700">
                 {addError}
               </p>
             )}
@@ -605,7 +609,7 @@ export default function AdminSettings() {
                 Cancel
               </button>
               <button
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-300"
+                className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-300"
                 disabled={isAdding}
                 type="submit"
               >
@@ -629,7 +633,7 @@ export default function AdminSettings() {
                 <strong>{serviceLevel.code}</strong> - {serviceLevel.name}
               </span>
               <button
-                className="bg-red-500 p-2 rounded-xl text-white ml-0 hover:cursor-pointer hover:bg-red-600 transition ease-in-out text-xs"
+                className="bg-danger-500 p-2 rounded-xl text-white ml-0 hover:cursor-pointer hover:bg-danger-600 transition ease-in-out text-xs"
                 onClick={() => handleDeleteServiceLevel(serviceLevel)}
               >
                 X
@@ -663,7 +667,7 @@ export default function AdminSettings() {
                 </span>
               </div>
               <button
-                className="bg-red-500 p-2 rounded-xl text-white ml-0 hover:cursor-pointer hover:bg-red-600 transition ease-in-out text-xs"
+                className="bg-danger-500 p-2 rounded-xl text-white ml-0 hover:cursor-pointer hover:bg-danger-600 transition ease-in-out text-xs"
                 onClick={() => handleDeleteExamStatus(status)}
               >
                 X
@@ -736,7 +740,7 @@ export default function AdminSettings() {
                             </button>
                           )}
                           <button
-                            className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:cursor-pointer hover:bg-red-700 transition ease-in-out"
+                            className="rounded-md bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:cursor-pointer hover:bg-primary-700 transition ease-in-out"
                             onClick={() => openEditTemplate(template)}
                             type="button"
                           >
@@ -806,7 +810,7 @@ export default function AdminSettings() {
                       </span>
                       {field.multiline ? (
                         <textarea
-                          className="min-h-64 rounded-md border border-slate-300 px-3 py-2 font-mono text-xs font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                          className="min-h-64 rounded-md border border-slate-300 px-3 py-2 font-mono text-xs font-normal text-slate-950 outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
                           onChange={(event) =>
                             setTemplateForm((prev) => ({
                               ...prev,
@@ -823,7 +827,7 @@ export default function AdminSettings() {
                         />
                       ) : (
                         <input
-                          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100"
+                          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-normal text-slate-950 outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
                           onChange={(event) =>
                             setTemplateForm((prev) => ({
                               ...prev,
@@ -842,7 +846,7 @@ export default function AdminSettings() {
                     </label>
                     {isFieldCustomized && (
                       <details className="text-xs text-slate-600">
-                        <summary className="w-fit hover:cursor-pointer hover:text-red-600">
+                        <summary className="w-fit hover:cursor-pointer hover:text-primary-600">
                           Show default
                         </summary>
                         <pre className="mt-1 whitespace-pre-wrap rounded-md bg-slate-50 p-2 font-mono text-slate-700">
@@ -874,7 +878,7 @@ export default function AdminSettings() {
                   {EMAIL_TEMPLATES[editingTemplate.key].placeholders.map(
                     (placeholder) => (
                       <button
-                        className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-700 hover:cursor-pointer hover:border-red-500 hover:text-red-600"
+                        className="rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-700 hover:cursor-pointer hover:border-primary-500 hover:text-primary-600"
                         key={placeholder.token}
                         onClick={() => insertPlaceholder(placeholder.token)}
                         title={placeholder.desc}
@@ -889,7 +893,7 @@ export default function AdminSettings() {
             </div>
 
             {templateError && (
-              <p className="mx-6 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+              <p className="mx-6 rounded-md bg-danger-50 px-3 py-2 text-sm text-danger-700">
                 {templateError}
               </p>
             )}
@@ -903,7 +907,7 @@ export default function AdminSettings() {
                 Cancel
               </button>
               <button
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-300"
+                className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-300"
                 disabled={savingTemplate}
                 type="submit"
               >
@@ -1044,7 +1048,7 @@ function TabButton({
     <button
       className={`border-b-2 px-4 py-2 text-sm font-medium hover:cursor-pointer ${
         active
-          ? "border-red-600 text-red-600"
+          ? "border-primary-600 text-primary-600"
           : "border-transparent text-slate-500 hover:text-slate-900"
       }`}
       onClick={onClick}

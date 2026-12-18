@@ -35,7 +35,9 @@ function Bar({ className }: { className: string }) {
 function Cell({ column }: { column: SkeletonColumn }) {
   switch (column.cell) {
     case "badge":
-      return <div className={`h-7 rounded-full bg-red-50 ${column.width}`} />
+      return (
+        <div className={`h-7 rounded-full bg-primary-50 ${column.width}`} />
+      )
     case "text":
       return <Bar className={`h-3 ${column.width}`} />
     case "input":
@@ -67,7 +69,7 @@ export default function Loading() {
         <div className="mb-6 flex flex-col gap-4 px-6 py-5 md:px-8 xl:flex-row xl:items-center">
           <div className="flex w-full min-w-0 flex-col gap-4 lg:flex-row xl:flex-1">
             <div className="flex h-14 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm lg:max-w-xl">
-              <div className="h-9 w-9 rounded-xl bg-red-50" />
+              <div className="h-9 w-9 rounded-xl bg-primary-50" />
               <div className="flex-1 space-y-2">
                 <Bar className="h-2 w-14" />
                 <Bar className="h-3 w-40" />
@@ -140,7 +142,7 @@ export default function Loading() {
             <div className="h-9 w-28 rounded-full bg-slate-100" />
             <div className="flex gap-2 rounded-full border border-slate-200 p-1">
               <div className="h-11 w-11 rounded-full bg-slate-100" />
-              <div className="h-11 w-11 rounded-full bg-red-100" />
+              <div className="h-11 w-11 rounded-full bg-primary-100" />
             </div>
           </div>
         </div>

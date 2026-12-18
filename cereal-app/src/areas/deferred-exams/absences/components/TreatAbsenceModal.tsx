@@ -53,7 +53,7 @@ function DecisionRadios<Decision extends string>({
         >
           <input
             checked={value === decision}
-            className="accent-red-600"
+            className="accent-primary-600"
             name={name}
             onChange={() => onChange(decision)}
             type="radio"
@@ -237,7 +237,7 @@ export default function TreatAbsenceModal({
         </div>
 
         {error && (
-          <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="mt-4 rounded-md bg-danger-50 px-3 py-2 text-sm text-danger-700">
             {error}
           </p>
         )}
@@ -251,7 +251,7 @@ export default function TreatAbsenceModal({
             Cancel
           </button>
           <button
-            className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-300"
+            className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-primary-300"
             disabled={!canSubmit || isSubmitting}
             type="submit"
           >

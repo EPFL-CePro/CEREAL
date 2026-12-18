@@ -150,7 +150,7 @@ export function ExportModal({ setModalOpen, user }: ExportModalProps) {
   return (
     <form
       method="dialog"
-      className="modal-content flex flex-col gap-4 p-12 w-full text-foreground bg-background accent-red-500 [&_input]:rounded-lg"
+      className="modal-content flex flex-col gap-4 p-12 w-full text-foreground bg-background accent-primary-500 [&_input]:rounded-lg"
     >
       <button
         className=" btn p-1 absolute right-5 top-5 hover:bg-gray-100"

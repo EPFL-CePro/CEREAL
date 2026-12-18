@@ -45,7 +45,7 @@ export default async function ExamProfilePage({
     return (
       <div className="font-sans grid grid-rows items-center justify-items-center px-6 sm:px-12 gap-8 pt-8 sm:pb-0">
         <div className="w-full max-w-3xl">
-          <p className="text-red-700">
+          <p className="text-danger-700">
             You are not the contact person of this exam.
           </p>
           <Link href="/crep/exams" className="text-sm underline">

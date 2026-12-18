@@ -22,8 +22,8 @@ const theme = (base: Theme): Theme => ({
   borderRadius: 6,
   colors: {
     ...base.colors,
-    primary25: "rgba(239, 68, 68, 0.1)",
-    primary: "rgba(239, 68, 68, 1)",
+    primary25: "color-mix(in oklab, var(--color-primary-500) 10%, transparent)",
+    primary: "var(--color-primary-500)",
   },
 })
 

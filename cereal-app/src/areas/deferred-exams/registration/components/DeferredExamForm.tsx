@@ -325,7 +325,7 @@ export default function DiffExamForm() {
                   <div className="flex items-center justify-between gap-3 rounded-md border border-slate-300 bg-white p-3 shadow-sm">
                     <div className="flex min-w-0 items-center gap-3">
                       <DocumentTextIcon
-                        className="size-6 shrink-0 text-red-500"
+                        className="size-6 shrink-0 text-primary-500"
                         aria-hidden="true"
                       />
                       <div className="min-w-0 text-sm">
@@ -338,7 +338,7 @@ export default function DiffExamForm() {
                     <button
                       type="button"
                       aria-label={`Remove ${file.name}`}
-                      className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-sm text-danger-600 hover:bg-danger-50 disabled:opacity-50"
                       disabled={isSubmitting}
                       onClick={() => field.onChange([])}
                     >
@@ -363,7 +363,7 @@ export default function DiffExamForm() {
             <textarea
               id="absence-comment"
               rows={5}
-              className="p-2 border rounded-md accent-red-500 border-slate-300"
+              className="p-2 border rounded-md accent-primary-500 border-slate-300"
               placeholder="Additional remarks (optional)"
               {...register("comment")}
             />
@@ -450,7 +450,7 @@ export default function DiffExamForm() {
                               <input
                                 type="checkbox"
                                 aria-label={`Subscribe to the deferred exam of ${exam["matière (libellé fr)"]}`}
-                                className="size-5 cursor-pointer accent-red-500"
+                                className="size-5 cursor-pointer accent-primary-500"
                                 checked={isExamSelected}
                                 onChange={(e) =>
                                   handleDiffExamChange(exam, e.target.checked)

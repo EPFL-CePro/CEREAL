@@ -26,7 +26,7 @@ export default function TabletAnswer({
           <input
             type="radio"
             name={name}
-            className="size-4 cursor-pointer accent-red-500"
+            className="size-4 cursor-pointer accent-primary-500"
             checked={value === answer}
             onChange={() => onChange(answer)}
           />

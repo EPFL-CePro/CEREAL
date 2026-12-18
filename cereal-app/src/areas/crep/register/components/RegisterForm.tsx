@@ -351,7 +351,7 @@ export default function RegisterForm({ user }: RegisterProps) {
           />
           <label>Additional remarks</label>
           <textarea
-            className="mb-2 p-2 border rounded-md accent-red-500 border-slate-300"
+            className="mb-2 p-2 border rounded-md accent-primary-500 border-slate-300"
             {...remarkField}
             placeholder="Additional remarks (optional)"
             onChange={(e) => {

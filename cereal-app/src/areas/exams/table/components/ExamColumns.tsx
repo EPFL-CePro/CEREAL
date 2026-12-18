@@ -49,7 +49,7 @@ const ICON_ACTION_CLASS =
 // Full class names, so that Tailwind generates them
 const ICON_ACTION_COLORS = {
   blue: "text-blue-700 hover:bg-blue-50",
-  red: "text-red-700 hover:bg-red-50",
+  danger: "text-danger-700 hover:bg-danger-50",
   green: "text-green-700 hover:bg-green-50",
 } as const
 
@@ -155,7 +155,7 @@ export function getExamColumns({
       accessorKey: "code",
       header: "Code",
       cell: ({ row }) => (
-        <span className="inline-flex rounded-full border border-red-200 bg-red-50 px-2 py-1 text-xs font-mono font-semibold tracking-wide text-red-700">
+        <span className="inline-flex rounded-full border border-primary-200 bg-primary-50 px-2 py-1 text-xs font-mono font-semibold tracking-wide text-primary-700">
           {row.original.code}
         </span>
       ),
@@ -397,7 +397,7 @@ export function getExamColumns({
             type="button"
             title="Delete exam"
             aria-label="Delete exam"
-            className={`${ICON_ACTION_CLASS} ${ICON_ACTION_COLORS.red}`}
+            className={`${ICON_ACTION_CLASS} ${ICON_ACTION_COLORS.danger}`}
             onClick={() => onDelete(row.original)}
           >
             <TrashIcon className="size-5" aria-hidden="true" />
@@ -413,7 +413,7 @@ export function getExamColumns({
             {/* Notification badge when there are comments */}
             {!!row.original.comments_count && (
               <span
-                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[0.625rem] font-semibold leading-none text-white"
+                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-500 px-1 text-[0.625rem] font-semibold leading-none text-white"
                 aria-hidden="true"
               >
                 {row.original.comments_count > 9

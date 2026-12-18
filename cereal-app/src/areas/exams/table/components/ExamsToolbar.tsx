@@ -57,8 +57,8 @@ export default function ExamsToolbar({
       <div className="flex flex-col gap-4 px-6 py-5 md:px-8 xl:flex-row xl:items-center">
         <div className="w-full min-w-0 xl:flex-1">
           <div className="flex w-full flex-col gap-4 lg:flex-row">
-            <label className="group flex h-14 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-red-300 focus-within:ring-4 focus-within:ring-red-100 lg:max-w-xl">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600 transition group-focus-within:bg-red-100">
+            <label className="group flex h-14 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm transition focus-within:border-primary-300 focus-within:ring-4 focus-within:ring-primary-100 lg:max-w-xl">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-50 text-primary-600 transition group-focus-within:bg-primary-100">
                 <MagnifyingGlassIcon
                   className="size-5"
                   strokeWidth={2}
@@ -121,7 +121,7 @@ export default function ExamsToolbar({
             <XMarkIcon className="size-5 shrink-0" aria-hidden="true" />
             Clear filters
             {activeFiltersCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-500 px-1.5 text-xs font-semibold text-white">
                 {activeFiltersCount}
               </span>
             )}

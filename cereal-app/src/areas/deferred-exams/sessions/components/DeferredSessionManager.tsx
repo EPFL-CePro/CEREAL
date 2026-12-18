@@ -144,7 +144,7 @@ export default function DeferredSessionManager() {
                   Edit
                 </button>
                 <button
-                  className="rounded-md border border-red-300 px-3 py-1 text-sm font-medium text-slate-700 hover:cursor-pointer hover:bg-red-50"
+                  className="rounded-md border border-danger-300 px-3 py-1 text-sm font-medium text-slate-700 hover:cursor-pointer hover:bg-danger-50"
                   onClick={(e) => {
                     // Don't toggle the <details> when clicking the button
                     e.preventDefault()
@@ -152,7 +152,7 @@ export default function DeferredSessionManager() {
                   }}
                   type="button"
                 >
-                  <TrashIcon className="h-4 text-red-600" />
+                  <TrashIcon className="h-4 text-danger-600" />
                 </button>
               </summary>
 

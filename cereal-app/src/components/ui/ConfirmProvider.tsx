@@ -9,10 +9,14 @@ import {
   useState,
 } from "react"
 
-type ConfirmFn = (message: string) => Promise<boolean>
+// danger: the action can't be undone (deletion...), the OK button is red
+type ConfirmOptions = { danger?: boolean }
+
+type ConfirmFn = (message: string, options?: ConfirmOptions) => Promise<boolean>
 
 interface PendingConfirm {
   message: string
+  danger: boolean
   resolve: (confirmed: boolean) => void
 }
 
@@ -31,9 +35,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const [pending, setPending] = useState<PendingConfirm | null>(null)
 
   const confirm = useCallback<ConfirmFn>(
-    (message) =>
+    (message, options) =>
       new Promise<boolean>((resolve) => {
-        setPending({ message, resolve })
+        setPending({ message, danger: !!options?.danger, resolve })
       }),
     [],
   )
@@ -69,7 +73,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 Cancel
               </button>
               <button
-                className="btn btn-primary"
+                className={`btn ${pending.danger ? "btn-danger" : "btn-primary"}`}
                 type="button"
                 autoFocus
                 onClick={() => answer(true)}

@@ -21,13 +21,13 @@ function LinkHref({
   return (
     <Link
       href={href}
-      className="group relative flex min-h-24 w-full max-w-sm overflow-hidden rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-red-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+      className="group relative flex min-h-24 w-full max-w-sm overflow-hidden rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
       target="_blank"
     >
-      <span className="absolute inset-y-0 left-0 w-1 bg-red-600 transition-all duration-200 group-hover:w-1.5" />
+      <span className="absolute inset-y-0 left-0 w-1 bg-primary-600 transition-all duration-200 group-hover:w-1.5" />
       <span className="flex w-full items-center justify-between gap-5 pl-1">
         <span className="flex flex-col gap-1">
-          <span className="text-base font-semibold leading-6 text-slate-900 transition-colors group-hover:text-red-700">
+          <span className="text-base font-semibold leading-6 text-slate-900 transition-colors group-hover:text-primary-700">
             {display}
           </span>
           <span className="text-sm leading-5 text-slate-500">
@@ -36,7 +36,7 @@ function LinkHref({
         </span>
         <span
           aria-hidden="true"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-grey-100 transition duration-200 group-hover:translate-x-0.5 group-hover:bg-red-600 group-hover:text-white border border-gray-400 group-hover:border-none"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-grey-100 transition duration-200 group-hover:translate-x-0.5 group-hover:bg-primary-600 group-hover:text-white border border-gray-400 group-hover:border-none"
         >
           &rarr;
         </span>
@@ -53,7 +53,7 @@ export default async function Home() {
     <main className="flex flex-1 flex-col bg-white px-6 py-8 text-slate-950 sm:px-10">
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
         <section className="flex flex-col flex-1 py-16 justify-center gap-12">
-          <div className="w-full max-w-4xl border-l-4 border-red-600 pl-6 sm:pl-8">
+          <div className="w-full max-w-4xl border-l-4 border-primary-600 pl-6 sm:pl-8">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
               <h1 className="text-4xl font-semibold tracking-normal sm:text-5xl">
                 Welcome to
@@ -75,7 +75,7 @@ export default async function Home() {
                 It is mainly used by the{" "}
                 <Link
                   href="https://cepro.epfl.ch/"
-                  className="font-semibold text-red-600 underline decoration-transparent underline-offset-3 transition-colors hover:decoration-red-600"
+                  className="font-semibold text-primary-600 underline decoration-transparent underline-offset-3 transition-colors hover:decoration-primary-600"
                   target="_blank"
                 >
                   CePro

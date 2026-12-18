@@ -34,6 +34,7 @@ export function ExamFilesManager({ examId, files, editable }: Props) {
     if (
       !(await confirm(
         `Delete the file « ${file.file_name ?? "File not uploaded yet"} » ?`,
+        { danger: true },
       ))
     )
       return
@@ -145,7 +146,7 @@ export function ExamFilesManager({ examId, files, editable }: Props) {
       )}
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-800">
           {error}
         </div>
       )}
@@ -175,7 +176,7 @@ export function ExamFilesManager({ examId, files, editable }: Props) {
                         ? "A request needs at least one file. Add the new file before deleting this one."
                         : undefined
                     }
-                    className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 hover:cursor-pointer"
+                    className="rounded-xl border border-danger-200 px-3 py-1.5 text-xs font-semibold text-danger-700 hover:bg-danger-50 disabled:cursor-not-allowed disabled:opacity-50 hover:cursor-pointer"
                   >
                     Delete
                   </button>
@@ -216,7 +217,7 @@ export function ExamFilesManager({ examId, files, editable }: Props) {
                         )
                       }
                       disabled={busy}
-                      className="text-red-600 text-xs underline hover:cursor-pointer"
+                      className="text-danger-600 text-xs underline hover:cursor-pointer"
                     >
                       Remove
                     </button>

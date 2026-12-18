@@ -23,7 +23,7 @@ export function CrepNavBar({ user }: NavBarProps) {
           <h1 className="text-2xl font-bold">
             CREP
             {isDevMode ? (
-              <span className="text-red-500 hover:animate-pulse">!DEV</span>
+              <span className="text-primary-500 hover:animate-pulse">!DEV</span>
             ) : (
               ""
             )}{" "}

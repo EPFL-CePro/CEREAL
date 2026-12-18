@@ -14,8 +14,8 @@
       box-shadow 150ms;
 
     &:focus-within {
-      border-color: var(--color-red-300);
-      box-shadow: 0 0 0 4px var(--color-red-100);
+      border-color: var(--color-primary-300);
+      box-shadow: 0 0 0 4px var(--color-primary-100);
       outline: none;
     }
 
