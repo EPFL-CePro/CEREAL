@@ -1,26 +1,3 @@
-import { type email_template } from "@/generated/prisma/client"
-
-import {
-  EMAIL_TEMPLATES,
-  type EmailTemplateKey,
-  type TemplateContent,
-} from "./templates"
-
-// The template customized by an admin (saved in the DB), otherwise the default of the code
-export function resolveTemplate(
-  key: EmailTemplateKey,
-  customizedTemplate: email_template | null,
-): TemplateContent {
-  const { defaults } = EMAIL_TEMPLATES[key]
-  return {
-    subject: customizedTemplate?.subject ?? defaults.subject,
-    body: customizedTemplate?.body ?? defaults.body,
-    to: customizedTemplate?.recipients_to ?? defaults.to,
-    cc: customizedTemplate?.recipients_cc ?? defaults.cc,
-    replyTo: customizedTemplate?.reply_to ?? defaults.replyTo,
-  }
-}
-
 export type TemplateContext = Record<string, string | number | null | undefined>
 
 // Replace every {{token}} occurrence with its value from the context.

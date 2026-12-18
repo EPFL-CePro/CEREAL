@@ -4,14 +4,15 @@ Sends the emails of the app from templates. The default content of each template
 
 ## Files
 
-| File                  | Role                                                                          | Who uses it                   |
-| --------------------- | ----------------------------------------------------------------------------- | ----------------------------- |
-| `send-template.ts`    | `sendTemplatedMail(key, context, attachments?)`: the entry point              | The `mail.ts` of each feature |
-| `templates.ts`        | `EMAIL_TEMPLATES`: default content, placeholders and account of each template | Everyone (client-safe)        |
-| `template-actions.ts` | Server actions of the admin page: list, customize, reset to default           | The admin page                |
-| `render.ts`           | Customized template or default, and `{{token}}` replacement                   | Internal                      |
-| `send.ts`             | `sendMail` (nodemailer) and `isMailEnabled`                                   | Internal                      |
-| `accounts.ts`         | SMTP accounts (`default`, `deferred_exams`) and their env variables           | Internal                      |
+| File               | Role                                                                                                              | Who uses it                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `send-template.ts` | `sendTemplatedMail(key, context, attachments?)`: the entry point                                                  | The `mail.ts` of each feature |
+| `templates.ts`     | `EMAIL_TEMPLATES` (default content, placeholders, account) and `resolveTemplate` (customized template or default) | Everyone (client-safe)        |
+| `render.ts`        | `{{token}}` replacement                                                                                           | Internal                      |
+| `send.ts`          | `sendMail` (nodemailer) and `isMailEnabled`                                                                       | Internal                      |
+| `accounts.ts`      | SMTP accounts (`default`, `deferred_exams`) and their env variables                                               | Internal                      |
+
+The admin page edits the templates with `areas/admin/settings/actions.ts`.
 
 ESLint enforces the last column: the internal files can't be imported outside this folder, and the UI (`.tsx`, `app/components`) can't import anything that sends an email.
 

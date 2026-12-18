@@ -1,17 +1,15 @@
 "use server"
-// TODO - Admin actions (editing the templates): move to areas/admin/settings/actions.ts once lib/mail exposes resolveTemplate
 
 import { requirePermission } from "@/lib/auth/require-permission"
 import { Permission } from "@/lib/auth/route-access"
-import { prisma } from "@/lib/prisma"
-
-import { resolveTemplate } from "./render"
 import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
+  resolveTemplate,
   type TemplateContent,
   type TemplateSection,
-} from "./templates"
+} from "@/lib/mail/templates"
+import { prisma } from "@/lib/prisma"
 
 // A template of the code in the admin settings
 export type EmailTemplateSettings = {

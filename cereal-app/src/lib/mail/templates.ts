@@ -1,3 +1,5 @@
+import { type email_template } from "@/generated/prisma/client"
+
 import { type MailAccount } from "./accounts"
 
 export type Placeholder = {
@@ -587,3 +589,18 @@ The CePro team
 // Keys are derived from the registry, so adding or removing a template is a
 // single edit to EMAIL_TEMPLATES above (no separate union to keep in sync).
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES
+
+// The template customized by an admin (saved in the DB), otherwise the default of the code
+export function resolveTemplate(
+  key: EmailTemplateKey,
+  customizedTemplate: email_template | null,
+): TemplateContent {
+  const { defaults } = EMAIL_TEMPLATES[key]
+  return {
+    subject: customizedTemplate?.subject ?? defaults.subject,
+    body: customizedTemplate?.body ?? defaults.body,
+    to: customizedTemplate?.recipients_to ?? defaults.to,
+    cc: customizedTemplate?.recipients_cc ?? defaults.cc,
+    replyTo: customizedTemplate?.reply_to ?? defaults.replyTo,
+  }
+}
