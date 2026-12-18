@@ -27,7 +27,7 @@ import {
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 
 export const metadata = {
-  title: "CREP - Stats",
+  title: "CREP - Statistics",
 }
 
 function parseDate(value: Date | string | null | undefined) {

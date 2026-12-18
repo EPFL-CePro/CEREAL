@@ -2,7 +2,7 @@ import DigitalForm from "@/areas/archiving/digital-archiving/components/DigitalA
 import { auth } from "@/auth"
 
 export const metadata = {
-  title: "Register your exam",
+  title: "Exams - Digital archiving",
 }
 
 export default async function Page() {

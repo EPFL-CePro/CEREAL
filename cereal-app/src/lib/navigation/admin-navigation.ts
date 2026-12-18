@@ -1,44 +1,35 @@
 import type { NavGroup } from "@/lib/navigation/navigation"
 
+// One group per area, labels in sentence case
 export const adminNavGroups: NavGroup[] = [
   {
     label: "CREP",
     links: [
       { label: "Calendar", url: "/crep", icon: "calendarDays" },
       {
-        label: "Exam Printing Order",
+        label: "New print request",
         url: "/crep/register",
         icon: "plusCircle",
       },
-      { label: "Manage exams", url: "/crep/exams", icon: "folderOpen" },
+      { label: "My print requests", url: "/crep/exams", icon: "folderOpen" },
       { label: "Statistics", url: "/crep/stats", icon: "chartBar" },
     ],
   },
   {
     label: "Exams",
     links: [
-      { label: "All exams", url: "/exams", icon: "clipboardList" },
-      { label: "Statistics", url: "/exams/stats", icon: "chartPie" },
+      { label: "Exams", url: "/exams", icon: "clipboardList" },
+      {
+        label: "Exam registration",
+        url: "/teachers-exam-subscribe",
+        icon: "academicCap",
+      },
       {
         label: "Digital archiving",
         url: "/digital-archiving",
         icon: "archiveBox",
       },
-    ],
-  },
-  {
-    label: "Subscriptions",
-    links: [
-      {
-        label: "Teachers exam subscribe",
-        url: "/teachers-exam-subscribe",
-        icon: "academicCap",
-      },
-      {
-        label: "Deferred exam subscribe",
-        url: "/diff-exam-subscribe",
-        icon: "clock",
-      },
+      { label: "Statistics", url: "/exams/stats", icon: "chartBar" },
     ],
   },
   {
@@ -49,11 +40,20 @@ export const adminNavGroups: NavGroup[] = [
         url: "/deferred-session",
         icon: "clipboardCheck",
       },
-      { label: "SAC absences", url: "/sac-absences", icon: "userMinus" },
+      {
+        label: "Absences & accommodations",
+        url: "/sac-absences",
+        icon: "userMinus",
+      },
+      {
+        label: "Student registration",
+        url: "/diff-exam-subscribe",
+        icon: "clock",
+      },
     ],
   },
   {
-    label: "Administration",
-    links: [{ label: "Admin", url: "/admin", icon: "cog" }],
+    label: "Settings",
+    links: [{ label: "Settings", url: "/admin", icon: "cog" }],
   },
 ]

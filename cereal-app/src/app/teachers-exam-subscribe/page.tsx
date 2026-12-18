@@ -2,7 +2,7 @@ import RegisterForm from "@/areas/exams/registration/components/ExamRegistration
 import { auth } from "@/auth"
 
 export const metadata = {
-  title: "Register your exam",
+  title: "Exams - Exam registration",
 }
 
 export default async function Page() {

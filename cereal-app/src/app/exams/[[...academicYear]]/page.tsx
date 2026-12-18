@@ -16,7 +16,7 @@ import { fetchTeachersByCourseCode } from "@/lib/epfl/oasis-api"
 import { type GroupUser, type Teacher } from "@/lib/epfl/types"
 
 export const metadata = {
-  title: "Exams table",
+  title: "Exams",
 }
 
 export default async function Page({
