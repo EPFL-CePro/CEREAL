@@ -19,7 +19,6 @@ import {
   type ServiceLevel,
 } from "@/areas/exams/shared/types"
 import { deleteExam, updateExam } from "@/areas/exams/table/actions"
-import { exportExamsToCSV } from "@/areas/exams/table/components/csv-export"
 import {
   labelOf,
   teacherNamesOf,
@@ -36,9 +35,11 @@ import ExamsPagination from "@/areas/exams/table/components/ExamsPagination"
 import ExamsToolbar from "@/areas/exams/table/components/ExamsToolbar"
 import { type ExamChanges } from "@/areas/exams/table/schemas"
 import { getContactSearchText } from "@/areas/exams/table/utils/contact"
+import { examsToCsv } from "@/areas/exams/table/utils/exams-export"
 import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 import { type GroupUser, type Teacher } from "@/lib/epfl/types"
+import { downloadFile } from "@/lib/files/download"
 import { type ActionResult } from "@/types/action-result"
 
 const COLUMNS_STORAGE_KEY = "cereal.examsTable.columns"
@@ -290,9 +291,12 @@ export default function ExamsTable({
           academicYear={academicYear}
           academicYears={academicYears}
           onExport={() =>
-            exportExamsToCSV(
-              table.getPrePaginatedRowModel().rows.map((row) => row.original),
-              { lookups, teachersByCourse },
+            downloadFile(
+              examsToCsv(
+                table.getPrePaginatedRowModel().rows.map((row) => row.original),
+                { lookups, teachersByCourse },
+              ),
+              `exported_exams_${new Date().toISOString().split("T")[0]}.csv`,
             )
           }
         />
