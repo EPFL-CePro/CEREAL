@@ -3,7 +3,7 @@ import { NextRequest } from "next/server"
 
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { POST } from "@/app/api/digital-archiving/unzip/route"
+import { POST } from "@/app/api/(archiving)/digital-archiving/unzip/route"
 import { sendArchivingConfirmationEmail } from "@/areas/archiving/digital-archiving/mail"
 import {
   createCourseDir,
