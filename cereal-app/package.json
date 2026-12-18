@@ -26,7 +26,7 @@
     "@tanstack/react-table": "^9.3.1",
     "chroma-js": "^3.3.0",
     "mariadb": "^3.5.5",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "next-auth": "5.0.0-beta.32",
     "nodemailer": "catalog:",
     "pdf-lib": "^1.17.1",
@@ -44,7 +44,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@next/eslint-plugin-next": "16.5.1",
+    "@next/eslint-plugin-next": "16.5.3",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -55,7 +55,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-check-file": "^3.3.2",
     "eslint-plugin-react-hooks": "^7.1.1",
