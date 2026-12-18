@@ -160,7 +160,7 @@ export function ExamsManageFilesTable({
                     )}
                     <td className="px-4 py-3 text-right">
                       <Link
-                        href={`/cereal-app/src/app/crep/exams/${exam.id}`}
+                        href={`/crep/exams/${exam.id}`}
                         className="inline-block whitespace-nowrap rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50"
                       >
                         Manage files
