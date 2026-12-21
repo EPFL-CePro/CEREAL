@@ -1,19 +1,10 @@
 "use server"
 // TODO - Move the reads only used by pages and API routes to server/queries.ts (import "server-only")
 
-import {
-  sendExamReadyToPickUpEmail,
-  sendExamReadyToPrintEmail,
-} from "@/areas/crep/shared/mail"
-import {
-  type CrepExam,
-  type CrepFileSpecs,
-  type NewCrepFile,
-} from "@/areas/crep/shared/types"
+import { type CrepExam, type NewCrepFile } from "@/areas/crep/shared/types"
 import {
   examBlockingPrintStatus,
   examNotAdminStatus,
-  registeredStatus,
 } from "@/areas/crep/shared/utils/exam-status"
 import {
   pickFileSpecs,
@@ -60,7 +51,7 @@ async function insertFiles(
 }
 
 // Recomputes `crep.print_duration` from the copies of all the files of the exam, returns the new duration
-async function refreshPrintDuration(
+export async function refreshPrintDuration(
   tx: Prisma.TransactionClient,
   crepId: number,
 ): Promise<number> {
@@ -126,45 +117,6 @@ export async function getAllNonAdminExams() {
   return rows.map(toCrepExam)
 }
 
-export async function updateExamDateById(id: string, startDate: string) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.crep.update({
-    where: { id: Number(id) },
-    // `startDate` is a wall-clock "YYYY-MM-DD HH:mm:ss", read as UTC like every DATETIME by Prisma
-    data: { print_date: new Date(`${startDate.replace(" ", "T")}Z`) },
-  })
-}
-
-export async function updateExamRemarkById(id: string, remark: string) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(id) },
-    data: { remark },
-  })
-}
-
-export async function updateExamReproRemarkById(
-  id: string,
-  reproRemark: string,
-) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(id) },
-    data: { repro_remark: reproRemark },
-  })
-}
-
-export async function getAllExamsByStatus(
-  status: Array<string>,
-): Promise<CrepExam[]> {
-  await requirePermission(Permission.CREP)
-  const rows = await prisma.crep.findMany({
-    where: { status: { in: status } },
-    include: withFiles,
-  })
-  return rows.map(toCrepExam)
-}
-
 export async function getAllExamsBetweenDates(
   beginDate: Date,
   endDate: Date,
@@ -188,43 +140,6 @@ export async function addCrepFiles(
   await prisma.$transaction(async (tx) => {
     await insertFiles(tx, crepId, files)
     await refreshPrintDuration(tx, crepId)
-  })
-}
-
-// Only updates the print settings of the files, returns the printing duration of the exam
-export async function updateCrepFileSpecs(
-  crepId: number,
-  files: (CrepFileSpecs & { id: number })[],
-): Promise<number> {
-  await requirePermission(Permission.CREP)
-  const filesError = validateFilesSpecs(files)
-  if (filesError) throw new Error(filesError)
-
-  return prisma.$transaction(async (tx) => {
-    const currentFiles = await tx.crep_file.findMany({
-      where: { crep_id: crepId },
-      select: { id: true, exam_students: true },
-    })
-    let copiesChanged = false
-
-    for (const file of files) {
-      const specs = pickFileSpecs(file)
-      const currentFile = currentFiles.find(({ id }) => id === file.id)
-      if (!currentFile) continue
-      if (currentFile.exam_students !== specs.exam_students)
-        copiesChanged = true
-
-      await tx.crep_file.update({ where: { id: file.id }, data: specs })
-    }
-
-    // The duration is only recomputed if the copies changed, so that the frozen duration of the migrated exams is kept
-    if (copiesChanged) return refreshPrintDuration(tx, crepId)
-
-    const exam = await tx.crep.findUniqueOrThrow({
-      where: { id: crepId },
-      select: { print_duration: true },
-    })
-    return exam.print_duration
   })
 }
 
@@ -257,58 +172,6 @@ export async function getBlockingExamsForDate(
   return rows.map(toCrepExam)
 }
 
-export async function deleteCrepExam(examId: string) {
-  await requirePermission(Permission.ADMIN)
-  await prisma.crep.delete({ where: { id: Number(examId) } })
-}
-
-export async function updateCrepBoxes(examId: string, boxes: string) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(examId) },
-    data: { boxes: Number(boxes) },
-  })
-}
-
-export async function updateCrepPriceUnit(examId: string, priceUnit: string) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(examId) },
-    data: { price_unit: Number(priceUnit) },
-  })
-}
-
-export async function updateCrepPriceTotal(examId: string, priceTotal: string) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(examId) },
-    data: { price_total: Number(priceTotal) },
-  })
-}
-
-export async function updateCrepExamFields(
-  examId: string,
-  fields: {
-    desired_date: string
-    exam_date: string
-    financial_center: string
-    authorized_persons: string
-    order_number: string
-  },
-) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(examId) },
-    data: {
-      desired_date: new Date(fields.desired_date),
-      exam_date: new Date(fields.exam_date),
-      financial_center: fields.financial_center,
-      authorized_persons: fields.authorized_persons,
-      order_number: fields.order_number,
-    },
-  })
-}
-
 export async function getCrepExamsByContactEmail(
   email: string,
 ): Promise<CrepExam[]> {
@@ -333,38 +196,22 @@ export async function getCrepExamById(id: string): Promise<CrepExam | null> {
   return exam ? toCrepExam(exam) : null
 }
 
-// Saves the status, then sends the email of the change if any: the other fields of the exam must be saved first
-export async function updateExamStatusById(
-  id: string,
-  status: string,
-): Promise<{ emailFailed: boolean }> {
+export async function getAllExamsByStatus(
+  status: Array<string>,
+): Promise<CrepExam[]> {
   await requirePermission(Permission.CREP)
-  const previous = await prisma.crep.findUnique({
-    where: { id: Number(id) },
-    select: { status: true },
+  const rows = await prisma.crep.findMany({
+    where: { status: { in: status } },
+    include: withFiles,
   })
+  return rows.map(toCrepExam)
+}
+
+export async function updateExamDateById(id: string, startDate: string) {
+  await requirePermission(Permission.ADMIN)
   await prisma.crep.update({
     where: { id: Number(id) },
-    data: { status },
+    // `startDate` is a wall-clock "YYYY-MM-DD HH:mm:ss", read as UTC like every DATETIME by Prisma
+    data: { print_date: new Date(`${startDate.replace(" ", "T")}Z`) },
   })
-
-  const isReadyToPrint =
-    status === "toPrint" &&
-    previous !== null &&
-    registeredStatus.includes(previous.status)
-  const isReadyToPickUp = status === "finished" && previous?.status !== status
-  if (!isReadyToPrint && !isReadyToPickUp) return { emailFailed: false }
-
-  // The status is saved: from here a failure is only a warning
-  let exam
-  try {
-    exam = await getCrepExamById(id)
-  } catch (error) {
-    console.error("[updateExamStatusById] Exam %s could not be read", id, error)
-  }
-  if (!exam) return { emailFailed: true }
-  const result = isReadyToPrint
-    ? await sendExamReadyToPrintEmail(exam)
-    : await sendExamReadyToPickUpEmail(exam)
-  return { emailFailed: result.status !== "sent" }
 }
