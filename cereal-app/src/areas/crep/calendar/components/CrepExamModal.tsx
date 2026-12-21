@@ -36,6 +36,7 @@ import { limitTextToLines } from "@/areas/crep/shared/utils/remark-lines"
 import { useConfirm } from "@/components/ui/ConfirmProvider"
 import { PrintButton } from "@/components/ui/PrintButton"
 import {
+  addMinutes,
   formatDateInputValue,
   formatDateOnlyValue,
   formatDateTimeInputValue,
@@ -212,26 +213,6 @@ export function CrepExamModal({
   }
 
   async function save() {
-    // save remark, save status, and update the exams state
-    const updatedExams = Array.isArray(exams)
-      ? exams.map((e: EventInput) => {
-          if (e.id === crepExamId) {
-            e.remark = remark
-            e.status = selectStatus
-            e.reproRemark = reproRemark
-            e.boxes = boxes
-            e.orderNumber = orderNumber
-            if (canEditModal) {
-              e.desiredDate = desiredDate ? new Date(desiredDate) : desiredDate
-              e.examDate = examDate ? new Date(examDate) : examDate
-              e.financialCenter = financialCenter
-              e.files = files
-              e.authorizedPersons = JSON.stringify(authorizedPersons)
-            }
-          }
-          return e
-        })
-      : []
     const result = await updateCrep(crepExamId, {
       remark,
       repro_remark: reproRemark,
@@ -247,20 +228,31 @@ export function CrepExamModal({
     setRemark(remark)
     setReproRemark(reproRemark)
 
+    const calendarChanges: Partial<EventInput> = {
+      remark,
+      status: selectStatus,
+      reproRemark,
+      boxes,
+      orderNumber,
+    }
     if (canEditModal) {
       // The printing duration depends on the number of copies of the files, so the end of the printing is updated
       const printDuration = await updateCrepFileSpecs(Number(crepExamId), files)
-      const updatedExam = updatedExams.find(
-        (e: EventInput) => e.id === crepExamId,
-      )
-      if (updatedExam?.start) {
-        updatedExam.end = formatDateTimeInputValue(
-          new Date(
-            new Date(updatedExam.start as string).getTime() +
-              printDuration * 60000,
+      const printStart = Array.isArray(exams)
+        ? exams.find((e: EventInput) => e.id === crepExamId)?.start
+        : undefined
+      Object.assign(calendarChanges, {
+        desiredDate: desiredDate ? new Date(desiredDate) : desiredDate,
+        examDate: examDate ? new Date(examDate) : examDate,
+        financialCenter,
+        files,
+        authorizedPersons: JSON.stringify(authorizedPersons),
+        ...(printStart && {
+          end: formatDateTimeInputValue(
+            addMinutes(new Date(printStart as string), printDuration),
           ),
-        )
-      }
+        }),
+      })
       event?.setExtendedProp("files", files)
     }
 
@@ -270,7 +262,7 @@ export function CrepExamModal({
     const { emailFailed } = await updateExamStatusById(crepExamId, selectStatus)
     setSelectStatus(selectStatus)
 
-    setExams(updatedExams)
+    updateCalendarExam(crepExamId, calendarChanges)
     return { error: null, emailFailed }
   }
 
