@@ -22,75 +22,9 @@ import { getCrepExamById, refreshPrintDuration } from "../shared/actions"
 
 import type { CrepFileSpecs } from "@/areas/crep/shared/types"
 
-export async function updateExamReproRemarkById(
-  id: string,
-  reproRemark: string,
-) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(id) },
-    data: { repro_remark: reproRemark },
-  })
-}
-
-export async function updateExamRemarkById(id: string, remark: string) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(id) },
-    data: { remark },
-  })
-}
-
 export async function deleteCrepExam(examId: string) {
   await requirePermission(Permission.ADMIN)
   await prisma.crep.delete({ where: { id: Number(examId) } })
-}
-
-export async function updateCrepBoxes(examId: string, boxes: string) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(examId) },
-    data: { boxes: Number(boxes) },
-  })
-}
-
-export async function updateCrepPriceUnit(examId: string, priceUnit: string) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(examId) },
-    data: { price_unit: Number(priceUnit) },
-  })
-}
-
-export async function updateCrepPriceTotal(examId: string, priceTotal: string) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(examId) },
-    data: { price_total: Number(priceTotal) },
-  })
-}
-
-export async function updateCrepExamFields(
-  examId: string,
-  fields: {
-    desired_date: string
-    exam_date: string
-    financial_center: string
-    authorized_persons: string
-    order_number: string
-  },
-) {
-  await requirePermission(Permission.CREP)
-  await prisma.crep.update({
-    where: { id: Number(examId) },
-    data: {
-      desired_date: new Date(fields.desired_date),
-      exam_date: new Date(fields.exam_date),
-      financial_center: fields.financial_center,
-      authorized_persons: fields.authorized_persons,
-      order_number: fields.order_number,
-    },
-  })
 }
 
 // Saves the status, then sends the email of the change if any: the other fields of the exam must be saved first
@@ -164,4 +98,29 @@ export async function updateCrepFileSpecs(
     })
     return exam.print_duration
   })
+}
+
+// Saves the fields changed in the modal; the status and the files have their own actions (emails, print duration)
+export async function updateCrep(
+  crepId: string,
+  changes: CrepChanges,
+): Promise<ActionResult> {
+  await requirePermission(Permission.CREP)
+  const parsed = crepChangesSchema.safeParse(changes)
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0].message }
+  }
+
+  const { desired_date, exam_date, ...fields } = parsed.data
+  await prisma.crep.update({
+    where: { id: Number(crepId) },
+    data: {
+      ...fields,
+      ...(desired_date !== undefined && {
+        desired_date: new Date(desired_date),
+      }),
+      ...(exam_date !== undefined && { exam_date: new Date(exam_date) }),
+    },
+  })
+  return { success: true }
 }

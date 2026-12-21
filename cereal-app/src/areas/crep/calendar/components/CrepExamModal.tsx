@@ -17,15 +17,11 @@ import { toast } from "sonner"
 
 import {
   deleteCrepExam,
-  updateCrepBoxes,
-  updateCrepExamFields,
+  updateCrep,
   updateCrepFileSpecs,
-  updateCrepPriceTotal,
-  updateCrepPriceUnit,
-  updateExamRemarkById,
-  updateExamReproRemarkById,
   updateExamStatusById,
 } from "@/areas/crep/calendar/actions"
+import { type CrepChanges } from "@/areas/crep/calendar/schemas"
 import { FileSpecsFields } from "@/areas/crep/shared/components/FileSpecsFields"
 import { type CrepFile } from "@/areas/crep/shared/types"
 import {
@@ -236,21 +232,22 @@ export function CrepExamModal({
           return e
         })
       : []
-    await updateExamRemarkById(crepExamId, remark)
-    setRemark(remark)
-
-    await updateExamReproRemarkById(crepExamId, reproRemark)
-    setReproRemark(reproRemark)
-
-    if (canEditModal) {
-      await updateCrepExamFields(crepExamId, {
+    const result = await updateCrep(crepExamId, {
+      remark,
+      repro_remark: reproRemark,
+      ...(canEditModal && {
         desired_date: desiredDate,
         exam_date: examDate,
         financial_center: financialCenter,
         authorized_persons: JSON.stringify(authorizedPersons),
         order_number: orderNumber,
-      })
+      }),
+    })
+    if (!result.success) return { error: result.error, emailFailed: false }
+    setRemark(remark)
+    setReproRemark(reproRemark)
 
+    if (canEditModal) {
       // The printing duration depends on the number of copies of the files, so the end of the printing is updated
       const printDuration = await updateCrepFileSpecs(Number(crepExamId), files)
       const updatedExam = updatedExams.find(
@@ -274,7 +271,13 @@ export function CrepExamModal({
     setSelectStatus(selectStatus)
 
     setExams(updatedExams)
-    return emailFailed
+    return { error: null, emailFailed }
+  }
+
+  // Saved on each change, without waiting: only a refused value is shown
+  async function saveField(examId: string, changes: CrepChanges) {
+    const result = await updateCrep(examId, changes)
+    if (!result.success) toast.error(result.error, { toasterId: "modal" })
   }
 
   function updateBoxesState(examId: string, nextBoxes: string) {
@@ -490,7 +493,12 @@ export function CrepExamModal({
     }
 
     // TODO - Handle this in a transaction -> better error handler
-    const emailFailed = await save()
+    const { error, emailFailed } = await save()
+    if (error) {
+      toast.error(error, { toasterId: "modal" })
+      setIsSubmitting(false)
+      return
+    }
     setSavedSnapshot(examSnapshot)
 
     if (emailFailed) {
@@ -760,7 +768,7 @@ export function CrepExamModal({
 
                   const nextBoxes = e.target.value
                   updateBoxesState(crepExamId, nextBoxes)
-                  updateCrepBoxes(crepExamId, nextBoxes)
+                  saveField(crepExamId, { boxes: Number(nextBoxes) })
                 }}
               />
             </div>
@@ -782,7 +790,7 @@ export function CrepExamModal({
 
                     const nextPriceUnit = e.target.value
                     updatePriceUnitState(crepExamId, nextPriceUnit)
-                    updateCrepPriceUnit(crepExamId, nextPriceUnit)
+                    saveField(crepExamId, { price_unit: Number(nextPriceUnit) })
                   }}
                 />
               </div>
@@ -800,7 +808,9 @@ export function CrepExamModal({
 
                     const nextPriceTotal = e.target.value
                     updatePriceTotalState(crepExamId, nextPriceTotal)
-                    updateCrepPriceTotal(crepExamId, nextPriceTotal)
+                    saveField(crepExamId, {
+                      price_total: Number(nextPriceTotal),
+                    })
                   }}
                 />
               </div>
