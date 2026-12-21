@@ -433,6 +433,7 @@ export function CrepExamModal({
 
   const handleOnSave = async (e: React.MouseEvent) => {
     e.preventDefault()
+    if (!crepExamChanged) return
     setIsSubmitting(true)
 
     const previousCrepExamStatus = extendedProps.status
@@ -505,6 +506,8 @@ export function CrepExamModal({
       toast.warning("Changes saved, but the email could not be sent.", {
         toasterId: "modal",
       })
+    } else {
+      toast.success("Changes saved.", { toasterId: "modal" })
     }
 
     setIsSubmitting(false)
