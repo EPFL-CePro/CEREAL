@@ -101,6 +101,15 @@ export function dayAtHour(day: Date, hour: number): Date {
 }
 
 /** Same time of day, `days` later (or earlier if negative), in local time */
+// Same day in local time, whatever the hour
+export function isSameCalendarDay(date: Date, targetDate: Date): boolean {
+  return (
+    date.getFullYear() === targetDate.getFullYear() &&
+    date.getMonth() === targetDate.getMonth() &&
+    date.getDate() === targetDate.getDate()
+  )
+}
+
 export function addDays(date: Date, days: number): Date {
   const result = new Date(date)
   result.setDate(result.getDate() + days)

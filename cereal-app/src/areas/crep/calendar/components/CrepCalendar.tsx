@@ -32,6 +32,9 @@ import {
   formatDateTimeForDatabase,
   formatDateTimeInputValue,
   formatDateInputValue,
+  isSameCalendarDay,
+  addMinutes,
+  dayAtHour,
 } from "@/lib/dates/date-time"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 
@@ -52,15 +55,6 @@ interface AppUser extends User {
 // Same breakpoint as the small screen styles of the calendar (Tailwind's md)
 const SMALL_SCREEN_QUERY = "(max-width: 48rem)"
 
-function getEndDateOfPrinting(
-  printDate: Date,
-  printDurationInMinutes: number,
-): Date {
-  return new Date(
-    fromDatabaseDateTime(printDate).getTime() + printDurationInMinutes * 60000,
-  )
-}
-
 // Turns the exams loaded by the page into calendar events
 function toCalendarEvents(crepExams: CrepExam[], isAdmin: boolean) {
   const availableStatus = getAllowedExamStatus(isAdmin)
@@ -73,7 +67,7 @@ function toCalendarEvents(crepExams: CrepExam[], isAdmin: boolean) {
       title: hiddenReservedExam ? "" : `${e.exam_code} - ${e.exam_name}`,
       start: formatDateTimeInputValue(fromDatabaseDateTime(e.print_date)),
       end: formatDateTimeInputValue(
-        getEndDateOfPrinting(e.print_date, e.print_duration),
+        addMinutes(fromDatabaseDateTime(e.print_date), e.print_duration),
       ),
       description: e.exam_name,
       durationEditable: false,
@@ -99,14 +93,6 @@ function toCalendarEvents(crepExams: CrepExam[], isAdmin: boolean) {
   })
 }
 
-function isSameCalendarDay(date: Date, targetDate: Date) {
-  return (
-    date.getFullYear() === targetDate.getFullYear() &&
-    date.getMonth() === targetDate.getMonth() &&
-    date.getDate() === targetDate.getDate()
-  )
-}
-
 export default function Calendar({ user, crepExams }: CalendarProps) {
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<EventApi>()
@@ -127,12 +113,6 @@ export default function Calendar({ user, crepExams }: CalendarProps) {
     () => getAllowedExamStatus(user.isAdmin || false),
     [user.isAdmin],
   )
-
-  const startOfDay = (date: Date) => {
-    const copy = new Date(date)
-    copy.setHours(0, 0, 0, 0)
-    return copy
-  }
 
   const handleEventDrop = async (arg: EventDropInfo) => {
     const id = arg.event.id
@@ -169,8 +149,8 @@ export default function Calendar({ user, crepExams }: CalendarProps) {
       return
     }
 
-    const movedDate = startOfDay(newStart)
-    const examDate = startOfDay(new Date(examDateRaw))
+    const movedDate = dayAtHour(newStart, 0)
+    const examDate = dayAtHour(new Date(examDateRaw), 0)
 
     if (movedDate > examDate) {
       arg.revert()
@@ -362,8 +342,7 @@ export default function Calendar({ user, crepExams }: CalendarProps) {
 
     if (!openExamParam) return
 
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
+    const today = dayAtHour(new Date(), 0)
     const examToOpen = exams
       .filter((exam: EventInput) => exam.code === openExamParam && !!exam.start)
       .map((exam: EventInput) => ({
@@ -373,8 +352,7 @@ export default function Calendar({ user, crepExams }: CalendarProps) {
       .filter(({ printStartDate }) => {
         if (Number.isNaN(printStartDate.getTime())) return false
 
-        const printDay = new Date(printStartDate)
-        printDay.setHours(0, 0, 0, 0)
+        const printDay = dayAtHour(printStartDate, 0)
         return targetDayDate
           ? isSameCalendarDay(printDay, targetDayDate)
           : printDay >= today
@@ -549,11 +527,10 @@ export default function Calendar({ user, crepExams }: CalendarProps) {
                   ? "oklch(0.4997 0 0)"
                   : statusColorMap.get(ev.status) || "#000000"
 
-                const eventStartPrintDate = new Date(ev.start as string)
-                const today = new Date()
-                const isToday =
-                  eventStartPrintDate.setHours(0, 0, 0, 0) ===
-                  today.setHours(0, 0, 0, 0)
+                const isToday = isSameCalendarDay(
+                  new Date(ev.start as string),
+                  new Date(),
+                )
                 const isBreathingPrint = isToday && ev.status === "toPrint"
                 const isMovable =
                   [
