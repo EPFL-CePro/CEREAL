@@ -24,11 +24,8 @@ import "@fullcalendar/react/skeleton.css"
 import "@fullcalendar/react/themes/classic/theme.css"
 import "@fullcalendar/react/themes/classic/palette.css"
 
-import {
-  getAllCrepExams,
-  getAllNonAdminExams,
-  updateExamDateById,
-} from "@/areas/crep/shared/actions"
+import { updateExamDateById } from "@/areas/crep/shared/actions"
+import { type CrepExam } from "@/areas/crep/shared/types"
 import { getAllowedExamStatus } from "@/areas/crep/shared/utils/exam-status"
 import {
   fromDatabaseDateTime,
@@ -45,6 +42,7 @@ import { ExamSearch } from "./ExamSearch"
 
 interface CalendarProps {
   user: AppUser
+  crepExams: CrepExam[]
 }
 
 interface AppUser extends User {
@@ -63,6 +61,44 @@ function getEndDateOfPrinting(
   )
 }
 
+// Turns the exams loaded by the page into calendar events
+function toCalendarEvents(crepExams: CrepExam[], isAdmin: boolean) {
+  const availableStatus = getAllowedExamStatus(isAdmin)
+  return crepExams.map((e) => {
+    const hiddenReservedExam = !isAdmin && e.status === "reserved"
+    const eventColor = hiddenReservedExam
+      ? "oklch(0.4997 0 0)"
+      : availableStatus.find((status) => status.value === e.status)?.fcColor
+    return {
+      title: hiddenReservedExam ? "" : `${e.exam_code} - ${e.exam_name}`,
+      start: formatDateTimeInputValue(fromDatabaseDateTime(e.print_date)),
+      end: formatDateTimeInputValue(
+        getEndDateOfPrinting(e.print_date, e.print_duration),
+      ),
+      description: e.exam_name,
+      durationEditable: false,
+      // FullCalendar gives back the id of an event as a string
+      id: String(e.id),
+      status: e.status,
+      color: eventColor,
+      remark: e.remark,
+      reproRemark: e.repro_remark,
+      financialCenter: e.financial_center,
+      examDate: e.exam_date,
+      contact: e.contact,
+      authorizedPersons: e.authorized_persons,
+      files: e.files,
+      desiredDate: e.desired_date,
+      code: e.exam_code,
+      boxes: e.boxes,
+      priceUnit: e.price_unit,
+      priceTotal: e.price_total,
+      orderNumber: e.order_number,
+      hiddenReservedExam,
+    }
+  })
+}
+
 function isSameCalendarDay(date: Date, targetDate: Date) {
   return (
     date.getFullYear() === targetDate.getFullYear() &&
@@ -71,7 +107,7 @@ function isSameCalendarDay(date: Date, targetDate: Date) {
   )
 }
 
-export default function Calendar({ user }: CalendarProps) {
+export default function Calendar({ user, crepExams }: CalendarProps) {
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<EventApi>()
 
@@ -81,7 +117,9 @@ export default function Calendar({ user }: CalendarProps) {
   const dayParam = searchParams.get("day")
   const hasOpenedExamFromQueryRef = useRef(false)
 
-  const [exams, setExams] = useState<EventSourceInput | undefined>()
+  const [exams, setExams] = useState<EventSourceInput | undefined>(() =>
+    toCalendarEvents(crepExams, !!user.isAdmin),
+  )
   const calRef = useRef<CalendarRef | null>(null)
 
   const [filters, setFilters] = useState<{ label: string; value: string }[]>([])
@@ -89,54 +127,6 @@ export default function Calendar({ user }: CalendarProps) {
     () => getAllowedExamStatus(user.isAdmin || false),
     [user.isAdmin],
   )
-  useEffect(() => {
-    ;(async function () {
-      const data = (user.isAdmin
-        ? await getAllCrepExams()
-        : await getAllNonAdminExams()) as unknown as EventInput[]
-      const startDate = new Date()
-
-      const filteredData = data.map((e: EventInput, i: number) => {
-        const currentStart = new Date(startDate)
-        currentStart.setDate(startDate.getDate() + i)
-
-        const currentEnd = new Date(currentStart)
-        currentEnd.setHours(currentStart.getHours() + 1)
-        const hiddenReservedExam = !user.isAdmin && e.status === "reserved"
-        const eventColor = hiddenReservedExam
-          ? "oklch(0.4997 0 0)"
-          : availableStatus.find((status) => status.value === e.status)?.fcColor
-        return {
-          title: hiddenReservedExam ? "" : `${e.exam_code} - ${e.exam_name}`,
-          start: formatDateTimeInputValue(fromDatabaseDateTime(e.print_date)),
-          end: formatDateTimeInputValue(
-            getEndDateOfPrinting(e.print_date, e.print_duration),
-          ),
-          description: e.exam_name,
-          durationEditable: false,
-          // FullCalendar gives back the id of an event as a string
-          id: String(e.id),
-          status: e.status,
-          color: eventColor,
-          remark: e.remark,
-          reproRemark: e.repro_remark,
-          financialCenter: e.financial_center,
-          examDate: e.exam_date,
-          contact: e.contact,
-          authorizedPersons: e.authorized_persons,
-          files: e.files,
-          desiredDate: e.desired_date,
-          code: e.exam_code,
-          boxes: e.boxes,
-          priceUnit: e.price_unit,
-          priceTotal: e.price_total,
-          orderNumber: e.order_number,
-          hiddenReservedExam,
-        }
-      })
-      setExams(filteredData)
-    })()
-  }, [availableStatus, user.isAdmin])
 
   const startOfDay = (date: Date) => {
     const copy = new Date(date)
