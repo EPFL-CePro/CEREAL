@@ -13,6 +13,7 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    seed: "tsx prisma/seed/seed.ts"
   },
   datasource: {
     url: `mysql://${encodeURIComponent(MYSQL_USER ?? "")}:${encodeURIComponent(MYSQL_PASSWORD ?? "")}@${MYSQL_HOST}:3306/${MYSQL_DATABASE}`,
