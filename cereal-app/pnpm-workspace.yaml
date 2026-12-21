@@ -11,6 +11,7 @@ overrides:
 allowBuilds:
   "@prisma/engines": true
   "@tailwindcss/oxide": true
+  esbuild: false
   prisma: true
   unrs-resolver: true
 
