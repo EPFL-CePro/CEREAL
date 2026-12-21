@@ -1,7 +1,7 @@
 NODE_VERSION := $(shell cat .nvmrc)
 export NODE_VERSION
 
-.PHONY: env up all test lint typecheck migration migration-draft db-sync
+.PHONY: env up all test lint typecheck migration migration-draft db-sync seed db-reset
 
 # Prisma commands run inside the dev app container (MYSQL_HOST=cereal-app-db only resolves on the Docker network),
 # as MySQL root: `migrate dev` needs to create a shadow database, and the triggers need privileges the app user lacks.
@@ -45,4 +45,14 @@ migration-draft:
 # After a `git pull`: applies the migrations of the others to the dev DB and regenerates the client
 db-sync:
 	$(PRISMA) migrate deploy
+	$(PRISMA) generate
+
+# Fills the DB with the reference data (prisma/seed/).
+seed:
+	$(PRISMA) db seed
+
+# Drops the dev DB, reapplies every migration, then seeds it.
+db-reset:
+	$(PRISMA) migrate reset --force
+	$(PRISMA) db seed
 	$(PRISMA) generate
