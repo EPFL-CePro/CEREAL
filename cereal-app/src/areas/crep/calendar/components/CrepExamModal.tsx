@@ -280,59 +280,16 @@ export function CrepExamModal({
     if (!result.success) toast.error(result.error, { toasterId: "modal" })
   }
 
-  function updateBoxesState(examId: string, nextBoxes: string) {
-    setBoxes(nextBoxes)
+  // Updates one exam of the calendar, at the top and in extendedProps
+  function updateCalendarExam(examId: string, changes: Partial<EventInput>) {
     setExams((currentExams: EventSourceInput | undefined) =>
       Array.isArray(currentExams)
         ? currentExams.map((exam: EventInput) =>
             exam.id === examId
               ? {
                   ...exam,
-                  boxes: nextBoxes,
-                  extendedProps: {
-                    ...(exam.extendedProps || {}),
-                    boxes: nextBoxes,
-                  },
-                }
-              : exam,
-          )
-        : currentExams,
-    )
-  }
-
-  function updatePriceUnitState(examId: string, nextPriceUnit: string) {
-    setPriceUnit(nextPriceUnit)
-    setExams((currentExams: EventSourceInput | undefined) =>
-      Array.isArray(currentExams)
-        ? currentExams.map((exam: EventInput) =>
-            exam.id === examId
-              ? {
-                  ...exam,
-                  priceUnit: nextPriceUnit,
-                  extendedProps: {
-                    ...(exam.extendedProps || {}),
-                    priceUnit: nextPriceUnit,
-                  },
-                }
-              : exam,
-          )
-        : currentExams,
-    )
-  }
-
-  function updatePriceTotalState(examId: string, nextPriceTotal: string) {
-    setPriceTotal(nextPriceTotal)
-    setExams((currentExams: EventSourceInput | undefined) =>
-      Array.isArray(currentExams)
-        ? currentExams.map((exam: EventInput) =>
-            exam.id === examId
-              ? {
-                  ...exam,
-                  priceTotal: nextPriceTotal,
-                  extendedProps: {
-                    ...(exam.extendedProps || {}),
-                    priceTotal: nextPriceTotal,
-                  },
+                  ...changes,
+                  extendedProps: { ...exam.extendedProps, ...changes },
                 }
               : exam,
           )
@@ -770,7 +727,8 @@ export function CrepExamModal({
                   if (!crepExamId) return
 
                   const nextBoxes = e.target.value
-                  updateBoxesState(crepExamId, nextBoxes)
+                  setBoxes(nextBoxes)
+                  updateCalendarExam(crepExamId, { boxes: nextBoxes })
                   saveField(crepExamId, { boxes: Number(nextBoxes) })
                 }}
               />
@@ -792,7 +750,8 @@ export function CrepExamModal({
                     if (!crepExamId) return
 
                     const nextPriceUnit = e.target.value
-                    updatePriceUnitState(crepExamId, nextPriceUnit)
+                    setPriceUnit(nextPriceUnit)
+                    updateCalendarExam(crepExamId, { priceUnit: nextPriceUnit })
                     saveField(crepExamId, { price_unit: Number(nextPriceUnit) })
                   }}
                 />
@@ -810,7 +769,10 @@ export function CrepExamModal({
                     if (!crepExamId) return
 
                     const nextPriceTotal = e.target.value
-                    updatePriceTotalState(crepExamId, nextPriceTotal)
+                    setPriceTotal(nextPriceTotal)
+                    updateCalendarExam(crepExamId, {
+                      priceTotal: nextPriceTotal,
+                    })
                     saveField(crepExamId, {
                       price_total: Number(nextPriceTotal),
                     })
