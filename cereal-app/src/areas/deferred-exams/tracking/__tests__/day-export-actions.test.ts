@@ -11,6 +11,7 @@ import {
 } from "@/areas/deferred-exams/tracking/types"
 import { requirePermission } from "@/lib/auth/require-permission"
 import { fetchMultiplePersonsBySciper } from "@/lib/epfl/epfl-api"
+import { toCsv } from "@/lib/files/csv"
 
 // Everything around the action is replaced: only its logic is tested
 vi.mock("@/lib/auth/require-permission", () => ({
@@ -25,7 +26,7 @@ vi.mock("@/lib/epfl/epfl-api", () => ({
 
 const BOM = "﻿"
 const HEADER =
-  "PLACE,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,AM/PM,START,END,EXTRA_TIME,BREAKS,TABLET"
+  "PLACE,ROOM,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,DATE,AM/PM,START,END,EXTRA_TIME,BREAKS,TABLET"
 
 function registration(
   sciper: number,
@@ -132,18 +133,18 @@ describe("exportDeferredSessionDay", () => {
     expect(requirePermission).toHaveBeenCalled()
     // Each student is fetched once, even with two exams
     expect(fetchMultiplePersonsBySciper).toHaveBeenCalledWith("111111,222222")
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       success: true,
-      file: {
-        filename: "deferred_2026-07-06_AM-PM.csv",
-        content:
-          `${BOM}${HEADER}\r\n` +
-          ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-101,CS-101 name,AM,08:00,10:00,,,\r\n" +
-          ",alan.turing@epfl.ch,222222,Alan,Turing,CS-101,CS-101 name,AM,08:00,10:00,,,\r\n" +
-          ",alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,PM,13:15,15:15,,,\r\n",
-      },
+      file: { name: "deferred_2026-07-06_AM-PM" },
       warnings: [],
     })
+    if (!result.success || !result.file) throw new Error("No file")
+    expect(toCsv(result.file.cells)).toBe(
+      `${BOM}${HEADER}\r\n` +
+        ",,ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-101,CS-101 name,06.07.2026,AM,08:00,10:00,,,\r\n" +
+        ",,alan.turing@epfl.ch,222222,Alan,Turing,CS-101,CS-101 name,06.07.2026,AM,08:00,10:00,,,\r\n" +
+        ",,alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,06.07.2026,PM,13:15,15:15,,,\r\n",
+    )
   })
 
   it("exports only the chosen slot", async () => {
@@ -152,10 +153,10 @@ describe("exportDeferredSessionDay", () => {
     expect(fetchMultiplePersonsBySciper).toHaveBeenCalledWith("222222")
     expect(result).toMatchObject({
       success: true,
-      file: { filename: "deferred_2026-07-06_PM.csv" },
+      file: { name: "deferred_2026-07-06_PM" },
     })
     if (!result.success || !result.file) throw new Error("No file")
-    expect(result.file.content).not.toContain("CS-101")
+    expect(toCsv(result.file.cells)).not.toContain("CS-101")
   })
 
   it("gives no file when no student is accepted in the slot", async () => {
@@ -182,8 +183,8 @@ describe("exportDeferredSessionDay", () => {
       warnings: ["No email found for 1 student: their EMAIL cell is empty."],
     })
     if (!result.success || !result.file) throw new Error("No file")
-    expect(result.file.content).toContain(
-      ",,222222,Alan,Turing,MATH-101,MATH-101 name,PM,13:15,15:15,,,",
+    expect(toCsv(result.file.cells)).toContain(
+      ",,,222222,Alan,Turing,MATH-101,MATH-101 name,06.07.2026,PM,13:15,15:15,,,",
     )
   })
 
@@ -201,8 +202,8 @@ describe("exportDeferredSessionDay", () => {
       ],
     })
     if (!result.success || !result.file) throw new Error("No file")
-    expect(result.file.content).toContain(
-      ",,111111,Ada,Lovelace,CS-101,CS-101 name,AM,08:00,10:00,,,",
+    expect(toCsv(result.file.cells)).toContain(
+      ",,,111111,Ada,Lovelace,CS-101,CS-101 name,06.07.2026,AM,08:00,10:00,,,",
     )
   })
 
@@ -225,8 +226,8 @@ describe("exportDeferredSessionDay", () => {
       ],
     })
     if (!result.success || !result.file) throw new Error("No file")
-    expect(result.file.content).toContain(
-      ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-101,CS-101 name,AM,,,,,",
+    expect(toCsv(result.file.cells)).toContain(
+      ",,ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-101,CS-101 name,06.07.2026,AM,,,,,",
     )
   })
 

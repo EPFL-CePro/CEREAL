@@ -7,15 +7,24 @@ import {
 import { type SacStatus } from "@/areas/deferred-exams/shared/types/sac-status"
 import { type AccommodationDisplay } from "@/areas/deferred-exams/shared/utils/accommodation-display"
 import {
-  buildDayExportCsv,
+  getDayExportCells,
   getDayExportFilename,
   getDayExportRows,
   getDayExportTimeWarnings,
 } from "@/areas/deferred-exams/tracking/utils/day-export"
+import { toCsv } from "@/lib/files/csv"
 
 const BOM = "﻿"
 const HEADER =
-  "PLACE,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,AM/PM,START,END,EXTRA_TIME,BREAKS,TABLET"
+  "PLACE,ROOM,EMAIL,SCIPER,FIRSTNAME,LASTNAME,COURSE_CODE,COURSE_NAME,DATE,AM/PM,START,END,EXTRA_TIME,BREAKS,TABLET"
+
+const DATE = new Date("2026-07-06T00:00:00.000Z")
+
+// The cells as a CSV file, easier to read
+const toDayCsv = (
+  rows: ReturnType<typeof getDayExportRows>,
+  emails: Map<number, string>,
+) => toCsv(getDayExportCells(rows, emails, DATE))
 
 const NO_ACCOMMODATIONS: AccommodationDisplay = {
   status: "reviewed",
@@ -141,8 +150,8 @@ describe("getDayExportRows", () => {
   })
 })
 
-describe("buildDayExportCsv", () => {
-  it("writes the rows with an empty PLACE column", () => {
+describe("getDayExportCells", () => {
+  it("writes the rows with the date of the exam, and empty PLACE and ROOM columns", () => {
     const rows = getDayExportRows(day, "both", HOURS)
     const emails = new Map([
       [111111, "ada.lovelace@epfl.ch"],
@@ -150,12 +159,12 @@ describe("buildDayExportCsv", () => {
       [333333, "grace.hopper@epfl.ch"],
     ])
 
-    expect(buildDayExportCsv(rows, emails)).toBe(
+    expect(toDayCsv(rows, emails)).toBe(
       `${BOM}${HEADER}\r\n` +
-        ",grace.hopper@epfl.ch,333333,Grace,Hopper,CS-100,CS-100 name,AM,08:00,10:00,,,\r\n" +
-        ",ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-200,CS-200 name,AM,08:00,10:00,,,\r\n" +
-        ",alan.turing@epfl.ch,222222,Alan,Turing,CS-200,CS-200 name,AM,08:00,10:00,,,\r\n" +
-        ",alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,PM,13:15,15:15,,,\r\n",
+        ",,grace.hopper@epfl.ch,333333,Grace,Hopper,CS-100,CS-100 name,06.07.2026,AM,08:00,10:00,,,\r\n" +
+        ",,ada.lovelace@epfl.ch,111111,Ada,Lovelace,CS-200,CS-200 name,06.07.2026,AM,08:00,10:00,,,\r\n" +
+        ",,alan.turing@epfl.ch,222222,Alan,Turing,CS-200,CS-200 name,06.07.2026,AM,08:00,10:00,,,\r\n" +
+        ",,alan.turing@epfl.ch,222222,Alan,Turing,MATH-101,MATH-101 name,06.07.2026,PM,13:15,15:15,,,\r\n",
     )
   })
 
@@ -166,8 +175,8 @@ describe("buildDayExportCsv", () => {
       HOURS,
     )
 
-    expect(buildDayExportCsv(rows, new Map())).toBe(
-      `${BOM}${HEADER}\r\n,,111111,Ada,Lovelace,CS-100,CS-100 name,AM,08:00,10:00,,,\r\n`,
+    expect(toDayCsv(rows, new Map())).toBe(
+      `${BOM}${HEADER}\r\n,,,111111,Ada,Lovelace,CS-100,CS-100 name,06.07.2026,AM,08:00,10:00,,,\r\n`,
     )
   })
 
@@ -183,8 +192,8 @@ describe("buildDayExportCsv", () => {
       HOURS,
     )
 
-    expect(buildDayExportCsv(rows, new Map())).toBe(
-      `${BOM}${HEADER}\r\n,,111111,Ada,Lovelace,CS-100,"Analysis I, part 2",AM,08:00,10:00,,,\r\n`,
+    expect(toDayCsv(rows, new Map())).toBe(
+      `${BOM}${HEADER}\r\n,,,111111,Ada,Lovelace,CS-100,"Analysis I, part 2",06.07.2026,AM,08:00,10:00,,,\r\n`,
     )
   })
 })
@@ -228,10 +237,10 @@ describe("accommodations", () => {
       HOURS,
     )
 
-    expect(buildDayExportCsv(rows, new Map())).toBe(
+    expect(toDayCsv(rows, new Map())).toBe(
       `${BOM}${HEADER}\r\n` +
-        ",,555555,Yan,Young,CS-100,CS-100 name,AM,TO REVIEW,TO REVIEW,TO REVIEW,TO REVIEW,TO REVIEW\r\n" +
-        ",,444444,Zoe,Zimmer,CS-100,CS-100 name,AM,08:00,10:40,33.33%,20%,Yes\r\n",
+        ",,,555555,Yan,Young,CS-100,CS-100 name,06.07.2026,AM,TO REVIEW,TO REVIEW,TO REVIEW,TO REVIEW,TO REVIEW\r\n" +
+        ",,,444444,Zoe,Zimmer,CS-100,CS-100 name,06.07.2026,AM,08:00,10:40,33.33%,20%,Yes\r\n",
     )
   })
 })
@@ -338,10 +347,10 @@ describe("times", () => {
       [MORNING],
     )
 
-    expect(buildDayExportCsv(rows, new Map())).toBe(
+    expect(toDayCsv(rows, new Map())).toBe(
       `${BOM}${HEADER}\r\n` +
-        ",,666666,Xavier,Xu,CS-100,CS-100 name,AM,UNKNOWN DURATION,UNKNOWN DURATION,,,\r\n" +
-        ",,222222,Alan,Turing,MATH-101,MATH-101 name,PM,,,,,\r\n",
+        ",,,666666,Xavier,Xu,CS-100,CS-100 name,06.07.2026,AM,UNKNOWN DURATION,UNKNOWN DURATION,,,\r\n" +
+        ",,,222222,Alan,Turing,MATH-101,MATH-101 name,06.07.2026,PM,,,,,\r\n",
     )
   })
 })
@@ -416,17 +425,11 @@ describe("getDayExportTimeWarnings", () => {
 })
 
 describe("getDayExportFilename", () => {
-  const date = new Date("2026-07-06T00:00:00.000Z")
-
   it("names the file after the day and the slots", () => {
-    expect(getDayExportFilename(date, "morning")).toBe(
-      "deferred_2026-07-06_AM.csv",
+    expect(getDayExportFilename(DATE, "morning")).toBe("deferred_2026-07-06_AM")
+    expect(getDayExportFilename(DATE, "afternoon")).toBe(
+      "deferred_2026-07-06_PM",
     )
-    expect(getDayExportFilename(date, "afternoon")).toBe(
-      "deferred_2026-07-06_PM.csv",
-    )
-    expect(getDayExportFilename(date, "both")).toBe(
-      "deferred_2026-07-06_AM-PM.csv",
-    )
+    expect(getDayExportFilename(DATE, "both")).toBe("deferred_2026-07-06_AM-PM")
   })
 })
