@@ -39,7 +39,7 @@ export type MailResult =
   | { status: "disabled"; sentEmailId: number | null }
   | { status: "failed"; sentEmailId: number | null }
 
-function getMailSubjectPrefix() {
+export function getMailSubjectPrefix() {
   return process.env.CEREAL_ENV === "test" ? "TEST - " : ""
 }
 

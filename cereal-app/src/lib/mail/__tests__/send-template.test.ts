@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma"
 
 import { renderString } from "../render"
 import { sendMail } from "../send"
-import { sendTemplatedMail } from "../send-template"
+import { previewTemplatedMail, sendTemplatedMail } from "../send-template"
 import { EMAIL_TEMPLATES } from "../templates"
 
 vi.mock("@/lib/prisma", () => ({
@@ -14,6 +14,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("../send", () => ({
   sendMail: vi.fn(),
   isMailEnabled: vi.fn(),
+  getMailSubjectPrefix: () => "TEST - ",
 }))
 
 const context = {
@@ -141,5 +142,32 @@ describe("sendTemplatedMail", () => {
     })
     expect(sendMail).not.toHaveBeenCalled()
     expect(logger.error).toHaveBeenCalled()
+  })
+})
+
+describe("previewTemplatedMail", () => {
+  it("gives the email that would be sent, without sending it", async () => {
+    vi.mocked(prisma.email_template.findUnique).mockResolvedValue({
+      id: 1,
+      template_key: "archiving_confirmation",
+      section: "CEREAL",
+      name: "Archiving confirmation",
+      subject: "Archive of {{courseName}}",
+      body: "Hello {{registrant.email}}",
+      recipients_to: null,
+      recipients_cc: "",
+      reply_to: "",
+    })
+
+    expect(
+      await previewTemplatedMail("archiving_confirmation", context),
+    ).toEqual({
+      subject: "TEST - Archive of Programming",
+      body: "Hello ada@epfl.ch",
+      to: "ada@epfl.ch",
+      cc: "",
+      replyTo: "",
+    })
+    expect(sendMail).not.toHaveBeenCalled()
   })
 })

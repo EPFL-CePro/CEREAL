@@ -4,12 +4,18 @@ import { logger } from "@/lib/logger"
 import { prisma } from "@/lib/prisma"
 
 import { type TemplateContext, renderString } from "./render"
-import { type MailAttachment, type MailResult, sendMail } from "./send"
+import {
+  getMailSubjectPrefix,
+  type MailAttachment,
+  type MailResult,
+  sendMail,
+} from "./send"
 import { type SentEmailLinks } from "./sent-email"
 import {
   EMAIL_TEMPLATES,
   type EmailTemplateKey,
   resolveTemplate,
+  type TemplateContent,
   type TemplateDefinition,
 } from "./templates"
 
@@ -29,8 +35,38 @@ export type MailRecordOptions = {
 
 const log = logger.child({ module: "mail" })
 
-// Sends the template customized by an admin if there is one, otherwise the default of the code.
-// The SMTP account always comes from the code. Never throws, like sendMail.
+// Fills the template customized by an admin if there is one, otherwise the default of the code.
+// Throws if the template can't be read.
+async function buildTemplatedMail(
+  key: EmailTemplateKey,
+  context: TemplateContext,
+): Promise<TemplateContent> {
+  // null if no admin has changed this template
+  const customizedTemplate = await prisma.email_template.findUnique({
+    where: { template_key: key },
+  })
+  const content = resolveTemplate(key, customizedTemplate)
+
+  return {
+    subject: renderString(content.subject, context),
+    body: renderString(content.body, context),
+    to: renderString(content.to, context),
+    cc: renderString(content.cc, context),
+    replyTo: renderString(content.replyTo, context),
+  }
+}
+
+// The email as sendTemplatedMail would send it, without sending nor recording anything.
+// Throws if the template can't be read.
+export async function previewTemplatedMail(
+  key: EmailTemplateKey,
+  context: TemplateContext,
+): Promise<TemplateContent> {
+  const mail = await buildTemplatedMail(key, context)
+  return { ...mail, subject: `${getMailSubjectPrefix()}${mail.subject}` }
+}
+
+// Sends the filled template. The SMTP account always comes from the code. Never throws, like sendMail.
 export async function sendTemplatedMail(
   key: EmailTemplateKey,
   context: TemplateContext,
@@ -39,32 +75,22 @@ export async function sendTemplatedMail(
 ): Promise<MailResult> {
   const definition: TemplateDefinition = EMAIL_TEMPLATES[key]
 
-  let content
+  let mail: TemplateContent
   try {
-    // null if no admin has changed this template
-    const customizedTemplate = await prisma.email_template.findUnique({
-      where: { template_key: key },
-    })
-    content = resolveTemplate(key, customizedTemplate)
+    mail = await buildTemplatedMail(key, context)
   } catch (error) {
     log.error({ err: error, template: key }, "Email template not read")
     // Nothing was built, so there is nothing to record
     return { status: "failed", sentEmailId: null }
   }
 
-  const subject = renderString(content.subject, context)
-  const body = renderString(content.body, context)
-  const to = renderString(content.to, context)
-  const cc = renderString(content.cc, context)
-  const replyTo = renderString(content.replyTo, context)
-
   return sendMail({
     kind: key,
-    to,
-    subject,
-    body,
-    cc,
-    replyTo: replyTo || undefined,
+    to: mail.to,
+    subject: mail.subject,
+    body: mail.body,
+    cc: mail.cc,
+    replyTo: mail.replyTo || undefined,
     account: definition.account ?? "default",
     attachments,
     sentBy: record.sentBy ?? null,
