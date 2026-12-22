@@ -584,6 +584,68 @@ The CePro team
       replyTo: "",
     },
   },
+
+  deferred_exam_convocation: {
+    section: "CEREAL",
+    name: "Deferred exam: convocation sent to the students",
+    account: "deferred_exams",
+    placeholders: [
+      { token: "student.email", desc: "Student (email)" },
+      { token: "student.firstName", desc: "First name of the student" },
+      { token: "student.lastName", desc: "Last name of the student" },
+      { token: "examCode", desc: "Exam code" },
+      { token: "examName", desc: "Exam name" },
+      { token: "examDate", desc: "Date of the deferred exam (DD.MM.YYYY)" },
+      { token: "startTime", desc: "Start time of the student (HH:MM)" },
+      { token: "endTime", desc: "End time of the student (HH:MM)" },
+      { token: "room", desc: "Room" },
+      { token: "roomLink", desc: "Link to the room on plan.epfl.ch" },
+    ],
+    defaults: {
+      subject:
+        "Convocation à l’examen différé {{examCode}} du {{examDate}} / Deferred exam convocation {{examCode}} on {{examDate}}",
+      body: `
+---English below---
+
+Bonjour {{student.firstName}} {{student.lastName}},
+
+Nous vous confirmons que vous vous êtes inscrit·e à l’examen différé de {{examCode}} – {{examName}}.
+
+Vous êtes convoqué·e le {{examDate}} à {{startTime}} (heure de début de l’épreuve). Merci de vous présenter 5 minutes avant l’heure indiquée.
+L’examen se terminera à {{endTime}}.
+Cet horaire inclut un éventuel aménagement dont vous pourriez bénéficier.
+
+Salle : {{room}}
+Plan d’accès : {{roomLink}}
+
+En cas de questions, merci de contacter services.etudiants@epfl.ch.
+
+Cordialement,
+L’équipe du CePro
+
+////////////////////
+
+Hello {{student.firstName}} {{student.lastName}},
+
+We confirm that you are registered for the deferred exam of {{examCode}} – {{examName}}.
+
+You are required to attend on {{examDate}} at {{startTime}} (start time of the exam). Please arrive 5 minutes before the time indicated.
+The exam will end at {{endTime}}.
+This schedule includes any accommodations you may be entitled to.
+
+Room: {{room}}
+Map: {{roomLink}}
+
+If you have any questions, please contact services.etudiants@epfl.ch.
+
+Best regards,
+The CePro team
+`,
+      to: "{{student.email}}",
+      cc: "",
+      replyTo: "cepro.ge@epfl.ch",
+    },
+  },
 } satisfies Record<string, TemplateDefinition>
 
 // Keys are derived from the registry, so adding or removing a template is a
