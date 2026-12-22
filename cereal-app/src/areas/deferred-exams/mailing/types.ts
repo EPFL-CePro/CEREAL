@@ -44,3 +44,10 @@ export type CheckedMailingRow = MailingRow & {
     // "changed": sent with another room or other times
     | { status: "already_sent" | "changed"; sent: SentConvocation }
   )
+
+// What happened to a row given to sendConvocations
+export type ConvocationResult = {
+  rowNumber: number
+  status: "sent" | "failed" | "skipped"
+  message?: string // Why it was not sent, or a warning when it was
+}

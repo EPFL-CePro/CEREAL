@@ -10,7 +10,7 @@ import type { Prisma, sent_email_status } from "@/generated/prisma/client"
 // Add the relation name here when a new sent_email_<feature> table is created.
 export type SentEmailLinks = Pick<
   Prisma.sent_emailCreateInput,
-  "deferred_session_exams"
+  "deferred_session_exams" | "deferred_mailing"
 >
 
 export type SentEmailInput = {
