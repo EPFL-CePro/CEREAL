@@ -231,7 +231,7 @@ export default function CreateDeferredSessionModal({
     >
       <form
         aria-labelledby="create-session-title"
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-lg bg-white p-6 shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-[70vw] flex-col rounded-lg bg-white p-6 shadow-xl"
         onSubmit={handleSubmit}
         role="dialog"
       >
