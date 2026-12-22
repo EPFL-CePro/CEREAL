@@ -192,6 +192,7 @@ model deferred_session {
   is_active  Boolean                @default(false)
   created_at DateTime               @default(now()) @db.DateTime(0)
   days       deferred_session_day[]
+  mailings   deferred_mailing[]
 
   @@unique([name])
 }
@@ -247,6 +248,7 @@ model sent_email {
 
   attachments            sent_email_attachment[]
   deferred_session_exams sent_email_deferred_session_exam[]
+  deferred_mailing       sent_email_deferred_mailing?
 
   @@index([kind])
   @@index([sent_at])
@@ -275,6 +277,36 @@ model sent_email_deferred_session_exam {
   exam                     deferred_session_exam @relation(fields: [deferred_session_exam_id], references: [id], onDelete: Cascade)
 
   @@id([sent_email_id, deferred_session_exam_id])
+}
+
+// Convocations sent to the students of a day of a deferred session, from an uploaded xlsx file
+model deferred_mailing {
+  id         Int                           @id @default(autoincrement())
+  session_id Int
+  exam_date  DateTime                      @db.Date // day of the deferred exams, the same for every row of the file
+  file_name  String                        @db.VarChar(255)
+  row_count  Int // convocations to send: some may have failed
+  created_by Int // admin's sciper
+  created_at DateTime                      @default(now()) @db.DateTime(0)
+  session    deferred_session              @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  emails     sent_email_deferred_mailing[]
+
+  @@index([session_id, exam_date])
+}
+
+// One convocation: what the student was told, to find the ones already sent or changed since
+model sent_email_deferred_mailing {
+  sent_email_id Int              @id
+  mailing_id    Int
+  student_email String           @db.VarChar(255)
+  exam_code     String           @db.VarChar(30)
+  start_time    String           @db.VarChar(5)
+  end_time      String           @db.VarChar(5)
+  room          String           @db.VarChar(100)
+  sent_email    sent_email       @relation(fields: [sent_email_id], references: [id], onDelete: Cascade)
+  mailing       deferred_mailing @relation(fields: [mailing_id], references: [id], onDelete: Cascade)
+
+  @@index([mailing_id])
 }
 
 enum deferred_exam_slot {

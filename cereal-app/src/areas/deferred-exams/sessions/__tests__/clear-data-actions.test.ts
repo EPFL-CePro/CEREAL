@@ -14,6 +14,7 @@ vi.mock("@/lib/prisma", () => ({
     $transaction: vi.fn(),
     sent_email: { deleteMany: vi.fn() },
     sent_email_deferred_session_exam: { deleteMany: vi.fn() },
+    deferred_mailing: { deleteMany: vi.fn() },
     deferred_exam_registration: { deleteMany: vi.fn() },
     exam_student_absence: { deleteMany: vi.fn() },
   },
@@ -32,6 +33,9 @@ beforeEach(() => {
   vi.mocked(prisma.sent_email_deferred_session_exam.deleteMany).mockReturnValue(
     "email links" as never,
   )
+  vi.mocked(prisma.deferred_mailing.deleteMany).mockReturnValue(
+    "mailings" as never,
+  )
   vi.mocked(prisma.deferred_exam_registration.deleteMany).mockReturnValue(
     "registrations" as never,
   )
@@ -41,9 +45,10 @@ beforeEach(() => {
 })
 
 describe("clearDeferredExamsData", () => {
-  it("deletes the three tables in one transaction, registrations before absences", async () => {
+  it("deletes the four tables in one transaction, registrations before absences", async () => {
     transaction.mockResolvedValue([
       { count: 2 },
+      { count: 1 },
       { count: 5 },
       { count: 3 },
     ] as never)
@@ -54,13 +59,15 @@ describe("clearDeferredExamsData", () => {
     expect(transaction).toHaveBeenCalledTimes(1)
     expect(transaction).toHaveBeenCalledWith([
       "email links",
+      "mailings",
       "registrations",
       "absences",
     ])
-    // Only the links to the exams: sent_email is a log, never cleared
+    // Only the links and the mailings: sent_email is a log, never cleared
     expect(
       prisma.sent_email_deferred_session_exam.deleteMany,
     ).toHaveBeenCalledWith()
+    expect(prisma.deferred_mailing.deleteMany).toHaveBeenCalledWith()
     expect(prisma.sent_email.deleteMany).not.toHaveBeenCalled()
     expect(prisma.deferred_exam_registration.deleteMany).toHaveBeenCalledWith()
     expect(prisma.exam_student_absence.deleteMany).toHaveBeenCalledWith()
