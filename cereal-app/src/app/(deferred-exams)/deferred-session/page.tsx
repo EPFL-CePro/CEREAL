@@ -1,6 +1,8 @@
+import { MailingButton } from "@/areas/deferred-exams/mailing/components/MailingButton"
 import { getActiveDeferredSessionTracking } from "@/areas/deferred-exams/shared/database"
 import { DeferredSessionTracking } from "@/areas/deferred-exams/tracking/components/DeferredSessionTracking"
 import { auth } from "@/auth"
+import { formatDateOnlyValue } from "@/lib/dates/date-time"
 
 export const metadata = {
   title: "Deferred exams - Session tracking",
@@ -23,7 +25,15 @@ export default async function Page() {
       </div>
 
       {tracking ? (
-        <DeferredSessionTracking tracking={tracking} />
+        <DeferredSessionTracking
+          renderDayActions={(day) => (
+            <MailingButton
+              dayId={day.id}
+              examDate={formatDateOnlyValue(day.date)}
+            />
+          )}
+          tracking={tracking}
+        />
       ) : (
         <p className="rounded-md border border-dashed border-slate-300 px-3 py-4 text-center text-sm text-slate-500">
           No active deferred session. Activate one in the admin page.

@@ -7,6 +7,7 @@ import { TeacherEmailButton } from "@/areas/deferred-exams/tracking/components/T
 import {
   type DeferredSessionTracking as Tracking,
   type RegistrationCounts,
+  type TrackedDay,
   type TrackedExam,
   type TrackedRegistration,
 } from "@/areas/deferred-exams/tracking/types"
@@ -157,7 +158,14 @@ function ExamBlock({ exam }: { exam: TrackedExam }) {
   )
 }
 
-export function DeferredSessionTracking({ tracking }: { tracking: Tracking }) {
+export function DeferredSessionTracking({
+  tracking,
+  renderDayActions,
+}: {
+  tracking: Tracking
+  // Buttons of the other features, next to the export of the day
+  renderDayActions?: (day: TrackedDay) => React.ReactNode
+}) {
   return (
     <div className="grid gap-4">
       {tracking.unmatched.length > 0 && (
@@ -192,6 +200,7 @@ export function DeferredSessionTracking({ tracking }: { tracking: Tracking }) {
               {formatCounts(day.counts)}
             </span>
             <DayExportButton dayId={day.id} dayLabel={formatDay(day.date)} />
+            {renderDayActions?.(day)}
           </summary>
 
           <div className="grid gap-2 border-t border-slate-200 p-3">
