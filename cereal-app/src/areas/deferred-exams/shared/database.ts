@@ -2,6 +2,7 @@
 // TODO - Split by feature: absences → absences/actions.ts, session CRUD → sessions/actions.ts, getActiveDeferredSessionTracking → tracking/server/queries.ts
 // TODO - Reads only used by pages and API routes must leave this "use server" file for server-only files (import "server-only")
 // TODO - shared/ must not import a feature: the imports of tracking/ and sessions/ go away with the split
+import { diffSessionDays } from "@/areas/deferred-exams/sessions/utils/session-days-diff"
 import { getSessionScheduleError } from "@/areas/deferred-exams/sessions/utils/session-schedule"
 import {
   getBOFileDecisionsBySciper,
@@ -9,7 +10,9 @@ import {
 } from "@/areas/deferred-exams/shared/server/files"
 import {
   type DeferredSession,
+  type DeferredSessionDay,
   type NewDeferredSession,
+  type NewDeferredSessionExam,
 } from "@/areas/deferred-exams/shared/types/deferred-session"
 import { toSaeDecision } from "@/areas/deferred-exams/shared/utils/accommodation-display"
 import {
@@ -149,7 +152,7 @@ export async function insertDeferredSession(
       data: {
         name: deferredSession.name,
         is_active: deferredSession.is_active,
-        days: { create: toDaysCreate(deferredSession) },
+        days: { create: toDaysCreate(deferredSession.days) },
       },
       include: deferredSessionInclude,
     })
@@ -157,7 +160,8 @@ export async function insertDeferredSession(
   return toDeferredSession(created)
 }
 
-// Days and exams are replaced: delete them (exams cascade) and recreate them, in one transaction
+// Only what has changed is written: the days and exams still there keep their id,
+// and so their links (e.g. the email sent to the teachers)
 export async function updateDeferredSession(
   id: number,
   deferredSession: NewDeferredSession,
@@ -165,13 +169,17 @@ export async function updateDeferredSession(
   await requirePermission(Permission.ADMIN)
   assertValidSessionSchedule(deferredSession)
   const updated = await prisma.$transaction(async (tx) => {
+    const current = await tx.deferred_session.findUniqueOrThrow({
+      where: { id },
+      include: deferredSessionInclude,
+    })
     if (deferredSession.is_active) await deactivateDeferredSessions(tx)
     return tx.deferred_session.update({
       where: { id },
       data: {
         name: deferredSession.name,
         is_active: deferredSession.is_active,
-        days: { deleteMany: {}, create: toDaysCreate(deferredSession) },
+        days: toDaysUpdate(toDeferredSession(current).days, deferredSession),
       },
       include: deferredSessionInclude,
     })
@@ -193,26 +201,60 @@ function deactivateDeferredSessions(tx: Prisma.TransactionClient) {
   })
 }
 
-function toDaysCreate(deferredSession: NewDeferredSession) {
-  return deferredSession.days.map((day) => ({
+function toDaysCreate(days: NewDeferredSession["days"]) {
+  return days.map((day) => ({
     date: day.date,
-    slots: {
-      create: day.slots.map((slot) => ({
-        slot: slot.slot,
-        start_time: slot.start_time,
-        end_time: slot.end_time,
-        extra_time_placement: slot.extra_time_placement,
-      })),
-    },
-    exams: {
-      create: day.exams.map((exam) => ({
-        exam_code: exam.exam_code,
-        exam_name: exam.exam_name,
-        teachers: exam.teachers,
-        slot: exam.slot,
-      })),
-    },
+    slots: { create: toSlotsCreate(day.slots) },
+    exams: { create: day.exams.map(toExamData) },
   }))
+}
+
+function toDaysUpdate(
+  currentDays: DeferredSessionDay[],
+  deferredSession: NewDeferredSession,
+) {
+  const { removedIds, kept, added } = diffSessionDays(
+    currentDays,
+    deferredSession.days,
+  )
+  return {
+    deleteMany: { id: { in: removedIds } },
+    update: kept.map(({ id, slots, exams }) => ({
+      where: { id },
+      data: {
+        // Nothing is linked to the slots: they are replaced
+        slots: { deleteMany: {}, create: toSlotsCreate(slots) },
+        exams: {
+          deleteMany: { id: { in: exams.removedIds } },
+          update: exams.updated.map(({ id: examId, exam }) => ({
+            where: { id: examId },
+            data: toExamData(exam),
+          })),
+          create: exams.added.map(toExamData),
+        },
+      },
+    })),
+    create: toDaysCreate(added),
+  }
+}
+
+// Only the known columns: the input comes from the browser
+function toSlotsCreate(slots: DeferredSessionDay["slots"]) {
+  return slots.map((slot) => ({
+    slot: slot.slot,
+    start_time: slot.start_time,
+    end_time: slot.end_time,
+    extra_time_placement: slot.extra_time_placement,
+  }))
+}
+
+function toExamData(exam: NewDeferredSessionExam) {
+  return {
+    exam_code: exam.exam_code,
+    exam_name: exam.exam_name,
+    teachers: exam.teachers,
+    slot: exam.slot,
+  }
 }
 
 export async function deleteDeferredSession(
