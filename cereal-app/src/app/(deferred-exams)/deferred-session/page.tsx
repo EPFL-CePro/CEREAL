@@ -1,7 +1,10 @@
 import { MailingButton } from "@/areas/deferred-exams/mailing/components/MailingButton"
+import { MailingHistory } from "@/areas/deferred-exams/mailing/components/MailingHistory"
+import { getActiveSessionMailings } from "@/areas/deferred-exams/mailing/server/queries"
 import { getActiveDeferredSessionTracking } from "@/areas/deferred-exams/shared/database"
 import { DeferredSessionTracking } from "@/areas/deferred-exams/tracking/components/DeferredSessionTracking"
 import { auth } from "@/auth"
+import Callout from "@/components/ui/Callout"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
 
 export const metadata = {
@@ -15,7 +18,16 @@ export default async function Page() {
   const session = await auth()
   if (!session?.user) return
 
-  const tracking = await getActiveDeferredSessionTracking()
+  const [tracking, mailings] = await Promise.all([
+    getActiveDeferredSessionTracking(),
+    getActiveSessionMailings(),
+  ])
+
+  // The day was moved or removed after its students were convoked
+  const days = tracking?.days.map(({ date }) => formatDateOnlyValue(date)) ?? []
+  const mailingsWithoutDay = mailings.filter(
+    ({ examDate }) => !days.includes(examDate),
+  )
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -24,12 +36,30 @@ export default async function Page() {
         {tracking && <p className="text-slate-500">{tracking.name}</p>}
       </div>
 
+      {mailingsWithoutDay.length > 0 && (
+        <Callout
+          type="warning"
+          title="Convocations were sent for a day that is no longer in the session"
+        >
+          <div className="mt-2 text-slate-900">
+            <MailingHistory mailings={mailingsWithoutDay} showExamDate />
+          </div>
+        </Callout>
+      )}
+
       {tracking ? (
         <DeferredSessionTracking
           renderDayActions={(day) => (
             <MailingButton
               dayId={day.id}
               examDate={formatDateOnlyValue(day.date)}
+            />
+          )}
+          renderDayDetails={(day) => (
+            <MailingHistory
+              mailings={mailings.filter(
+                ({ examDate }) => examDate === formatDateOnlyValue(day.date),
+              )}
             />
           )}
           tracking={tracking}

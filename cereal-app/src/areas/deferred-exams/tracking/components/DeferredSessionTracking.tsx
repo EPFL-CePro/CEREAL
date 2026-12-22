@@ -161,10 +161,13 @@ function ExamBlock({ exam }: { exam: TrackedExam }) {
 export function DeferredSessionTracking({
   tracking,
   renderDayActions,
+  renderDayDetails,
 }: {
   tracking: Tracking
   // Buttons of the other features, next to the export of the day
   renderDayActions?: (day: TrackedDay) => React.ReactNode
+  // Content of the other features, above the exams of the day
+  renderDayDetails?: (day: TrackedDay) => React.ReactNode
 }) {
   return (
     <div className="grid gap-4">
@@ -204,6 +207,7 @@ export function DeferredSessionTracking({
           </summary>
 
           <div className="grid gap-2 border-t border-slate-200 p-3">
+            {renderDayDetails?.(day)}
             {day.exams.length === 0 && (
               <p className="text-sm text-slate-500">No exam on this day.</p>
             )}

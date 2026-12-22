@@ -51,3 +51,14 @@ export type ConvocationResult = {
   status: "sent" | "failed" | "skipped"
   message?: string // Why it was not sent, or a warning when it was
 }
+
+// A mailing already done, with the convocations that were really sent
+export type MailingSummary = {
+  id: number
+  examDate: string // YYYY-MM-DD
+  fileName: string
+  rowCount: number // Convocations to send: some may have failed
+  createdAt: Date
+  createdBy: string // Name of the admin, their sciper when it is unknown
+  convocations: (SentConvocation & { id: number })[]
+}
