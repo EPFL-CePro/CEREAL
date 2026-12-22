@@ -13,6 +13,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     $transaction: vi.fn(),
     sent_email: { deleteMany: vi.fn() },
+    sent_email_deferred_session_exam: { deleteMany: vi.fn() },
     deferred_exam_registration: { deleteMany: vi.fn() },
     exam_student_absence: { deleteMany: vi.fn() },
   },
@@ -28,6 +29,9 @@ beforeEach(() => {
     sciper: "123456",
   } as Awaited<ReturnType<typeof requirePermission>>)
   // Each deleteMany returns a marker: the order given to the transaction can be checked
+  vi.mocked(prisma.sent_email_deferred_session_exam.deleteMany).mockReturnValue(
+    "email links" as never,
+  )
   vi.mocked(prisma.deferred_exam_registration.deleteMany).mockReturnValue(
     "registrations" as never,
   )
@@ -37,15 +41,26 @@ beforeEach(() => {
 })
 
 describe("clearDeferredExamsData", () => {
-  it("deletes the two tables in one transaction, registrations before absences", async () => {
-    transaction.mockResolvedValue([{ count: 5 }, { count: 3 }] as never)
+  it("deletes the three tables in one transaction, registrations before absences", async () => {
+    transaction.mockResolvedValue([
+      { count: 2 },
+      { count: 5 },
+      { count: 3 },
+    ] as never)
 
     const result = await clearDeferredExamsData()
 
     expect(requirePermission).toHaveBeenCalledWith(Permission.ADMIN)
     expect(transaction).toHaveBeenCalledTimes(1)
-    expect(transaction).toHaveBeenCalledWith(["registrations", "absences"])
-    // sent_email is a log: never cleared
+    expect(transaction).toHaveBeenCalledWith([
+      "email links",
+      "registrations",
+      "absences",
+    ])
+    // Only the links to the exams: sent_email is a log, never cleared
+    expect(
+      prisma.sent_email_deferred_session_exam.deleteMany,
+    ).toHaveBeenCalledWith()
     expect(prisma.sent_email.deleteMany).not.toHaveBeenCalled()
     expect(prisma.deferred_exam_registration.deleteMany).toHaveBeenCalledWith()
     expect(prisma.exam_student_absence.deleteMany).toHaveBeenCalledWith()

@@ -13,7 +13,7 @@ const CONFIRM_MESSAGE =
   "All the current deferred exams data will be permanently lost:\n" +
   "- the absences of the students\n" +
   "- their deferred exam registrations\n\n" +
-  "The deferred sessions, the certificates on the NAS and the log of the sent emails are kept.\n\n" +
+  "The deferred sessions, the certificates on the NAS and the log of the sent emails are kept. The emails to the teachers can be sent again.\n\n" +
   "This cannot be undone. Do you want to continue?"
 
 export default function ClearDeferredExamsDataButton() {
