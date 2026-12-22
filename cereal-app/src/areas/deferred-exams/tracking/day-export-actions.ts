@@ -4,7 +4,7 @@
 import { getActiveDeferredSessionTracking } from "@/areas/deferred-exams/shared/database"
 import {
   type DayExportSlots,
-  buildDayExportCsv,
+  getDayExportCells,
   getDayExportFilename,
   getDayExportRows,
   getDayExportTimeWarnings,
@@ -15,7 +15,11 @@ import { fetchMultiplePersonsBySciper } from "@/lib/epfl/epfl-api"
 
 const EXPORT_SLOTS: DayExportSlots[] = ["morning", "afternoon", "both"]
 
-export type DayExportFile = { filename: string; content: string }
+// The file itself (CSV or Excel) is built in the browser
+export type DayExportFile = {
+  name: string // Without extension
+  cells: (string | number)[][] // Header included
+}
 
 // `file` is null when no student is accepted in the chosen slots
 export type DayExportResult =
@@ -34,8 +38,8 @@ async function fetchStudentEmails(
   )
 }
 
-/* CSV file of the accepted students of a day of the active deferred session,
-for the morning, the afternoon or both. It can be exported at any time. A
+/* Content of the file of the accepted students of a day of the active deferred
+session, for the morning, the afternoon or both. It can be exported at any time. A
 student whose email is not found keeps an empty EMAIL cell: the export is never
 blocked, a warning tells how many emails are missing. The times of the
 students that cannot be given, or that end after the slot, are warned about
@@ -87,8 +91,8 @@ export async function exportDeferredSessionDay(
   return {
     success: true,
     file: {
-      filename: getDayExportFilename(day.date, slots),
-      content: buildDayExportCsv(rows, emails),
+      name: getDayExportFilename(day.date, slots),
+      cells: getDayExportCells(rows, emails, day.date),
     },
     warnings: [
       ...(warning ? [warning] : []),

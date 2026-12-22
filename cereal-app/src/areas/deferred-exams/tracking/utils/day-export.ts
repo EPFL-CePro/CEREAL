@@ -14,8 +14,8 @@ import {
   getStudentExamTimes,
   type StudentExamTime,
 } from "@/areas/deferred-exams/tracking/utils/exam-schedule"
+import { formatDottedDate } from "@/areas/deferred-exams/tracking/utils/teacher-email-content"
 import { formatDateOnlyValue } from "@/lib/dates/date-time"
-import { toCsv } from "@/lib/files/csv"
 
 // The slots exported: the morning, the afternoon or both
 export type DayExportSlots = DeferredExamSlot | "both"
@@ -129,24 +129,28 @@ export function getDayExportRows(
     )
 }
 
-/* CSV file of the rows. PLACE is left empty: the admin fills it by hand. EMAIL
-is empty when the student's email was not found. START and END give the times
-of the student ("TO REVIEW", "UNKNOWN DURATION", or empty when the hours of the
-slot are not set). EXTRA_TIME and BREAKS give the exact percents, TABLET is
+/* Cells of the exported file (CSV or Excel), header included. PLACE and ROOM are
+left empty: the admin fills them by hand. EMAIL is empty when the student's
+email was not found. DATE is the date of the deferred exam (DD.MM.YYYY). START
+and END give the times of the student ("TO REVIEW", "UNKNOWN DURATION", or empty
+when the hours of the slot are not set). EXTRA_TIME and BREAKS give the exact percents, TABLET is
 "Yes" when the student asked for one. */
-export function buildDayExportCsv(
+export function getDayExportCells(
   rows: DayExportRow[],
   emailsBySciper: Map<number, string>,
-): string {
-  return toCsv([
+  date: Date,
+): (string | number)[][] {
+  return [
     [
       "PLACE",
+      "ROOM",
       "EMAIL",
       "SCIPER",
       "FIRSTNAME",
       "LASTNAME",
       "COURSE_CODE",
       "COURSE_NAME",
+      "DATE",
       "AM/PM",
       "START",
       "END",
@@ -156,25 +160,27 @@ export function buildDayExportCsv(
     ],
     ...rows.map((row) => [
       "",
+      "",
       emailsBySciper.get(row.sciper) ?? "",
       row.sciper,
       row.first_name,
       row.last_name,
       row.exam_code,
       row.exam_name,
+      formatDottedDate(date),
       SLOT_LABELS[row.slot],
       ...timeCells(row.time),
       ...accommodationCells(row.accommodations),
     ]),
-  ])
+  ]
 }
 
-// e.g. "deferred_2026-07-06_AM.csv", "deferred_2026-07-06_AM-PM.csv"
+// Without extension: "deferred_2026-07-06_AM", "deferred_2026-07-06_AM-PM"
 export function getDayExportFilename(
   date: Date,
   slots: DayExportSlots,
 ): string {
-  return `deferred_${formatDateOnlyValue(date)}_${FILENAME_SLOTS[slots]}.csv`
+  return `deferred_${formatDateOnlyValue(date)}_${FILENAME_SLOTS[slots]}`
 }
 
 const students = (count: number) =>
