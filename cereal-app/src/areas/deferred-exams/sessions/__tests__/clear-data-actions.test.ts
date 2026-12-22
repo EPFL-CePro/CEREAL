@@ -28,7 +28,6 @@ beforeEach(() => {
     sciper: "123456",
   } as Awaited<ReturnType<typeof requirePermission>>)
   // Each deleteMany returns a marker: the order given to the transaction can be checked
-  vi.mocked(prisma.sent_email.deleteMany).mockReturnValue("emails" as never)
   vi.mocked(prisma.deferred_exam_registration.deleteMany).mockReturnValue(
     "registrations" as never,
   )
@@ -38,31 +37,21 @@ beforeEach(() => {
 })
 
 describe("clearDeferredExamsData", () => {
-  it("deletes the three tables in one transaction, registrations before absences", async () => {
-    transaction.mockResolvedValue([
-      { count: 2 },
-      { count: 5 },
-      { count: 3 },
-    ] as never)
+  it("deletes the two tables in one transaction, registrations before absences", async () => {
+    transaction.mockResolvedValue([{ count: 5 }, { count: 3 }] as never)
 
     const result = await clearDeferredExamsData()
 
     expect(requirePermission).toHaveBeenCalledWith(Permission.ADMIN)
     expect(transaction).toHaveBeenCalledTimes(1)
-    expect(transaction).toHaveBeenCalledWith([
-      "emails",
-      "registrations",
-      "absences",
-    ])
-    // Only the teacher emails, not the whole email log
-    expect(prisma.sent_email.deleteMany).toHaveBeenCalledWith({
-      where: { kind: "deferred_exam_teacher_list" },
-    })
+    expect(transaction).toHaveBeenCalledWith(["registrations", "absences"])
+    // sent_email is a log: never cleared
+    expect(prisma.sent_email.deleteMany).not.toHaveBeenCalled()
     expect(prisma.deferred_exam_registration.deleteMany).toHaveBeenCalledWith()
     expect(prisma.exam_student_absence.deleteMany).toHaveBeenCalledWith()
     expect(result).toEqual({
       success: true,
-      deleted: { teacherEmails: 2, registrations: 5, absences: 3 },
+      deleted: { registrations: 5, absences: 3 },
     })
   })
 

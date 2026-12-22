@@ -12,9 +12,8 @@ import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 const CONFIRM_MESSAGE =
   "All the current deferred exams data will be permanently lost:\n" +
   "- the absences of the students\n" +
-  "- their deferred exam registrations\n" +
-  "- the emails sent to the teachers\n\n" +
-  "The deferred sessions and the certificates on the NAS are kept.\n\n" +
+  "- their deferred exam registrations\n\n" +
+  "The deferred sessions, the certificates on the NAS and the log of the sent emails are kept.\n\n" +
   "This cannot be undone. Do you want to continue?"
 
 export default function ClearDeferredExamsDataButton() {
@@ -31,9 +30,9 @@ export default function ClearDeferredExamsDataButton() {
           toast.error(result.error)
           return
         }
-        const { absences, registrations, teacherEmails } = result.deleted
+        const { absences, registrations } = result.deleted
         toast.success("Deferred exams data cleared", {
-          description: `${absences} absence(s), ${registrations} registration(s) and ${teacherEmails} teacher email(s) deleted.`,
+          description: `${absences} absence(s) and ${registrations} registration(s) deleted.`,
         })
       } catch (err) {
         if (reloadIfOutdatedAction(err)) return

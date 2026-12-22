@@ -8,7 +8,6 @@ export type ClearDeferredExamsDataResult =
   | {
       success: true
       deleted: {
-        teacherEmails: number
         registrations: number
         absences: number
       }
@@ -16,24 +15,20 @@ export type ClearDeferredExamsDataResult =
   | { success: false; error: string }
 
 /* Empty the data of the deferred exams before a new session: the absences of
-the students, their deferred exam registrations and the emails sent to the
-teachers. The sessions (days, exams) and the certificates on the NAS are kept.
+the students and their deferred exam registrations. The sessions (days, exams),
+the certificates on the NAS and the log of the sent emails (sent_email) are kept.
 Everything is deleted in one transaction: all or nothing. The registrations
 are deleted before the absences they refer to (foreign key). */
 export async function clearDeferredExamsData(): Promise<ClearDeferredExamsDataResult> {
   const user = await requirePermission(Permission.ADMIN)
 
   try {
-    const [teacherEmails, registrations, absences] = await prisma.$transaction([
-      prisma.sent_email.deleteMany({
-        where: { kind: "deferred_exam_teacher_list" },
-      }),
+    const [registrations, absences] = await prisma.$transaction([
       prisma.deferred_exam_registration.deleteMany(),
       prisma.exam_student_absence.deleteMany(),
     ])
 
     const deleted = {
-      teacherEmails: teacherEmails.count,
       registrations: registrations.count,
       absences: absences.count,
     }
