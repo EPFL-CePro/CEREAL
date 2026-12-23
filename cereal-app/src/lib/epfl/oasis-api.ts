@@ -1,4 +1,5 @@
-"use server"
+import "server-only"
+
 import { getCurrentAcademicYear } from "@/lib/dates/academic-year"
 import { fetchPersonBySciper } from "@/lib/epfl/epfl-api"
 import { type CourseSelectOption, type Teacher } from "@/lib/epfl/types"

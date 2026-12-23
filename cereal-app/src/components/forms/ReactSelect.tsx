@@ -24,12 +24,12 @@ import FieldBase, {
   type FieldStatus,
 } from "@/components/forms/primitives/FieldBase"
 import {
+  fetchCourses,
   fetchGroupPersons,
   fetchGroups,
   fetchPersonBySciper,
   fetchPersons,
-} from "@/lib/epfl/epfl-api"
-import { fetchCourses } from "@/lib/epfl/oasis-api"
+} from "@/lib/epfl/actions"
 import { type SelectOption } from "@/lib/epfl/types"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 

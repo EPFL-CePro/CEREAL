@@ -24,7 +24,7 @@ import {
   type NewDeferredSession,
 } from "@/areas/deferred-exams/shared/types/deferred-session"
 import TimeInput from "@/components/forms/TimeInput"
-import { fetchCourses } from "@/lib/epfl/oasis-api"
+import { fetchCourses } from "@/lib/epfl/actions"
 import { type CourseSelectOption } from "@/lib/epfl/types"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 

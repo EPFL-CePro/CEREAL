@@ -8,7 +8,7 @@ import {
   fetchGroupPersons,
   fetchGroups,
   fetchPersons,
-} from "@/lib/epfl/epfl-api"
+} from "@/lib/epfl/actions"
 import { type SelectOption, type AuthorizedPersons } from "@/lib/epfl/types"
 import { reloadIfOutdatedAction } from "@/lib/server-actions/outdated-action"
 

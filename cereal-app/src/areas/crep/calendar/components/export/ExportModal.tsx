@@ -18,7 +18,7 @@ import {
 } from "@/areas/crep/shared/actions"
 import { type CrepExam } from "@/areas/crep/shared/types"
 import { getAllowedExamStatus } from "@/areas/crep/shared/utils/exam-status"
-import { fetchCourses } from "@/lib/epfl/oasis-api"
+import { fetchCourses } from "@/lib/epfl/actions"
 import { toCsv } from "@/lib/files/csv"
 import { downloadFile } from "@/lib/files/download"
 
