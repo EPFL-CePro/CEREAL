@@ -34,3 +34,4 @@ docker exec cereal-app node_modules/.bin/prettier --write src/chemin/fichier.ts
 - Avant d'utiliser une API Next.js, chercher le sujet dans la doc de la version installée : `docker exec cereal-app grep -i "<sujet>" node_modules/next/dist/docs/llms.txt`, puis lire la page avec `docker exec cereal-app cat node_modules/next/dist/docs/<page>`.
 - Nouvelle variable d'environnement : l'ajouter à `.env.example`.
 - Un push sur `main` ne publie une image Docker que si `version` a changé dans `cereal-app/package.json`.
+- Les skills Prisma donnent des exemples PostgreSQL : ici c'est MySQL, et les migrations passent par `make migration`.
