@@ -609,7 +609,7 @@ The CePro team
 
 Bonjour {{student.firstName}} {{student.lastName}},
 
-Nous vous confirmons que vous vous êtes inscrit·e à l’examen différé de {{examCode}} – {{examName}}.
+Ce mail fait suite à votre inscription à l'examen différé de {{examCode}} – {{examName}}. 
 
 Vous êtes convoqué·e le {{examDate}} à {{startTime}} (heure de début de l’épreuve). Merci de vous présenter 5 minutes avant l’heure indiquée.
 L’examen se terminera à {{endTime}}.
@@ -627,7 +627,7 @@ L’équipe du CePro
 
 Hello {{student.firstName}} {{student.lastName}},
 
-We confirm that you are registered for the deferred exam of {{examCode}} – {{examName}}.
+This email follows your registration for the deferred exam of {{examCode}} – {{examName}}.
 
 You are required to attend on {{examDate}} at {{startTime}} (start time of the exam). Please arrive 5 minutes before the time indicated.
 The exam will end at {{endTime}}.
